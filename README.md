@@ -13,25 +13,20 @@
 3. Leer [DECISIONS](docs/beta4/DECISIONS.md) y [FUNCTIONAL_REQUIREMENTS](docs/beta4/FUNCTIONAL_REQUIREMENTS.md): decisiones de diseño ya aprobadas, requisitos y pruebas esperadas.
 4. Para iniciar Codex, seguir [CODEX_START](CODEX_START.md). Ejecutar **únicamente Tramo 1** y dejar evidencia de lo hecho.
 
-## Archivos actuales
+## Documentos publicados
 
 | Ruta | Estado |
 | --- | --- |
-| `docs/beta4/CORE.md` | Aprobado v1.0: documento rector |
-| `AGENTS.md` | Instrucciones persistentes de desarrollo |
-| `CODEX_START.md` | Arranque de Codex, ajustado al repositorio existente |
-| `docs/beta4/DECISIONS.md` | Decisiones previas recopiladas |
-| `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` | Contratos funcionales y pruebas de aceptación recopilados |
+| `docs/beta4/CORE.md` | Aprobado v1.0: primer documento rector de todo Ariel OS |
+| `AGENTS.md` | Reglas persistentes para agentes de desarrollo |
+| `CODEX_START.md` | Instrucciones de inicio para Codex (Tramo 1) |
+| `docs/beta4/DECISIONS.md` | Decisiones de arquitectura y aclaraciones vigentes |
+| `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` | Requisitos y pruebas, incluidos router multidominio y Progressive Retrieval |
+| `docs/beta4/SOURCES.md` | Inventario de fuentes; necesita verificación y ampliación en Tramo 1 |
+| `docs/beta4/ROADMAP.md` | Etapas y criterios de cierre; Tramo 1 en curso |
+| `docs/beta4/HANDOFF.md` | Estado verificado, pendientes y siguiente paso exacto |
 
-## Documentos pendientes para Tramo 1
-
-**Estos archivos no forman parte todavía del conjunto publicado.** Codex deberá crearlos y fundamentarlos con consultas verificadas, sin inventar contenido:
-
-- `docs/beta4/SOURCES.md`: fuentes y evidencia clasificada como `[VERIFIED]`, `[DECIDED]`, `[PROPOSED]` o `[UNKNOWN]`.
-- `docs/beta4/ROADMAP.md`: tramos, objetivos, dependencias y criterios de cierre.
-- `docs/beta4/HANDOFF.md`: **Qué quedó hecho y verificado / Qué quedó a medias / Siguiente paso exacto**.
-
-La visión de enrutamiento contextual **multidominio** y Progressive Retrieval está formalizada en el CORE; los contratos funcionales especializados deben evolucionar para cubrirla con pruebas explícitas, sin modificar a ciegas decisiones previas.
+**Los nueve documentos ya existen y están publicados.** Codex debe leerlos, contrastarlos con las fuentes y actualizarlos cuando corresponda; **no recrearlos ni sobrescribirlos a ciegas**. Que existan archivos no significa que el Tramo 1 esté cerrado: falta validar políticas de Beta 3 y completar la procedencia. Las especificaciones funcionales están sujetas a pruebas futuras, no a implementación actual.
 
 ## Alcance y límites
 
