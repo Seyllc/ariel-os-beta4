@@ -2,7 +2,7 @@
 
 **Instrucción de primera sesión. Este archivo ya está versionado en el repositorio. Lee primero `docs/beta4/CORE.md` (documento rector v1.0 de todo Ariel OS), luego `AGENTS.md`, `docs/beta4/DECISIONS.md` y `docs/beta4/FUNCTIONAL_REQUIREMENTS.md`.**
 
-Actúa como arquitecto de PostgreSQL/Supabase y sistemas modulares orientados a eventos. Tu tarea es **ejecutar únicamente el TRAMO 1**, definido en la sección «Ejecución de Tramo 1» de este archivo, y establecer `docs/beta4/ROADMAP.md` durante ese tramo. No avances al Tramo 2.
+Actúa como arquitecto de PostgreSQL/Supabase y sistemas modulares orientados a eventos. Tu tarea es **ejecutar únicamente el TRAMO 1**, definido en la sección «Ejecución de Tramo 1» de este archivo y en el `docs/beta4/ROADMAP.md` **ya existente**. Léelo, verifica su estado y actualízalo con evidencia; no avances al Tramo 2.
 
 ## Identidad del proyecto y límites
 
@@ -22,11 +22,12 @@ Decisiones destacadas:
 1. **B+ Autonomía progresiva:** evidencia ≠ autorización. Permisos por agente/dominio/operación/contexto; ampliación explícita, auditoría, revocación y cero autoasignación de privilegios.
 2. **Confirmaciones híbridas:** bloqueo de tarea activa → pregunta inmediata; resto → bandeja compartida durable. Sin respuesta → sigue pendiente, no se asume aprobación. Dedupe y reanudación tras revalidación.
 3. **Identidades desconocidas:** proponer/confirmar bajo regla inicial. En el futuro, permitir creación autónoma solo cuando exista **política aprobada** y evidencia/cadena de identidad inequívocas. Ejemplo de edificios 701 y unidades 701A/701B bajo sitio Bracewood; `701C` aislado no se auto-crea por patrón nominal.
-4. **Ingesta:** todo evento aceptado debe tener resultado estable observable (`APPLIED`, `REJECTED`, `AWAITING_CONFIRMATION`), sin eventos técnicos abandonados. El tercer resultado es espera reanudable, no cierre final irreversible.
+4. **Ingesta:** los resultados semánticos estables son `APPLIED`, `REJECTED`, `AWAITING_CONFIRMATION` (espera humana reanudable). Agotamiento técnico crea un incidente operacional trazable con resultado semántico pendiente, nunca un rechazo ficticio ni un cuarto resultado semántico.
 5. **Continuidad universal:** runtime compartido para ChatGPT, Claude, Codex y futuros agentes autorizados; no depende de memorias privadas de modelos.
 6. **GPS/horas/traslados:** módulo futuro reservado, dato sensible; consentimiento y privacidad.
 7. **Una persona propietaria:** no multi-tenancy ni complejidad SaaS por defecto.
 8. **Relaciones:** priorizar contexto y patrones de reparación, no historial legal de titularidad (`beta4_relationship_operational_priority`).
+9. **Router y recuperación:** el CORE v1.0 exige procesamiento multidominio `FR-ROUTE` y Progressive Retrieval `FR-RETRIEVAL` con aislamiento, procedencia, ambigüedad y pruebas; el diseño en detalle corresponde al Tramo 2.
 
 ## Acceso y recuperación de Beta 3
 
