@@ -1,0 +1,55 @@
+# Instrucciones persistentes — Ariel OS Beta 4
+
+## Misión y autoridad documental
+
+**Leer primero `docs/beta4/CORE.md` (v1.0, primer documento rector de todo Ariel OS), y después `docs/beta4/DECISIONS.md` y `docs/beta4/FUNCTIONAL_REQUIREMENTS.md`.**
+
+Ariel OS es un puente contextual bidireccional entre el mundo personal de su propietario y los agentes y herramientas digitales autorizados. Mantiene una representación digital evolutiva, corregible y reconstruible del contexto. Su objetivo no es una base de datos por sí misma, sino reducir la fricción contextual conservando procedencia, relaciones, cambios e incertidumbre.
+
+Diseñar e implementar una plataforma personal, modular, de **un solo propietario**, con PostgreSQL/Supabase como almacenamiento inicial, sin multi-tenancy. El Runtime debe proporcionar continuidad a ChatGPT, Claude, Codex y otros agentes autorizados. No sustituir las decisiones funcionales aprobadas con preferencias del implementador.
+
+## Autoridad y aislamiento
+
+- Repositorio nuevo: `Seyllc/ariel-os-beta4` (privado). Git es autoridad de desarrollo y diseño.
+- Repositorio antiguo: `Seyllc/SSPM-OS` (solo lectura).
+- Supabase Beta 3: `tfxgsndeaebctdatueox` (solo lectura). **Durante todo el desarrollo de Beta 4 está prohibido escribir en Beta 3, incluido `projects.progress_events`, salvo autorización explícita del propietario para una operación concreta.** No hay sincronización automática hacia Beta 3.
+- No crear estructuras o insertar datos reales en producción. Para pruebas, utilizar únicamente fixtures sintéticos y entornos aislados.
+- Nunca guardar en Git secretos, tokens, credenciales, dumps o datos personales de los esquemas `personal`, `health`, `therapy`, `finance`, ni historiales GPS reales.
+- La autorización de un agente se determina en el servidor, separada de identidad del propietario y distinta de su capacidad de inferir.
+- El aislamiento entre dominios es deliberado. Enrutamiento multidominio no significa lectura ni escritura indiscriminada: reconocer relevancia, consultar, interpretar, persistir y actuar son decisiones separadas.
+
+## Recuperación de fuentes en Beta 3
+
+1. Verificar conexión MCP al proyecto `tfxgsndeaebctdatueox`.
+2. Identificarlo con `select public.ariel_os_probe();`.
+3. Arrancar ligero con `select public.ariel_os_bootstrap_r0();`. El índice completo `public.ariel_os_index()` es de compatibilidad; consultarlo selectivamente cuando haga falta.
+4. Recuperar selectivamente `write_policy`, `checkpoint_policy`, `deep_source_policy`, `fallback_policy` del índice y registrar sus hallazgos en `SOURCES.md`; **no confundir políticas de escritura de Beta 3 con permisos nuevos**.
+5. Revisar índice y títulos antes de leer grandes documentos. Documento canónico histórico: `public.ariel_os_architecture_document('beta4.clean_architecture.notes')`.
+6. Inspeccionar esquemas reales según necesidad: `identity`, `work`, `projects`, `relations`, `communication`, `system_b2`, `admin`.
+7. Toda afirmación factual sobre Beta 3 debe citar función, tabla, contrato, decisión o migración; nunca inventarla.
+
+## Decisiones que no deben degradarse
+
+Leer siempre `CORE.md`, `DECISIONS.md` y `FUNCTIONAL_REQUIREMENTS.md` antes de cambiar contratos:
+
+- El Runtime debe comprender entradas multidominio y usar Progressive Retrieval para completar contexto histórico, sin inventar datos faltantes ni requerir modos manuales.
+- Autonomía **B+** progresiva; permisos por agente, dominio, operación y contexto, concedidos/revocados explícitamente, nunca derivados automáticamente de confianza estadística.
+- Confirmación **híbrida**: inmediata solo si una decisión bloquea la tarea activa; lo demás va a bandeja compartida duradera.
+- Identidad desconocida: resolver, proponer, esperar aprobación salvo una regla **previamente autorizada** que permita creación autónoma de alcance estrecho; los patrones nominales por sí solos no prueban existencia física.
+- Ingesta con resultados verificables, detección de estancamientos y reanudación de confirmaciones; `AWAITING_CONFIRMATION` es espera estable, no cierre irreversible.
+- Relaciones con prioridad en contexto operativo y patrones de reparación, no reconstrucción legal de titularidad (`beta4_relationship_operational_priority`).
+- Módulo GPS, horas y traslados es futuro y sensible; no activar seguimiento continuo por defecto.
+- La capacidad de un agente para consultar datos no le confiere permiso para ejecutar acciones sobre ellos.
+
+## Trabajo por tramos
+
+- Al comenzar: inspeccionar Git remoto, `HANDOFF.md`, `ROADMAP.md`, `CORE.md`, `DECISIONS.md`, y fuentes concretas necesarias. **Si los documentos pendientes no existen, registrarlo y crearlos en Tramo 1; no afirmar que ya existen.**
+- No realizar más de un tramo por sesión salvo nueva instrucción explícita.
+- Hacer checkpoints preventivos; al acercarse al ~70 % de contexto (si medible), detener diseño/implementación, actualizar handoff, verificar, commit y push. Si no puede estimarse, checkpoints después de cada unidad significativa.
+- `HANDOFF.md` siempre tiene tres secciones: **Qué quedó hecho y verificado / Qué quedó a medias / Siguiente paso exacto**.
+- Señalar pruebas no realizadas como `NO VERIFICADO`; no declarar cierre sin pruebas y evidencia.
+- Propuestas requieren revisión; no atribuir al propietario decisiones no adoptadas.
+
+## Calidad
+
+Preferir contratos tipados y límites de autoridad claros. Evitar overengineering, reutilizar semántica validada pero no copiar parches. Ninguna arista sustituye claves foráneas estructurales. Proyecciones descartables; datos canónicos pertenecen al módulo productor. Ejecutar pruebas de conformidad en entornos aislados. Documentar conflictos en `DECISIONS.md`.
