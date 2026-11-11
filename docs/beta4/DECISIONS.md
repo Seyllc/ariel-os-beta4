@@ -1,6 +1,6 @@
 # Decisiones aprobadas — Ariel OS Beta 4
 
-**Estado de este archivo:** decisiones aprobadas por el propietario en conversación y preparadas para su incorporación al repositorio nuevo. Todavía no son evidencia de implementación.
+**Estado de este archivo:** decisiones aprobadas por el propietario y publicadas en el repositorio privado Beta 4. Son autoridad documental de diseño, **no evidencia de implementación**.
 
 El identificador `B4-Dnn` es una referencia documental local, **no** un ID de una tabla existente. Fecha de registro del paquete: 2026-11-10.
 
@@ -30,7 +30,7 @@ Ante propiedad, edificio, unidad o persona no registrada: identificar el context
 
 ## B4-D07 — Resultado y recuperación obligatorios de ingesta [DECIDED]
 
-Todo evento aceptado debe alcanzar un resultado estable y observable: `APPLIED`, `REJECTED` o `AWAITING_CONFIRMATION`. El tercero significa espera legítima de persona, no resolución irreversible. Los estados transitorios no deben quedar silenciosamente estancados: monitoreo, responsables, reintentos acotados, diagnóstico y escalamiento. Investigar `system_b2.ingestion_inbox` de Beta 3 en el Tramo 2, en lectura y sin payloads sensibles indiscriminados. Los errores técnicos no se clasifican como confirmación humana.
+Los resultados **semánticos** estables son `APPLIED`, `REJECTED` y `AWAITING_CONFIRMATION`; el tercero significa espera legítima de persona y puede reanudarse. Los fallos técnicos no se clasifican como confirmación humana ni justifican un `REJECTED` ficticio. Si se agotan reintentos, crear un **incidente operacional observable** y conservar el evento semánticamente pendiente, con causa, responsabilidad y ruta de recuperación (FR-ING-08); esto no agrega un cuarto resultado semántico. Los estados transitorios requieren watchdog, diagnóstico, reintentos acotados y escalamiento. Investigar `system_b2.ingestion_inbox` de Beta 3 en Tramo 2, en lectura sin payloads sensibles indiscriminados.
 
 ## B4-D08 — Continuidad multiagente [DECIDED]
 
@@ -43,6 +43,14 @@ Reservar un módulo para ubicación, horas trabajadas, tiempos de traslado, paus
 ## B4-D10 — Relaciones según prioridad operativa [DECIDED]
 
 Promover el criterio `beta4_relationship_operational_priority` (decisión de Beta 3, 2026-11-06): priorizar búsquedas de contexto y patrones entre reparaciones en propiedades relacionadas; no exigir reconstruir historia de titularidad legal. Distinguir reportes del propietario de evidencia legal. PostgreSQL es suficiente; identidad canónica como nodos; relaciones como proyecciones de eventos. Los predicados `owns`, `manages`, `tenant_of`, `coordinates_for`, `assigned_to` y `blocks` son un vocabulario inicial sujeto a validación de contratos; no deben imponer prioridades incompatibles.
+
+## B4-D11 — Enrutamiento multidominio y Progressive Retrieval como capacidades fundamentales [DECIDED]
+
+El CORE v1.0 (primer documento rector de todo Ariel OS) exige que el Runtime identifique múltiples unidades y dominios pertinentes dentro de una entrada, aplique contratos y permisos independientes, conserve procedencia y evite persistencia indiscriminada. La recuperación progresiva debe completar antecedentes existentes con mínimo contexto autorizado, profundización selectiva y reconocimiento explícito de ambigüedad. Su formalización en `FR-ROUTE` y `FR-RETRIEVAL` es una **aclaración contractual aprobada el 2026-11-11**; los umbrales, índices físicos y algoritmos concretos siguen pendientes de diseño.
+
+## B4-D12 — Colaboración entre agentes con Git revisado [DECIDED]
+
+Cada agente trabaja en una rama asignada por tramo/tarea, registra fuentes y pruebas, hace commit y push verificable a su rama y deja HANDOFF actualizado. Evitar ediciones concurrentes del mismo archivo por agentes distintos y resolver divergencias antes de integrar. Toda fusión hacia `main` requiere revisión y autorización acorde a las reglas del propietario; no asumir que un commit aprobado como propuesta equivale a permiso de despliegue. La publicación documental inicial hecha con autorización directa del propietario constituye el bootstrap del repositorio, no una excepción permanente para futuras modificaciones de código.
 
 ## Registro de conflictos y propuestas pendientes
 
