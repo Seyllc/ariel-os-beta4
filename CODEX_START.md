@@ -15,7 +15,7 @@ Actúa como arquitecto de PostgreSQL/Supabase y sistemas modulares orientados a 
 
 ## Paquete de decisiones que debes incorporar
 
-**Archivos presentes:** `docs/beta4/CORE.md` (visión rectora v1.0, aprobada), `AGENTS.md`, `docs/beta4/DECISIONS.md` y `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` (paquete de decisiones y requisitos previos). **Archivos aún pendientes:** `docs/beta4/SOURCES.md`, `docs/beta4/ROADMAP.md` y `docs/beta4/HANDOFF.md`; créalos y complétalos en Tramo 1 con etiquetas explícitas de evidencia, sin inventar información ni atribuir aprobación a propuestas. Ante contradicción, prevalece el CORE v1.0 en propósito; documenta conflictos sustantivos y solicita resolución. No conviertas requisitos aprobados en propuestas ni propuestas en hechos.
+**Los nueve documentos iniciales ya están publicados y versionados:** `README.md`, `AGENTS.md`, `CODEX_START.md`, `docs/beta4/CORE.md` (v1.0, primer documento rector de todo Ariel OS), `docs/beta4/DECISIONS.md`, `docs/beta4/FUNCTIONAL_REQUIREMENTS.md`, `docs/beta4/SOURCES.md`, `docs/beta4/ROADMAP.md` y `docs/beta4/HANDOFF.md`. **No los recrees ni sobrescribas a ciegas.** Lee, compara, verifica fuentes y completa las secciones pendientes de Tramo 1. Ante contradicción, prevalece el CORE v1.0 en propósito; documenta conflictos sustantivos y solicita resolución. No conviertas requisitos aprobados en propuestas ni propuestas en hechos.
 
 Decisiones destacadas:
 
@@ -65,12 +65,12 @@ Si `status='current'` no coincide con los estados reales, inspecciona el vocabul
 
 ## Ejecución de Tramo 1
 
-1. Verifica el repositorio privado existente y comprueba permisos de push. Si es imposible, detente.
-2. Lee el CORE v1.0 y los contratos disponibles. Crea `SOURCES.md`, `ROADMAP.md` y `HANDOFF.md` sin alterar el sentido de decisiones aprobadas; declara pendientes y huecos explícitamente.
+1. Verifica repositorio, rama `main` y capacidad de push. Crea una rama exclusiva de trabajo (por ejemplo `docs/tramo-1-codex`) a partir de `main` y verifica que esté actualizada; no hagas push directo a `main`. Si falla el acceso o el permiso de rama, informa el bloqueo.
+2. Lee CORE v1.0, los contratos vigentes y los tres documentos ya existentes (`SOURCES.md`, `ROADMAP.md`, `HANDOFF.md`). Contrasta su contenido con el estado remoto; edita solo lo necesario, sin alterar el sentido de decisiones aprobadas. Declara pendientes y huecos explícitamente.
 3. Ejecuta probe, bootstrap ligero y recuperación selectiva de políticas. Si la conexión falla, registra bloqueo y detente (no inventes fuentes).
 4. Actualiza `SOURCES.md`, `ROADMAP.md` y `HANDOFF.md` para reflejar evidencias y conflictos reales.
 5. Verifica que ningún cambio afectó Beta 3.
-6. Realiza commit y push al repositorio nuevo y registra el SHA en HANDOFF. Nunca declares éxito si no verificaste push.
+6. Realiza commit y push **a tu rama de trabajo** y registra su SHA en HANDOFF. Prepara revisión/PR antes de integrar a `main`; no fusiones sin revisión/autorización. Nunca declares éxito si no verificaste push.
 
 **No continúes automáticamente al Tramo 2.** Al aproximarte al 70% del contexto, deja de investigar, actualiza documentos, verifica, commit/push y detente; si no puedes medir contexto, checkpoints preventivos.
 
