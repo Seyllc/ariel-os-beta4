@@ -1,0 +1,20 @@
+# Inventario de fuentes y procedencia — Ariel OS Beta 4
+
+**Regla:** cada entrada nueva comienza con exactamente una etiqueta `[VERIFIED]`, `[DECIDED]`, `[PROPOSED]` o `[UNKNOWN]`. Registrar fecha, ubicación y evidencia. Resumir metadatos; no copiar registros sensibles.
+
+- [DECIDED] Fuente: instrucciones expresas del propietario en la conversación de definición de Beta 4 (2026-11-10). Hallazgo: arranque limpio, solo estructura, sin migración de datos de producción. Evidencia: `B4-D01`.
+- [DECIDED] Fuente: conversación de definición de Beta 4 (2026-11-10). Hallazgo: modelo de confirmaciones híbridas. Evidencia: `B4-D05`, `FR-CON`.
+- [DECIDED] Fuente: conversación de definición de Beta 4 (2026-11-10). Hallazgo: autonomía B+ progresiva, basada en evidencia, separada de autorización, permisos revocables. Evidencia: `B4-D04`, `FR-AUT`.
+- [DECIDED] Fuente: conversación de definición de Beta 4 (2026-11-10). Hallazgo: sistema de un propietario, continuidad de ChatGPT/Claude/Codex, ingesta verificable, propuestas de identidad desconocida, GPS/horas futuro sensible. Evidencia: `B4-D03`, `B4-D06` a `B4-D09`.
+- [VERIFIED] Fuente: GitHub, consulta `mcp__GitHub__list_repositories` en 2026-11-10. Hallazgo: existe el repositorio privado `Seyllc/SSPM-OS`, rama `main`. Evidencia: metadata de repositorio.
+- [VERIFIED] Fuente: GitHub, consulta `mcp__GitHub__get_repo(Seyllc/ariel-os-beta4)` en 2026-11-10. Hallazgo histórico: respuesta HTTP 404 para el repositorio nuevo en aquella fecha. **Estado reemplazado por la verificación positiva del 2026-11-11.**
+- [VERIFIED] Fuente: Supabase Beta 3, `public.ariel_os_probe()` en 2026-11-10. Hallazgo: identifica SSPM OS con protocolo `ariel-os` y anuncia `public.ariel_os_bootstrap_r0()` como bootstrap ligero, `public.ariel_os_index()` como compatibilidad completa. Evidencia: resultado SQL; revalidar con Codex.
+- [VERIFIED] Fuente: Supabase Beta 3, `public.ariel_os_index()` en 2026-11-10. Hallazgo: claves `write_policy`, `checkpoint_policy`, `deep_source_policy`, `fallback_policy` y capacidad R0–R4. Evidencia: índice JSON; consultar y resumir cada política en Tramo 1.
+- [VERIFIED] Fuente: Supabase Beta 3, `projects.decisions`, topic `beta4_relationship_operational_priority`, 2026-11-06. Hallazgo: prioridad de contexto y patrones de reparación sobre historia de titularidad. Evidencia: decisión en proyecto SSPM OS.
+- [VERIFIED] Fuente: Supabase Beta 3, `public.ariel_os_architecture_document('beta4.clean_architecture.notes')` en 2026-11-10. Hallazgo: especifica reconstrucción limpia y promoción de semántica probada, no parches. Evidencia: documento arquitectónico; cargar títulos/secciones progresivamente.
+- [VERIFIED] Fuente: GitHub, `mcp__GitHub__get_repo(Seyllc/ariel-os-beta4)` (2026-11-11). Hallazgo: repositorio creado, **privado**, rama `main`, con permiso de escritura. Evidencia: metadata y consulta al repo.
+- [VERIFIED] Fuente: GitHub, `mcp__GitHub__fetch_file` (2026-11-11). Hallazgo: `docs/beta4/CORE.md` v1.0, primer documento rector de **todo Ariel OS**, publicado y cotejado íntegramente con la versión aprobada por el propietario; también se verificaron `AGENTS.md`, `CODEX_START.md`, `docs/beta4/DECISIONS.md`, `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` y `README.md`. Evidencia: archivos y SHA remotos.
+- [VERIFIED] Fuente: paquete local aportado por el propietario `ariel-os-beta4-bootstrap.zip` (2026-11-11). Hallazgo: 8 archivos; incluye `SOURCES.md`, `ROADMAP.md` y `HANDOFF.md`, ausentes en la primera publicación. Se han incorporado con actualización explícita de estado actual. Evidencia: lista de contenidos ZIP y cotejo posterior del remoto.
+- [UNKNOWN] Fuente: repositorio Beta 4 / entorno Codex. Hallazgo: aún no se ha verificado una instancia ejecutable Beta 4, pruebas SQL ni migraciones. No asumir implementación.
+
+**Pendiente para Codex:** registrar las cuatro políticas completas resumidas, con versión/fecha y advertencia visible si contradicen estos requisitos. Inspeccionar por metadatos `identity`, `work`, `projects`, `relations`, `communication`, `system_b2`, `admin` sin exportar payloads sensibles.
