@@ -75,7 +75,7 @@
 
 **FR-ING-01.** Cada evento aceptado tiene identidad, procedencia, tipo, correlación, trazabilidad y estado visible.
 
-**FR-ING-02.** Un evento llega a uno de tres **resultados estables**: `APPLIED`, `REJECTED` o `AWAITING_CONFIRMATION`. `AWAITING_CONFIRMATION` es espera reanudable; NO cierre irreversible.
+**FR-ING-02.** Los tres **resultados semánticos estables** son `APPLIED`, `REJECTED` y `AWAITING_CONFIRMATION`; el último es espera reanudable, no cierre irreversible. Ante fallo técnico sin resolver, el evento conserva resultado semántico pendiente y un estado operacional explícito; nunca se fabrica `REJECTED` para cerrarlo.
 
 **FR-ING-03.** Estados técnicos transitorios (`RECEIVED`, `PROCESSING`, `RETRYING`, etc.) tienen plazo de detección, responsable, motivo y política de recuperación/escalamiento. Codex debe proponer plazos, no asumirlos.
 
@@ -86,6 +86,8 @@
 **FR-ING-06.** Una confirmación replanifica el evento según el estado actual y autoriza solo mutaciones validadas; los eventos ambiguos nunca alteran un objetivo diferente.
 
 **FR-ING-07.** Deben existir observabilidad, recuperación de interrupciones, reintentos acotados, manejo de cola de errores y una prueba que detecte eventos atrapados.
+
+**FR-ING-08.** Al agotar reintentos o requerir intervención técnica, registrar un **incidente operacional visible** asociado al evento, con causa, intentos, fecha, responsable/ruta de escalamiento y procedimiento de recuperación. El nombre del estado se definirá al diseñar el esquema; NO representa un cuarto resultado semántico final. No borrar ni rechazar silenciosamente eventos afectados.
 
 ### Matriz mínima de conformidad
 
@@ -99,6 +101,7 @@
 | Worker interrumpido | Detección y recuperación sin pérdida |
 | Fallo temporal | Reintento y eventual resultado/alerta según contrato |
 | Evento transitorio abandonado | Prueba de vigilancia falla; alerta y recuperación requerida |
+| Reintentos técnicos agotados | Incidente operacional visible, resultado semántico pendiente y ruta de intervención/reprocesamiento; nunca `REJECTED` ficticio |
 
 ## FR-RUN — Continuidad universal [DECIDED]
 
@@ -109,6 +112,64 @@
 **FR-RUN-03.** Autorización y aislamiento por dominio y agente, con registro de accesos; datos sensibles no se filtran a Work.
 
 **FR-RUN-04.** Concurrencia interagente conserva idempotencia, versiones y autoridad del dato.
+
+## FR-ROUTE — Enrutamiento contextual multidominio [DECIDED: CORE v1.0]
+
+**FR-ROUTE-01.** Una entrada puede contener múltiples unidades semánticas: hechos, observaciones, solicitudes, experiencias o referencias pertinentes a varios dominios. El Runtime debe detectarlas sin exigir elegir un modo manual.
+
+**FR-ROUTE-02.** Preservar procedencia y correlación entre fragmento, entrada original, fecha, emisor y eventos derivados, con límites de retención y privacidad.
+
+**FR-ROUTE-03.** Una unidad puede ser relevante para cero, uno o varios dominios. La clasificación **no concede por sí misma permiso** de lectura, escritura, análisis sensible o acción.
+
+**FR-ROUTE-04.** Separar decisiones de clasificación, recuperación autorizada, interpretación por contrato, elegibilidad de persistencia, validación de permisos y ejecución/confirmación. La autoridad del dato pertenece a su dominio, no al router.
+
+**FR-ROUTE-05.** Cada dominio define si la unidad es registrable, mero contexto o información insuficiente. No duplicar hechos canónicos ni promover una inferencia o emoción incidental a patrón por coincidencia temática.
+
+**FR-ROUTE-06.** Aplicar aislamiento por agente, dominio, operación, finalidad y sensibilidad en cada salto. Datos sensibles de Therapy/Personal/Health/Finance nunca deben aparecer en Work ni en resultados no autorizados.
+
+**FR-ROUTE-07.** Conservar ambigüedad de entidades y significado. No crear identidades ni atribuir eventos por suposición. Confirmación inmediata solo si bloquea, pendiente compartido si no bloquea y hay decisión humana real.
+
+**FR-ROUTE-08.** Mantener trazabilidad de las decisiones de clasificación y persistencia para roles autorizados, sin revelar contenido restringido a consumidores sin permiso.
+
+### Pruebas mínimas de enrutamiento
+
+| Escenario | Resultado exigido |
+| --- | --- |
+| Un mensaje menciona reparación, pago pendiente y frustración | Fragmentos diferenciados y dominios pertinentes; sin exigir Modo Trabajo/Terapeuta |
+| Emoción incidental sin regla de persistencia Therapy | Ningún patrón/hipótesis terapéutica inventado ni escritura automática |
+| Agente Work sin permisos a Therapy | No recibe datos terapéuticos ni por respuesta ni por contexto recuperado |
+| Unidades 701C ambiguas entre sitios | Ninguna creación/atribución silenciosa |
+| Una entrada contiene dos hechos registrables de dominios distintos | Cada autoridad valida su propia escritura y conserva correlación de origen |
+| Recuperación multidominio con permiso denegado | El contenido restringido se omite, no se aprovecha encubiertamente |
+
+## FR-RETRIEVAL — Recuperación contextual progresiva [DECIDED: CORE v1.0]
+
+**FR-RETRIEVAL-01.** A partir de la intención y las referencias incompletas, recuperar primero el menor índice/resumen autorizado útil y profundizar solo si falta contexto; R0–R4 no significa cargar todo siempre.
+
+**FR-RETRIEVAL-02.** Navegar selectivamente índices, identidades, relaciones, acontecimientos, decisiones, versiones temporales y fuentes. La búsqueda semántica o vectorial propone candidatos; no sustituye identidad, autoridad ni evidencia.
+
+**FR-RETRIEVAL-03.** En cada ampliación respetar permisos de agente, dominio, finalidad y sensibilidad. Encontrar una referencia no autoriza abrir el registro restringido.
+
+**FR-RETRIEVAL-04.** Devolver contexto con procedencia, vigencia, correcciones e incertidumbre; distinguir observación, hecho reportado, patrón respaldado e hipótesis.
+
+**FR-RETRIEVAL-05.** Definir condiciones verificables para profundizar o detenerse por suficiencia, irrelevancia, incertidumbre, costo o límite de acceso. Los umbrales concretos siguen sin aprobarse.
+
+**FR-RETRIEVAL-06.** Cuando el historial no resuelva una referencia inequívocamente, declarar la ambigüedad y preguntar lo mínimo necesario. **Completar huecos es recuperar información, nunca inventarla.**
+
+**FR-RETRIEVAL-07.** Exponer evidencia recuperada y lagunas significativas al agente consumidor dentro de su nivel autorizado; no filtrar existencia ni contenido sensible fuera de su alcance.
+
+**FR-RETRIEVAL-08.** Evaluar con pruebas de precisión, cobertura, autorización, costo y fricción contextual; la mera existencia de un índice no demuestra cumplimiento.
+
+### Pruebas mínimas de recuperación
+
+| Escenario | Resultado exigido |
+| --- | --- |
+| «Aquella reparación» corresponde a dos eventos | Reconoce candidatos y pide contexto cuando sea necesario; no inventa |
+| Un agente distinto retoma un proyecto con historial autorizado | Recupera contexto y decisión anterior sin reexplicación extensa |
+| Una síntesis contradice un registro original | Mantiene evidencia y presenta discrepancia, no reescribe la fuente |
+| Resultado vectorial restringido | No expone datos ni identidades a un agente sin permiso |
+| Primer nivel suficiente | No abre por defecto registros profundos o sensibles |
+| No hay información disponible/autorizada | Señala la limitación, sin completar con ficción |
 
 ## FR-GPS — Futuro módulo de tiempo y ubicación [DECIDED]
 
