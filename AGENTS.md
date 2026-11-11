@@ -30,25 +30,33 @@ Diseñar e implementar una plataforma personal, modular, de **un solo propietari
 
 ## Decisiones que no deben degradarse
 
-Leer siempre `CORE.md`, `DECISIONS.md` y `FUNCTIONAL_REQUIREMENTS.md` antes de cambiar contratos:
+Leer siempre `docs/beta4/CORE.md`, `docs/beta4/DECISIONS.md` y `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` antes de cambiar contratos:
 
-- El Runtime debe comprender entradas multidominio y usar Progressive Retrieval para completar contexto histórico, sin inventar datos faltantes ni requerir modos manuales.
+- El Runtime debe comprender entradas multidominio y usar Progressive Retrieval para completar contexto histórico, sin inventar datos faltantes ni requerir modos manuales. Contratos comprobables: `FR-ROUTE` y `FR-RETRIEVAL`.
 - Autonomía **B+** progresiva; permisos por agente, dominio, operación y contexto, concedidos/revocados explícitamente, nunca derivados automáticamente de confianza estadística.
 - Confirmación **híbrida**: inmediata solo si una decisión bloquea la tarea activa; lo demás va a bandeja compartida duradera.
 - Identidad desconocida: resolver, proponer, esperar aprobación salvo una regla **previamente autorizada** que permita creación autónoma de alcance estrecho; los patrones nominales por sí solos no prueban existencia física.
-- Ingesta con resultados verificables, detección de estancamientos y reanudación de confirmaciones; `AWAITING_CONFIRMATION` es espera estable, no cierre irreversible.
+- Ingesta con resultados verificables, detección de estancamientos y reanudación de confirmaciones; `AWAITING_CONFIRMATION` es espera estable, no cierre irreversible. Agotamiento técnico requiere incidente operacional trazable, **no** `REJECTED` semántico artificial.
 - Relaciones con prioridad en contexto operativo y patrones de reparación, no reconstrucción legal de titularidad (`beta4_relationship_operational_priority`).
 - Módulo GPS, horas y traslados es futuro y sensible; no activar seguimiento continuo por defecto.
 - La capacidad de un agente para consultar datos no le confiere permiso para ejecutar acciones sobre ellos.
 
 ## Trabajo por tramos
 
-- Al comenzar: inspeccionar Git remoto, `HANDOFF.md`, `ROADMAP.md`, `CORE.md`, `DECISIONS.md`, y fuentes concretas necesarias. **Si los documentos pendientes no existen, registrarlo y crearlos en Tramo 1; no afirmar que ya existen.**
+- Al comenzar: inspeccionar Git remoto y leer `docs/beta4/CORE.md`, `docs/beta4/HANDOFF.md`, `docs/beta4/ROADMAP.md`, `docs/beta4/DECISIONS.md`, `docs/beta4/FUNCTIONAL_REQUIREMENTS.md`, `docs/beta4/SOURCES.md` y fuentes concretas necesarias. **Los nueve archivos iniciales ya existen: inspeccionar versiones antes de editar, no recrear a ciegas.**
 - No realizar más de un tramo por sesión salvo nueva instrucción explícita.
 - Hacer checkpoints preventivos; al acercarse al ~70 % de contexto (si medible), detener diseño/implementación, actualizar handoff, verificar, commit y push. Si no puede estimarse, checkpoints después de cada unidad significativa.
-- `HANDOFF.md` siempre tiene tres secciones: **Qué quedó hecho y verificado / Qué quedó a medias / Siguiente paso exacto**.
+- `docs/beta4/HANDOFF.md` siempre tiene tres secciones: **Qué quedó hecho y verificado / Qué quedó a medias / Siguiente paso exacto**.
 - Señalar pruebas no realizadas como `NO VERIFICADO`; no declarar cierre sin pruebas y evidencia.
 - Propuestas requieren revisión; no atribuir al propietario decisiones no adoptadas.
+
+## Colaboración y control de versiones
+
+- El bootstrap documental fue autorizado directamente por el propietario y ya está en `main`. Para trabajo posterior, cada agente abre o reutiliza una **rama por tarea/tramo** desde la base actual y verifica su remoto antes del commit.
+- No editar en paralelo el mismo archivo en dos ramas/agentes sin coordinación expresa; no hacer `force push` sobre trabajo ajeno, ni rebasar/eliminar cambios concurrentes sin revisarlos.
+- Commit y push de código/documentos a la rama de trabajo, con evidencia de pruebas y decisiones. Actualizar `HANDOFF.md` en la misma rama. Para integrar a `main`, preparar PR o revisión equivalente y obtener autorización antes de fusionar. La capacidad de hacer merge no equivale al permiso del propietario.
+- Si hay un conflicto entre CORE, decisiones o fuentes, detener la operación afectada, registrar la contradicción y solicitar resolución; no promover el criterio del agente a decisión aprobada.
+- La rotación Codex/Claude/ChatGPT retoma desde la misma referencia Git y el último HANDOFF verificado. No continuar a otro tramo sin instrucción explícita.
 
 ## Calidad
 
