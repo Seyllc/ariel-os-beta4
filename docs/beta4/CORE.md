@@ -3,8 +3,8 @@
 **Subtítulo:** Puente contextual entre el mundo personal y el mundo digital  
 **Destino:** `docs/beta4/CORE.md`  
 **Versión:** 1.0 — visión fundamental aprobada por el propietario  
-**Ámbito:** Ariel OS Beta 4 y sus futuras evoluciones  
-**Estado:** Aprobado como documento rector del proyecto Beta 4 (11 de noviembre de 2026). No implica implementación, migración ni modificación de Beta 3.
+**Ámbito:** Todo el proyecto Ariel OS; esta edición se formaliza durante Beta 4  
+**Estado:** Primer documento rector formal de todo Ariel OS, aprobado por el propietario el 11 de noviembre de 2026. Su formalización durante Beta 4 no restringe el alcance de la visión. No implica implementación, migración ni modificación de Beta 3.
 
 > **Definición breve**  
 > Ariel OS es un sistema personal que construye y mantiene una representación digital, evolutiva y corregible del mundo de su propietario, y actúa como puente contextual bidireccional entre ese mundo y los agentes y herramientas digitales autorizados.
