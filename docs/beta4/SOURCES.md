@@ -18,3 +18,10 @@
 - [UNKNOWN] Fuente: repositorio Beta 4 / entorno Codex. Hallazgo: aún no se ha verificado una instancia ejecutable Beta 4, pruebas SQL ni migraciones. No asumir implementación.
 
 **Pendiente para Codex:** registrar las cuatro políticas completas resumidas, con versión/fecha y advertencia visible si contradicen estos requisitos. Inspeccionar por metadatos `identity`, `work`, `projects`, `relations`, `communication`, `system_b2`, `admin` sin exportar payloads sensibles.
+
+## Auditoría documental y reconciliación (2026-11-11)
+
+- [VERIFIED] Fuente: archivo aportado `ariel-os-beta4-bootstrap.zip`, inventario ZIP revisado. Contiene ocho archivos de arranque: `README.md`, `CODEX_START.md`, `AGENTS.md`, `docs/beta4/HANDOFF.md`, `docs/beta4/DECISIONS.md`, `docs/beta4/FUNCTIONAL_REQUIREMENTS.md`, `docs/beta4/SOURCES.md`, `docs/beta4/ROADMAP.md`. El CORE v1.0 es una incorporación posterior y no parte del ZIP original.
+- [DECIDED] Fuente: aprobación del propietario en la conversación del 2026-11-11 (dos indicadores verdes) de la auditoría de inconsistencias. Alcance: aclarar ámbito global del CORE v1.0, corregir instrucciones obsoletas de archivos existentes, formalizar `FR-ROUTE`/`FR-RETRIEVAL`, distinguir incidente técnico de resultado semántico en ingesta y reforzar colaboración con ramas/revisión. No autoriza migración de datos ni escritura en Beta 3.
+- [VERIFIED] Fuente: GitHub, actualización y recuperación de archivos de `Seyllc/ariel-os-beta4` (2026-11-11). Hallazgo: `README.md` y `CODEX_START.md` ya reconocen los nueve archivos presentes; `FUNCTIONAL_REQUIREMENTS.md` contiene nuevos contratos y pruebas; `DECISIONS.md` documenta estas aclaraciones; `AGENTS.md` y `ROADMAP.md` reflejan trabajo en ramas y revisión; CORE v1.0 conserva su visión con ámbito formal de todo Ariel OS. Evidencia: blobs y commits GitHub, incluyendo `docs/beta4/HANDOFF.md`.
+- [UNKNOWN] Umbrales operativos, esquema final de incidentes técnicos, motor de permisos, router multidominio implementado y costo/calidad real de Progressive Retrieval. Son diseños o pruebas futuras; no considerarlos aprobados ni verificados solo por estar documentados.
