@@ -1,8 +1,11 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-11, America/Chicago. **Estado:** Tramo 1 completado en `docs/tramo-1-codex-20261111`; [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) abierta para revisión, **sin fusionar**. Base `main=583d80636c738e3963027793ca213391911cc9bc`. No existe implementación Beta 4 ni autorización para iniciar Tramo 2.
+**Actualizado:** 2026-11-11, America/Chicago. **Estado verificado:** Tramo 1 integrado a `main` mediante [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1), merge `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. **Tramo 2A está autorizado**, pero el propietario reporta que la sesión de Codex se interrumpió por cuota antes de publicar un checkpoint de 2A; archivos y estado local de 2A **NO VERIFICADOS**. No existe implementación Beta 4 ni autorización de Tramo 2B.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED] PR #1 fusionada a `main` por autorización explícita del propietario; merge `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Las referencias anteriores a PR pendiente se conservan abajo únicamente como evidencia histórica del cierre documental de Tramo 1.
+- [DECIDED] **Resource-Aware Continuity:** el propietario aprobó checkpoints por hito además de la vigilancia de contexto, preflight de cuotas cuando la plataforma las exponga (si no, comprobación manual) y recuperación basada en estado local/remoto verificado. Regla transversal en `AGENTS.md`; no altera CORE v1.0 ni autoriza otro tramo.
 
 - [VERIFIED] Codex comprobó repositorio privado `Seyllc/ariel-os-beta4` y permisos pull/push por GitHub, clonó la base `583d80636c738e3963027793ca213391911cc9bc`, creó `docs/tramo-1-codex-20261111` y verificó su primer push con `git ls-remote`. No se reemplazó trabajo existente ni se publicó en `main`.
 - [VERIFIED] Supabase `tfxgsndeaebctdatueox` accesible y ACTIVE_HEALTHY; probe v2 y bootstrap v2 ejecutados en ese orden. Recuperadas las cuatro políticas, 27 encabezados/sólo seis secciones arquitectónicas, metadata de 42 decisiones/sólo seis cuerpos y metadata de siete esquemas.
@@ -25,7 +28,8 @@
 
 ## 2. Qué quedó a medias
 
-- [VERIFIED] No quedan tareas técnicas pendientes **dentro de Tramo 1**. La PR está preparada; revisión del propietario e integración a `main` siguen pendientes y requieren autorización. El cierre del tramo no equivale a merge, despliegue o permiso para continuar.
+- [VERIFIED] No quedan tareas pendientes de Tramo 1: la PR #1 fue fusionada. Su integración no equivale a despliegue ni autoriza Tramo 2B, migración o implementación física.
+- [UNKNOWN] **Tramo 2A local:** según reporte del propietario, Codex trabajó aproximadamente 1 minuto y 12 segundos, validó el merge y comenzó `GOALS.md` y `ARCHITECTURE.md` antes del límite de cinco horas. No se han inspeccionado esos borradores, el estado local de Git ni un checkpoint publicado; no afirmar pérdida ni finalización.
 - [UNKNOWN] C02: equivalencia exacta entre nombres/versiones históricos; C04: correspondencia de estados y diagnóstico de ingesta; C06: metadata `current` que conserva una decisión sustituida conceptualmente. Registrados con fuentes; no se corrigen en Beta 3. No bloquean la documentación del Tramo 1; sí impiden asumir contratos futuros sin revisión.
 - [DECIDED] C01/C03/C05 se contienen por las reglas vigentes: no escribir en Beta 3, un propietario, sin migración. No hay nueva decisión del agente ni excepción de permisos.
 - Los **contratos** `FR-ROUTE`/`FR-RETRIEVAL` están documentados pero no implementados ni probados; su diseño físico corresponde al Tramo 2 y su implementación a fases posteriores.
@@ -34,19 +38,10 @@
 
 ## 3. Siguiente paso exacto
 
-1. **Revisar PR #1 y detenerse.** No fusionar ni empezar Tramo 2 sin autorización nueva del propietario. Solicitar resolución de cualquier discrepancia que afecte el diseño futuro antes de implementar la operación afectada.
-2. El siguiente agente autorizado debe comprobar `git status --short` y no sobrescribir cambios locales. Recuperar la referencia de la PR con el fetch explícito siguiente (funciona también si el clon solo sigue `main`), comprobar su head y leer CORE → AGENTS → CODEX_START → DECISIONS → FUNCTIONAL_REQUIREMENTS → SOURCES → ROADMAP → HANDOFF. En un checkout limpio, usar esta rama para revisar; para otra tarea/tramo, crear rama según la base autorizada, sin asumir que esta PR fue integrada.
-3. Verificar la referencia de continuidad con:
+1. **Reanudar Tramo 2A en el espacio de trabajo original de Codex, si está disponible.** Antes de trabajo extenso, comprobar la cuota temporal/semanal cuando la plataforma la muestre; si no está disponible para el agente, pedir comprobación manual. No inventar disponibilidad ni consumir un reset por defecto.
+2. **Reconocer el trabajo real antes de editar.** Verificar `git status --short`, `git branch --show-current`, `git log -1 --oneline`, diffs, archivos `GOALS.md`/`ARCHITECTURE.md` (rutas reales) y HEAD remoto. Si hay trabajo local, conservarlo; no asumir que un `main` limpio representa el entorno de Codex. Verificar que la base incluye merge `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`.
+3. Continuar **únicamente Tramo 2A** conforme a la autorización vigente: matriz mínima de autoridades de Foundation/Identity/Runtime, contratos conceptuales e incertidumbres C02/C04/C06 acotadas. Sin 2B, SQL, migraciones, escritura a Beta 3 ni intervención en el repositorio histórico.
+4. Guardar checkpoint **por cada hito coherente** y también ante señales de agotamiento de contexto/cuota; revisar diff y ausencia de secretos, actualizar este HANDOFF (hecho / a medias / próximo paso), commit y push a la rama autorizada. Si el trabajo no puede publicarse, registrar claramente su estado local cuando sea posible.
+5. Terminado 2A, preparar PR hacia `main` **sin fusionar**, entregar SHA, evidencias, contratos propuestos, tests diseñados (no ejecutados) y decisiones que requieran aprobación del propietario. No continuar automáticamente a 2B.
 
-   ```sh
-   git remote get-url origin
-   git fetch origin refs/heads/docs/tramo-1-codex-20261111:refs/remotes/origin/docs/tramo-1-codex-20261111
-   git ls-remote origin refs/heads/main refs/heads/docs/tramo-1-codex-20261111
-   git rev-parse origin/docs/tramo-1-codex-20261111
-   git log -1 --format=%H origin/docs/tramo-1-codex-20261111 -- docs/beta4/HANDOFF.md
-   ```
-
-   Comparar con el SHA de la PR y su cuerpo. El HEAD publicado debe contener como ancestro `38bf89e6d34a7c3ea5506b97c8ff31230fbad418`. Si difiere de esta entrega, inspeccionar los commits nuevos antes de actuar.
-4. Solo con autorización explícita para Tramo 2: empezar por objetivo/límites del ROADMAP, revisión de C02/C04/C06 y contratos Foundation/Identity/Runtime. El diagnóstico de ingesta empezará por agregados de solo lectura, sin payloads sensibles. **NO EJECUTADO en esta sesión.**
-
-**Cierre de Tramo 1:** criterios técnicos satisfechos con las fuentes, consultas y checkpoint remoto indicados; PR preparada y continuidad reproducible. Las discrepancias históricas quedaron visibles y acotadas, sin cambiar decisiones aprobadas. No hay bloqueo técnico del tramo; revisión/merge y todo Tramo 2 permanecen pendientes de autorización. Verificar siempre el HEAD final publicado antes de informar entrega.
+**Cierre de Tramo 1:** integrado y verificado en GitHub. **Continuidad de Tramo 2A:** autorizada, interrumpida según reporte y pendiente de inspección local. La política transversal de recursos es documental; no presupone que Codex pueda leer sus cuotas ni evita interrupciones inesperadas.
