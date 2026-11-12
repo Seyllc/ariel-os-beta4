@@ -11,7 +11,7 @@
 1. Leer [CORE](docs/beta4/CORE.md): propósito, experiencia y criterios centrales.
 2. Leer [AGENTS](AGENTS.md): límites, métodos, autoridad y reglas de trabajo.
 3. Leer [DECISIONS](docs/beta4/DECISIONS.md) y [FUNCTIONAL_REQUIREMENTS](docs/beta4/FUNCTIONAL_REQUIREMENTS.md): decisiones de diseño ya aprobadas, requisitos y pruebas esperadas.
-4. Para iniciar Codex, seguir [CODEX_START](CODEX_START.md). Ejecutar **únicamente Tramo 1** y dejar evidencia de lo hecho.
+4. Consultar [HANDOFF](docs/beta4/HANDOFF.md) y [ROADMAP](docs/beta4/ROADMAP.md), que determinan el estado actual y el siguiente tramo autorizado. [CODEX_START](CODEX_START.md) conserva las instrucciones históricas del primer arranque; no implica repetir un tramo completado. **Ningún agente puede iniciar Tramo 2 sin autorización expresa del propietario.**
 
 ## Documentos publicados
 
@@ -22,11 +22,11 @@
 | `CODEX_START.md` | Instrucciones de inicio para Codex (Tramo 1) |
 | `docs/beta4/DECISIONS.md` | Decisiones de arquitectura y aclaraciones vigentes |
 | `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` | Requisitos y pruebas, incluidos router multidominio y Progressive Retrieval |
-| `docs/beta4/SOURCES.md` | Inventario de fuentes; necesita verificación y ampliación en Tramo 1 |
-| `docs/beta4/ROADMAP.md` | Etapas y criterios de cierre; Tramo 1 en curso |
+| `docs/beta4/SOURCES.md` | Fuentes verificadas por Codex en Tramo 1, con políticas, alcance y pendientes |
+| `docs/beta4/ROADMAP.md` | Tramo 1 completado en rama de trabajo; Tramo 2 no iniciado |
 | `docs/beta4/HANDOFF.md` | Estado verificado, pendientes y siguiente paso exacto |
 
-**Los nueve documentos ya existen y están publicados.** Codex debe leerlos, contrastarlos con las fuentes y actualizarlos cuando corresponda; **no recrearlos ni sobrescribirlos a ciegas**. Que existan archivos no significa que el Tramo 1 esté cerrado: falta validar políticas de Beta 3 y completar la procedencia. Las especificaciones funcionales están sujetas a pruebas futuras, no a implementación actual.
+**Los nueve documentos iniciales ya existen y están publicados.** Deben leerse y actualizarse sin recrearlos ni sobrescribirlos a ciegas. El Tramo 1 se completó en `docs/tramo-1-codex-20261111`; evidencia y continuidad en [HANDOFF](docs/beta4/HANDOFF.md) y [consultas reproducibles](docs/beta4/evidence/2026-11-11-tramo1.md), con [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) para revisión, sin fusionar. Cerrar Tramo 1 no autoriza Tramo 2. Las especificaciones funcionales siguen sujetas a diseño y pruebas posteriores; no hay implementación actual.
 
 ## Alcance y límites
 

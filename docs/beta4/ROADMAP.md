@@ -2,13 +2,13 @@
 
 Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta 3 debe ser modificado durante el desarrollo de Beta 4 sin autorización explícita por operación.
 
-## Tramo 1 — Bootstrap y continuidad (EN CURSO)
+## Tramo 1 — Bootstrap y continuidad (COMPLETADO EN RAMA; REVISIÓN PENDIENTE)
 
 **Objetivo:** crear/verificar repositorio privado, validar acceso de lectura a fuentes y persistir contexto mínimo.
 
-**Verificado al 2026-11-11:** repositorio `Seyllc/ariel-os-beta4` privado creado, con permisos de escritura y documentación inicial publicada. CORE v1.0 aprobado como **primer documento rector de todo Ariel OS**. Esta verificación NO equivale al cierre del tramo.
+**Verificado por Codex al 2026-11-11:** repo privado, base `main=583d80636c738e3963027793ca213391911cc9bc`, rama nueva `docs/tramo-1-codex-20261111` con push inicial confirmado. CORE v1.0 rige **todo Ariel OS**. Probe → bootstrap → cuatro políticas recuperados con transacciones de solo lectura; decisiones y arquitectura consultadas progresivamente; siete esquemas inspeccionados por metadatos. Fuentes en [SOURCES](SOURCES.md) y [consultas reproducibles](evidence/2026-11-11-tramo1.md); discrepancias C01–C06 en [DECISIONS](DECISIONS.md#contraste-de-fuentes-en-tramo-1-2026-11-11).
 
-Tareas restantes: (1) verificar Codex contra el remoto privado y permisos de push a su **rama de trabajo**; (2) `public.ariel_os_probe()` seguido de `public.ariel_os_bootstrap_r0()` en lectura; (3) recuperar selectivamente `write_policy`, `checkpoint_policy`, `deep_source_policy`, `fallback_policy`; (4) consultar títulos/índices de decisiones y arquitectura, nunca documentos masivos por defecto; (5) contrastar CORE v1.0, DECISIONS, FUNCTIONAL_REQUIREMENTS y el paquete documental, registrando discrepancias; (6) **actualizar** SOURCES y HANDOFF existentes con evidencia; (7) commit/push a rama propia y revisión antes de fusionar.
+**Criterios de cierre cumplidos:** fuentes/políticas verificadas, contradicciones C01–C06 visibles, HANDOFF vigente, validación documental y checkpoint remoto `38bf89e6d34a7c3ea5506b97c8ff31230fbad418` comprobados; [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) abierta hacia `main`, sin merge. El commit posterior que registra este cierre se identifica por el HEAD de esa PR y se comprueba con la secuencia de HANDOFF. La revisión/integración permanece pendiente de autorización; no impide el cierre técnico de Tramo 1, cuyo criterio exige PR preparada. **Tramo 2 no iniciado.**
 
 **Cierre:** repo privado con commit remoto verificado; políticas resumidas y clasificadas en SOURCES; conflictos visibles; HANDOFF actualizado; cero escrituras en Beta 3. **No implementar SQL.**
 
