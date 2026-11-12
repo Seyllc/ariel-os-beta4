@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-11, America/Chicago. **Estado:** investigación y documentación del Tramo 1 completadas por Codex; checkpoint pendiente de commit/push documental y PR. Rama `docs/tramo-1-codex-20261111`, base `main=583d80636c738e3963027793ca213391911cc9bc`. No existe implementación Beta 4 ni autorización para iniciar Tramo 2.
+**Actualizado:** 2026-11-11, America/Chicago. **Estado:** Tramo 1 completado en `docs/tramo-1-codex-20261111`; [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) abierta para revisión, **sin fusionar**. Base `main=583d80636c738e3963027793ca213391911cc9bc`. No existe implementación Beta 4 ni autorización para iniciar Tramo 2.
 
 ## 1. Qué quedó hecho y verificado
 
@@ -10,6 +10,8 @@
 - [VERIFIED] `SOURCES.md` distingue hechos observados, decisiones autorizadas, propuestas y desconocidos. [Evidencia reproducible](evidence/2026-11-11-tramo1.md) conserva consultas/huellas/resúmenes, no dumps ni secretos. `DECISIONS.md` añade únicamente C01–C06 después de las decisiones aprobadas, sin cambiar B4-D01–B4-D12.
 - [VERIFIED] Histórico `Seyllc/SSPM-OS` consultado solo por metadata/referencias: `main=092f60f9273394e752a8a5802701195709be379a`. No hubo edición ni push a ese destino.
 - [VERIFIED] Validación documental local: rama/alcance, cuatro documentos rectores sin cambios, contenido previo de DECISIONS íntegro, tres secciones de HANDOFF, etiquetas de SOURCES, enlaces internos y anchors, UTF-8/fences, 13 consultas protegidas y `git diff --check`. Revisión manual de resúmenes/diff y búsqueda heurística de secretos sin hallazgos. No son pruebas de Runtime, integración o seguridad efectiva de dominios.
+- [VERIFIED] **Checkpoint documental publicado:** `38bf89e6d34a7c3ea5506b97c8ff31230fbad418`, commit `docs(tramo1): verify read-only sources and preserve continuity checkpoint`. El push terminó correctamente; `git rev-parse HEAD` y `git ls-remote origin refs/heads/docs/tramo-1-codex-20261111` coincidieron. GitHub confirmó ese mismo head al crear PR #1, base `main` sin cambios.
+- [VERIFIED] **Continuidad:** este HANDOFF se incorpora en un commit posterior de cierre. El SHA anterior identifica el checkpoint probado. El commit que contiene este cierre se identifica por el HEAD de PR #1, su cuerpo con el SHA final verificado y los comandos de la sección 3.
 
 **Antecedentes conservados del bootstrap anterior** (ZIP y conversaciones previas no releídos por Codex; el contenido publicado sí se verificó):
 
@@ -23,7 +25,7 @@
 
 ## 2. Qué quedó a medias
 
-- [UNKNOWN] En este checkpoint aún falta verificar el commit/push de los cambios documentales y abrir PR. No declarar cierre hasta completar ambas operaciones.
+- [VERIFIED] No quedan tareas técnicas pendientes **dentro de Tramo 1**. La PR está preparada; revisión del propietario e integración a `main` siguen pendientes y requieren autorización. El cierre del tramo no equivale a merge, despliegue o permiso para continuar.
 - [UNKNOWN] C02: equivalencia exacta entre nombres/versiones históricos; C04: correspondencia de estados y diagnóstico de ingesta; C06: metadata `current` que conserva una decisión sustituida conceptualmente. Registrados con fuentes; no se corrigen en Beta 3. No bloquean la documentación del Tramo 1; sí impiden asumir contratos futuros sin revisión.
 - [DECIDED] C01/C03/C05 se contienen por las reglas vigentes: no escribir en Beta 3, un propietario, sin migración. No hay nueva decisión del agente ni excepción de permisos.
 - Los **contratos** `FR-ROUTE`/`FR-RETRIEVAL` están documentados pero no implementados ni probados; su diseño físico corresponde al Tramo 2 y su implementación a fases posteriores.
@@ -32,10 +34,18 @@
 
 ## 3. Siguiente paso exacto
 
-1. Terminar validación documental: diff, enlaces, etiquetas, tres secciones obligatorias, preservación del CORE/contratos y ausencia de secretos/datos sensibles.
-2. Commit y push a `docs/tramo-1-codex-20261111`; verificar SHA local/remoto. Abrir PR hacia `main` y registrar el checkpoint en este HANDOFF.
-3. Actualizar estado de cierre tras la evidencia, publicar el handoff final y verificar de nuevo su referencia. **Detenerse al terminar Tramo 1.**
-4. El siguiente agente debe recuperar la referencia Git de esa PR, leer primero CORE y después las instrucciones/decisiones/HANDOFF; revalidar referencias y trabajar sin sobreescribir cambios ajenos. La existencia de este handoff no autoriza merge ni otro tramo.
-5. Solo con nueva autorización para Tramo 2: comenzar por el objetivo y límites de esa sección del ROADMAP; revisar C02/C04/C06 antes de proponer contratos. El diagnóstico de ingesta empezará por agregados, sin payloads sensibles. **NO EJECUTADO en esta sesión.**
+1. **Revisar PR #1 y detenerse.** No fusionar ni empezar Tramo 2 sin autorización nueva del propietario. Solicitar resolución de cualquier discrepancia que afecte el diseño futuro antes de implementar la operación afectada.
+2. El siguiente agente autorizado debe comprobar `git status --short` y no sobrescribir cambios locales. Recuperar la referencia de la PR mediante `git fetch origin`, comprobar su head y leer CORE → AGENTS → CODEX_START → DECISIONS → FUNCTIONAL_REQUIREMENTS → SOURCES → ROADMAP → HANDOFF. En un checkout limpio, usar esta rama para revisar; para otra tarea/tramo, crear rama según la base autorizada, sin asumir que esta PR fue integrada.
+3. Verificar la referencia de continuidad con:
 
-**Criterio de cierre de Tramo 1:** fuentes/políticas verificadas y registradas, remoto/push de Codex comprobado, inconsistencias documentadas, HANDOFF vigente, PR o revisión listos. Nunca informar PASS sin evidencia.
+   ```sh
+   git remote get-url origin
+   git ls-remote origin refs/heads/main refs/heads/docs/tramo-1-codex-20261111
+   git rev-parse origin/docs/tramo-1-codex-20261111
+   git log -1 --format=%H origin/docs/tramo-1-codex-20261111 -- docs/beta4/HANDOFF.md
+   ```
+
+   Comparar con el SHA de la PR y su cuerpo. El HEAD publicado debe contener como ancestro `38bf89e6d34a7c3ea5506b97c8ff31230fbad418`. Si difiere de esta entrega, inspeccionar los commits nuevos antes de actuar.
+4. Solo con autorización explícita para Tramo 2: empezar por objetivo/límites del ROADMAP, revisión de C02/C04/C06 y contratos Foundation/Identity/Runtime. El diagnóstico de ingesta empezará por agregados de solo lectura, sin payloads sensibles. **NO EJECUTADO en esta sesión.**
+
+**Cierre de Tramo 1:** criterios técnicos satisfechos con las fuentes, consultas y checkpoint remoto indicados; PR preparada y continuidad reproducible. Las discrepancias históricas quedaron visibles y acotadas, sin cambiar decisiones aprobadas. No hay bloqueo técnico del tramo; revisión/merge y todo Tramo 2 permanecen pendientes de autorización. Verificar siempre el HEAD final publicado antes de informar entrega.

@@ -2,13 +2,13 @@
 
 Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta 3 debe ser modificado durante el desarrollo de Beta 4 sin autorización explícita por operación.
 
-## Tramo 1 — Bootstrap y continuidad (EN CURSO)
+## Tramo 1 — Bootstrap y continuidad (COMPLETADO EN RAMA; REVISIÓN PENDIENTE)
 
 **Objetivo:** crear/verificar repositorio privado, validar acceso de lectura a fuentes y persistir contexto mínimo.
 
 **Verificado por Codex al 2026-11-11:** repo privado, base `main=583d80636c738e3963027793ca213391911cc9bc`, rama nueva `docs/tramo-1-codex-20261111` con push inicial confirmado. CORE v1.0 rige **todo Ariel OS**. Probe → bootstrap → cuatro políticas recuperados con transacciones de solo lectura; decisiones y arquitectura consultadas progresivamente; siete esquemas inspeccionados por metadatos. Fuentes en [SOURCES](SOURCES.md) y [consultas reproducibles](evidence/2026-11-11-tramo1.md); discrepancias C01–C06 en [DECISIONS](DECISIONS.md#contraste-de-fuentes-en-tramo-1-2026-11-11).
 
-Tareas de investigación y documentación completadas. **Pendiente de cierre en este checkpoint:** verificar el commit documental remoto, preparar PR y registrar la referencia de continuidad en HANDOFF. No se ha iniciado Tramo 2.
+**Criterios de cierre cumplidos:** fuentes/políticas verificadas, contradicciones C01–C06 visibles, HANDOFF vigente, validación documental y checkpoint remoto `38bf89e6d34a7c3ea5506b97c8ff31230fbad418` comprobados; [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) abierta hacia `main`, sin merge. El commit posterior que registra este cierre se identifica por el HEAD de esa PR y se comprueba con la secuencia de HANDOFF. La revisión/integración permanece pendiente de autorización; no impide el cierre técnico de Tramo 1, cuyo criterio exige PR preparada. **Tramo 2 no iniciado.**
 
 **Cierre:** repo privado con commit remoto verificado; políticas resumidas y clasificadas en SOURCES; conflictos visibles; HANDOFF actualizado; cero escrituras en Beta 3. **No implementar SQL.**
 
