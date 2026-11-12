@@ -6,9 +6,9 @@ Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta
 
 **Objetivo:** crear/verificar repositorio privado, validar acceso de lectura a fuentes y persistir contexto mínimo.
 
-**Verificado al 2026-11-11:** repositorio `Seyllc/ariel-os-beta4` privado creado, con permisos de escritura y documentación inicial publicada. CORE v1.0 aprobado como **primer documento rector de todo Ariel OS**. Esta verificación NO equivale al cierre del tramo.
+**Verificado por Codex al 2026-11-11:** repo privado, base `main=583d80636c738e3963027793ca213391911cc9bc`, rama nueva `docs/tramo-1-codex-20261111` con push inicial confirmado. CORE v1.0 rige **todo Ariel OS**. Probe → bootstrap → cuatro políticas recuperados con transacciones de solo lectura; decisiones y arquitectura consultadas progresivamente; siete esquemas inspeccionados por metadatos. Fuentes en [SOURCES](SOURCES.md) y [consultas reproducibles](evidence/2026-11-11-tramo1.md); discrepancias C01–C06 en [DECISIONS](DECISIONS.md#contraste-de-fuentes-en-tramo-1-2026-11-11).
 
-Tareas restantes: (1) verificar Codex contra el remoto privado y permisos de push a su **rama de trabajo**; (2) `public.ariel_os_probe()` seguido de `public.ariel_os_bootstrap_r0()` en lectura; (3) recuperar selectivamente `write_policy`, `checkpoint_policy`, `deep_source_policy`, `fallback_policy`; (4) consultar títulos/índices de decisiones y arquitectura, nunca documentos masivos por defecto; (5) contrastar CORE v1.0, DECISIONS, FUNCTIONAL_REQUIREMENTS y el paquete documental, registrando discrepancias; (6) **actualizar** SOURCES y HANDOFF existentes con evidencia; (7) commit/push a rama propia y revisión antes de fusionar.
+Tareas de investigación y documentación completadas. **Pendiente de cierre en este checkpoint:** verificar el commit documental remoto, preparar PR y registrar la referencia de continuidad en HANDOFF. No se ha iniciado Tramo 2.
 
 **Cierre:** repo privado con commit remoto verificado; políticas resumidas y clasificadas en SOURCES; conflictos visibles; HANDOFF actualizado; cero escrituras en Beta 3. **No implementar SQL.**
 
