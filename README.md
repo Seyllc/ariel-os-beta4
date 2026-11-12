@@ -11,7 +11,7 @@
 1. Leer [CORE](docs/beta4/CORE.md): propósito, experiencia y criterios centrales.
 2. Leer [AGENTS](AGENTS.md): límites, métodos, autoridad y reglas de trabajo.
 3. Leer [DECISIONS](docs/beta4/DECISIONS.md) y [FUNCTIONAL_REQUIREMENTS](docs/beta4/FUNCTIONAL_REQUIREMENTS.md): decisiones de diseño ya aprobadas, requisitos y pruebas esperadas.
-4. Para iniciar Codex, seguir [CODEX_START](CODEX_START.md). Ejecutar **únicamente Tramo 1** y dejar evidencia de lo hecho.
+4. Consultar [HANDOFF](docs/beta4/HANDOFF.md) y [ROADMAP](docs/beta4/ROADMAP.md), que determinan el estado actual y el siguiente tramo autorizado. [CODEX_START](CODEX_START.md) conserva las instrucciones históricas del primer arranque; no implica repetir un tramo completado. **Ningún agente puede iniciar Tramo 2 sin autorización expresa del propietario.**
 
 ## Documentos publicados
 
