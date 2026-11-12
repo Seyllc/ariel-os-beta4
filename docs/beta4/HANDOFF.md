@@ -35,11 +35,12 @@
 ## 3. Siguiente paso exacto
 
 1. **Revisar PR #1 y detenerse.** No fusionar ni empezar Tramo 2 sin autorización nueva del propietario. Solicitar resolución de cualquier discrepancia que afecte el diseño futuro antes de implementar la operación afectada.
-2. El siguiente agente autorizado debe comprobar `git status --short` y no sobrescribir cambios locales. Recuperar la referencia de la PR mediante `git fetch origin`, comprobar su head y leer CORE → AGENTS → CODEX_START → DECISIONS → FUNCTIONAL_REQUIREMENTS → SOURCES → ROADMAP → HANDOFF. En un checkout limpio, usar esta rama para revisar; para otra tarea/tramo, crear rama según la base autorizada, sin asumir que esta PR fue integrada.
+2. El siguiente agente autorizado debe comprobar `git status --short` y no sobrescribir cambios locales. Recuperar la referencia de la PR con el fetch explícito siguiente (funciona también si el clon solo sigue `main`), comprobar su head y leer CORE → AGENTS → CODEX_START → DECISIONS → FUNCTIONAL_REQUIREMENTS → SOURCES → ROADMAP → HANDOFF. En un checkout limpio, usar esta rama para revisar; para otra tarea/tramo, crear rama según la base autorizada, sin asumir que esta PR fue integrada.
 3. Verificar la referencia de continuidad con:
 
    ```sh
    git remote get-url origin
+   git fetch origin refs/heads/docs/tramo-1-codex-20261111:refs/remotes/origin/docs/tramo-1-codex-20261111
    git ls-remote origin refs/heads/main refs/heads/docs/tramo-1-codex-20261111
    git rev-parse origin/docs/tramo-1-codex-20261111
    git log -1 --format=%H origin/docs/tramo-1-codex-20261111 -- docs/beta4/HANDOFF.md
