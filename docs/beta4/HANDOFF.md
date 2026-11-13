@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-13, America/Chicago. **Estado:** Tramo 1 integrado; 2A documentado, pendiente de validación final/publicación y PR. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Solo 2A autorizado; 2B y otras unidades no iniciadas.
+**Actualizado:** 2026-11-13, America/Chicago. **Estado:** entrega documental de 2A completada en rama; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) para revisión, sin fusionar. Tramo 1 integrado. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Solo 2A autorizado; 2B y otras unidades no iniciadas.
 
 ## 1. Qué quedó hecho y verificado
 
@@ -10,6 +10,7 @@
 - [VERIFIED] README y ROADMAP actualizados para reflejar integración de Tramo 1 y alcance exclusivo de 2A. SOURCES distingue observaciones históricas de backend y lectura actual del registro Git.
 - [VERIFIED] En 2A no se consultó Supabase, no se modificó SSPM-OS ni se creó SQL, migraciones, Runtime o datos reales. Las restricciones de Beta 3 permanecen intactas.
 - [VERIFIED] Revisión documental ejecutada: ámbito de archivos/rama, preservación de documentos rectores/decisiones previas, enlaces/anclas, etiquetas, tres secciones de HANDOFF, referencias de cinco contratos y 19 escenarios, UTF-8 y diff. Revisión manual y escaneo heurístico de secretos sin hallazgos. Pruebas funcionales **NO EJECUTADAS**.
+- [VERIFIED] Checkpoint de 2A publicado: `6ec5626f14676dd30828d5fc067ea0b6792d21e0`. Push y `ls-remote` coincidentes; GitHub confirmó ese head al crear PR #3 contra main. El commit posterior que contiene este cierre se identifica por el HEAD de PR #3 y el SHA final comprobado en su descripción; el checkpoint anterior es una referencia inmutable de continuidad.
 
 **Antecedentes de Tramo 1** (evidencia histórica preservada; las referencias a creación de PR, versiones y verificaciones corresponden a aquella sesión, no a nuevas verificaciones de backend):
 
@@ -33,17 +34,19 @@
 
 ## 2. Qué quedó a medias
 
-- [UNKNOWN] Pendiente de este checkpoint: validación documental final, commit/push verificable y PR de 2A; todavía no declarar entrega cerrada.
+- [VERIFIED] Criterios de entrega documental de 2A satisfechos; PR preparada. Permanecen pendientes revisión/aprobación de contratos y autorización de merge. No se declara aprobado el diseño por haberlo publicado.
 - [PROPOSED] P-2A-01–03: aprobación de custodia Foundation/Runtime, frontera Identity/dominios y asignación candidata de dominios. No hay autorización nueva para agentes.
 - [UNKNOWN] P-2A-04–06: mecanismos de identidad/autorización/concurrencia, retención, entrada sensible y comportamiento operativo. Escenarios S01–S19 **NO EJECUTADOS**; pruebas funcionales no equivalen a revisión documental.
 - [DECIDED] C02/C04/C06 no bloquean 2A dentro de los límites aprobados. No se diagnosticó ingesta, no se diseñó el modelo físico de relaciones ni se inició 2B/2C/2E.
-- [VERIFIED] Tramo 1 ya está integrado; no queda pendiente revisar/fusionar PR #1. La PR nueva de 2A requerirá revisión y autorización separada antes del merge.
+- [VERIFIED] Tramo 1 ya está integrado; no queda pendiente revisar/fusionar PR #1. PR #3 de 2A permanece sin fusionar y requiere revisión/autorización separada.
 
 ## 3. Siguiente paso exacto
 
-1. Completar validación documental y publicar checkpoint de 2A; verificar SHA remoto y preparar PR a main, sin fusionar.
-2. Registrar checkpoint y PR en este HANDOFF, publicar el cierre y verificar el HEAD final. Detenerse al terminar 2A.
-3. Siguiente agente: leer primero CORE, AGENTS, decisiones y requisitos; luego SOURCES/ROADMAP/HANDOFF y GOALS/ARCHITECTURE. Comprobar árbol limpio y remoto antes de recuperar referencias; no sobrescribir trabajo ajeno.
+1. Revisar PR #3 y las propuestas P-2A-01–03; solicitar resolución de cualquier incompatibilidad sustantiva antes de adoptar el contrato afectado. No fusionar ni continuar automáticamente.
+2. Recuperar la referencia exacta sin sobrescribir trabajo local: comprobar `git status --short` y `git remote get-url origin`; ejecutar `git fetch origin refs/heads/design/tramo-2a-authority-identity:refs/remotes/origin/design/tramo-2a-authority-identity`. Comparar `git rev-parse origin/design/tramo-2a-authority-identity` con HEAD de PR #3 y el SHA de su descripción. Debe contener como ancestro el checkpoint `6ec5626f14676dd30828d5fc067ea0b6792d21e0`. Ante divergencia, revisar nuevos commits.
+3. Siguiente agente: leer primero CORE, AGENTS, decisiones y requisitos; luego SOURCES/ROADMAP/HANDOFF y GOALS/ARCHITECTURE. La evidencia histórica de Beta 3 no necesita repetirse indiscriminadamente ni certifica estado actual.
 4. Solo tras autorización nueva de 2B: verificar columnas y contratos de ingesta pertinentes; comenzar con conteos agregados por estado y antigüedad, sin payloads sensibles ni ejecución de workers/reintentos. No asumir equivalencias de C04.
 
 **Límite de cierre:** entregar una arquitectura documental verificable no significa aprobar contratos, superar pruebas funcionales, completar todo Tramo 2 ni conceder permiso de implementación.
+
+**Detención:** 2A termina con esta entrega. No hay bloqueo técnico pendiente de la unidad documental; aprobación de diseño, merge y autorización de 2B son pasos posteriores.
