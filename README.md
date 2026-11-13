@@ -23,10 +23,10 @@
 | `docs/beta4/DECISIONS.md` | Decisiones de arquitectura y aclaraciones vigentes |
 | `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` | Requisitos y pruebas, incluidos router multidominio y Progressive Retrieval |
 | `docs/beta4/SOURCES.md` | Fuentes verificadas por Codex en Tramo 1, con políticas, alcance y pendientes |
-| `docs/beta4/ROADMAP.md` | Tramo 1 completado en rama de trabajo; Tramo 2 no iniciado |
+| `docs/beta4/ROADMAP.md` | Tramo 1 integrado; únicamente 2A autorizado, sin inicio de otras unidades |
 | `docs/beta4/HANDOFF.md` | Estado verificado, pendientes y siguiente paso exacto |
 
-**Los nueve documentos iniciales ya existen y están publicados.** Deben leerse y actualizarse sin recrearlos ni sobrescribirlos a ciegas. El Tramo 1 se completó en `docs/tramo-1-codex-20261111`; evidencia y continuidad en [HANDOFF](docs/beta4/HANDOFF.md) y [consultas reproducibles](docs/beta4/evidence/2026-11-11-tramo1.md), con [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) para revisión, sin fusionar. Cerrar Tramo 1 no autoriza Tramo 2. Las especificaciones funcionales siguen sujetas a diseño y pruebas posteriores; no hay implementación actual.
+**Los nueve documentos iniciales están integrados en `main`.** La [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) fue fusionada mediante `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Sus fuentes y [consultas reproducibles](docs/beta4/evidence/2026-11-11-tramo1.md) siguen disponibles. El propietario autorizó únicamente **2A — Autoridades, identidad y límites del Runtime**: [GOALS](docs/beta4/GOALS.md) delimita el alcance y [ARCHITECTURE](docs/beta4/ARCHITECTURE.md) contiene propuestas de contratos y escenarios diseñados. [HANDOFF](docs/beta4/HANDOFF.md) indica el estado de publicación/revisión. No iniciar 2B, 2C u otras unidades sin nueva autorización; no hay implementación actual.
 
 ## Alcance y límites
 
