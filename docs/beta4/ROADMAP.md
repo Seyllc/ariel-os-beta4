@@ -39,11 +39,11 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Estado al 2026-11-14:** diagnóstico inicial ejecutado contra Beta 3 sin mutaciones; **no está terminado**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
 
-- [VERIFIED] 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos; el worker inspeccionado no los selecciona.
+- [VERIFIED] Fotografía de 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos. [REPORTED] El propietario aclara que el legado de más de 200 eventos es anterior a un parche tras el cual el procesamiento nuevo funciona correctamente; no se ha realizado rollback. **No clasificar la cola histórica como falla actual.**
 - [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.
 - [VERIFIED] Scheduler `ariel-os-ingestion-worker` activo cada 10 segundos, 8,619 ejecuciones exitosas en 24 h; no implica materialización de las entradas retenidas.
-- [UNKNOWN] Por qué las políticas mantienen eventos no materializables, rutas de consumo alternativas, garantías de recuperabilidad, razones específicas de fallos y correspondencia de estados C04.
-- **Siguiente:** diagnóstico read-only de condiciones de planificación, semántica de resultados y scheduler, con categorías no sensibles. Sin ejecutar workers, escribir en Beta 3, SQL DDL/DML ni acceder a payloads.
+- [UNKNOWN] Fecha/versión del parche, garantías de procesamiento y resultados semánticos de eventos posteriores a él, así como la correspondencia de estados C04. El legado no se convierte automáticamente en prioridad de reparación.
+- **Siguiente:** verificar cohortes nuevas post-parche y recibos/efectos semánticos mediante evidencia read-only; mantener la cola antigua como inventario histórico. Sin rollback, replay, ejecución de workers, escritura en Beta 3 ni lectura de payloads.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
 
