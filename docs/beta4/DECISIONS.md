@@ -107,3 +107,9 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED] Se puede publicar una rama y PR de diseño 2C y actualizar fuentes/continuidad; se preservan CORE, B4-D01–D12, P-2A-01–03 y criterios de 2B. La aprobación del orden **no** aprueba por defecto los detalles técnicos que proponga 2C ni concede capacidades nuevas a agentes.
 - [PROPOSED] [IDENTITY_2C](IDENTITY_2C.md) define resolución mínima, propuestas idempotentes, referencias a dominio Work, revalidación Foundation y matriz T2C-01–19. No se aplicaron implementaciones ni se ejecutaron pruebas. Los mecanismos de concurrencia, autenticación y transacciones concretas pertenecen a revisión/3A.
 - [DECIDED] No escribir en Beta 3 ni SSPM-OS, ejecutar SQL/migraciones, iniciar 3A o 3B, ni fusionar automáticamente 2C.
+
+### Revisión y autorización de integración de Tramo 2C (2026-11-14)
+
+- [DECIDED] El propietario dio luz verde a **revisar 2C e integrar la documentación corregida**. Esta aprobación no concede capacidades nuevas a agentes ni autoriza 3A, 3B, SQL, migraciones o escrituras a Beta 3.
+- [VERIFIED — revisión documental] [IDENTITY_2C](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14) fue contrastado manualmente con CORE, ARCHITECTURE y FR-AUT/FR-ID/FR-CON/FR-ING. Se corrigieron siete riesgos: deduplicación independiente del evento, doble autoridad Identity/Work, recibos locales vs semánticos, corrección de alias vs cambio de referente, casos ambiguos/incompletos, validez de `decision_ref` y autorización vs aplicación efectiva.
+- [DECIDED] Se acepta la **frontera lógica de 2C**, incluyendo esas correcciones, como referencia para preparar 3A. [UNKNOWN] Los mecanismos de autenticación, revocación concurrente, control de carreras, SQL/RLS y conectores Work **aún no se han seleccionado ni probado**. Los 19 casos T2C-01–19 permanecen diseñados y **sin ejecutar**. La revisión actual fue manual en esta conversación; no atribuirla a Codex.
