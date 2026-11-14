@@ -48,9 +48,9 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - [UNKNOWN] La fecha/versión exacta del parche y correspondencia de los estados técnicos con resultados semánticos permanecen preguntas para pruebas/contratos posteriores, **no bloqueos de 2B**.
 - [VERIFIED] No se realizaron rollback, replay, workers, escrituras a Beta 3, migraciones ni lectura de payloads. El cierre de 2B no inicia automáticamente 2C, 2E ni Tramo 3.
 
-### Tramo 2C — Contrato técnico mínimo Identity × Foundation (REVISADO; INTEGRACIÓN AUTORIZADA)
+### Tramo 2C — Contrato técnico mínimo Identity × Foundation (REVISADO E INTEGRADO EN MAIN)
 
-**Estado al 2026-11-14:** el propietario aprobó la secuencia `2C → 3A → 3B`, la revisión de 2C y su integración documental. [IDENTITY_2C](IDENTITY_2C.md) fue corregida tras revisión manual y PR #6 queda preparada para fusión. **No se han ejecutado SQL, migraciones ni pruebas.**
+**Estado al 2026-11-14:** el propietario aprobó la secuencia `2C → 3A → 3B`, la revisión de 2C y su integración documental. [IDENTITY_2C](IDENTITY_2C.md) fue corregida tras revisión manual e integrada mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **No se han ejecutado SQL, migraciones ni pruebas.**
 
 - [PROPOSED] Identidad canónica mínima, alias contextualizados sin unicidad global, resultados `RESOLVED/AMBIGUOUS/UNKNOWN_PROPERTY/UNKNOWN_UNIT_OF_KNOWN_BUILDING/NO_REFERENCE`, propuestas reutilizables y revalidación antes de efectos.
 - [PROPOSED] Autonomía B+ con verificación silenciosa de Foundation dentro de concesiones previas; confirmación compartida solamente cuando no hay política o existe ambigüedad material. Identity no duplica jerarquías/estado Work.
