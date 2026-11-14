@@ -2,13 +2,13 @@
 
 Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta 3 debe ser modificado durante el desarrollo de Beta 4 sin autorización explícita por operación.
 
-## Tramo 1 — Bootstrap y continuidad (COMPLETADO EN RAMA; REVISIÓN PENDIENTE)
+## Tramo 1 — Bootstrap y continuidad (INTEGRADO EN MAIN)
 
 **Objetivo:** crear/verificar repositorio privado, validar acceso de lectura a fuentes y persistir contexto mínimo.
 
 **Verificado por Codex al 2026-11-11:** repo privado, base `main=583d80636c738e3963027793ca213391911cc9bc`, rama nueva `docs/tramo-1-codex-20261111` con push inicial confirmado. CORE v1.0 rige **todo Ariel OS**. Probe → bootstrap → cuatro políticas recuperados con transacciones de solo lectura; decisiones y arquitectura consultadas progresivamente; siete esquemas inspeccionados por metadatos. Fuentes en [SOURCES](SOURCES.md) y [consultas reproducibles](evidence/2026-11-11-tramo1.md); discrepancias C01–C06 en [DECISIONS](DECISIONS.md#contraste-de-fuentes-en-tramo-1-2026-11-11).
 
-**Criterios de cierre cumplidos:** fuentes/políticas verificadas, contradicciones C01–C06 visibles, HANDOFF vigente, validación documental y checkpoint remoto `38bf89e6d34a7c3ea5506b97c8ff31230fbad418` comprobados; [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) abierta hacia `main`, sin merge. El commit posterior que registra este cierre se identifica por el HEAD de esa PR y se comprueba con la secuencia de HANDOFF. La revisión/integración permanece pendiente de autorización; no impide el cierre técnico de Tramo 1, cuyo criterio exige PR preparada. **Tramo 2 no iniciado.**
+**Cierre e integración verificados:** fuentes/políticas y checkpoint `38bf89e6d34a7c3ea5506b97c8ff31230fbad418` preservados. La [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1), incluido el ajuste de continuidad del README en `729c016e46a0dbb896b47885737518c26d6ff682`, está fusionada mediante `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Git remoto y GitHub confirman el merge; su integración ya no está pendiente. La nueva autorización del propietario abarca únicamente 2A.
 
 **Cierre:** repo privado con commit remoto verificado; políticas resumidas y clasificadas en SOURCES; conflictos visibles; HANDOFF actualizado; cero escrituras en Beta 3. **No implementar SQL.**
 
@@ -19,6 +19,21 @@ Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta
 Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR-ROUTE` y `FR-RETRIEVAL` con pruebas de clasificación multidominio, contexto histórico, procedencia y aislamiento**; leer decisiones necesarias; inspección read-only de esquemas `identity`, `work`, `projects`, `relations`, `communication`, `system_b2`, `admin`; investigar agregados por estado, clasificaciones, fallas de identidad y workers en `system_b2.ingestion_inbox`; identificar causas probadas vs hipótesis; especificar máquinas de estados, confirmaciones e identidad; proponer plazos de liveness y pruebas.
 
 **Cierre:** crear `GOALS.md` y `ARCHITECTURE.md`; **actualizar `DECISIONS.md` existente preservando decisiones aprobadas**; diagnóstico read-only de ingesta con fuentes y conflictos; contratos propuestos de router, retrieval, autoridades y estado técnico de incidentes; pruebas diseñadas (no implementadas) y commit/push a rama para revisión. Si sobrepasa contexto, dividir Tramo 2 en subtramos sin saltar el handoff.
+
+### Tramo 2A — Autoridades, identidad y límites del Runtime
+
+**Estado al 2026-11-14:** **entrega documental COMPLETADA EN RAMA; principios P-2A-01–03 APROBADOS; detalles técnicos pendientes**. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Checkpoint remoto verificado `6ec5626f14676dd30828d5fc067ea0b6792d21e0` y [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3), sin fusionar; referencia final de cierre en HEAD de esa PR según HANDOFF.
+
+- [DECIDED] Autorización explícita del propietario limitada a 2A. Matriz de autoridades y fronteras de Foundation/Identity/Runtime; C02 por contrato y procedencia, C04 solo separación de autoridades, C06 conforme a CORE/B4-D10.
+- [PROPOSED] Entregables: [GOALS](GOALS.md) con G-2A-01–06 y [ARCHITECTURE](ARCHITECTURE.md) con dos matrices complementarias, cinco contratos FND/ID/RUN/DOM/REL, invariantes, 19 escenarios sintéticos y pendientes P-2A-01–06.
+- [UNKNOWN] Escenarios funcionales **NO EJECUTADOS**. La calidad documental puede verificarse; no acredita implementación, seguridad efectiva ni cierre de todo Tramo 2.
+- [DECIDED] No investigar causas de ingesta (2B), diseñar mecanismos detallados de identidad (2C) o modelo de relaciones (2E) en esta unidad. No SQL, migraciones ni Runtime.
+
+**Cierre de 2A:** alcance cubierto, decisiones previas preservadas, fuentes/continuidad actualizadas, revisión documental y PR preparada. El propietario aceptó los principios de P-2A-01–03 y de conservación de ingesta autorizada; las propuestas mecánicas y las pruebas funcionales siguen pendientes. La rama integra la política de checkpoints de PR #2.
+
+[VERIFIED] G-2A-01–06 revisados documentalmente: matrices, cinco contratos y 19 escenarios con trazabilidad; validaciones de estructura, enlaces, preservación y diff ejecutadas. Se satisface la entrega documental de 2A, no la conformidad funcional ni el cierre completo de Tramo 2.
+
+**Siguiente unidad autorizada, ejecución pendiente:** 2B, diagnóstico de ingesta exclusivamente read-only. Comprobar metadata/contratos pertinentes antes de agregados por estado/antigüedad; no exportar payloads ni ejecutar recuperación. Las demás unidades requieren su propia autorización; este registro no aprueba por completo una nueva subdivisión de Tramo 2.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
 

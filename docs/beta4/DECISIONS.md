@@ -72,3 +72,25 @@ Este registro añade evidencia y pendientes; **no modifica B4-D01–B4-D12** ni 
 - [UNKNOWN] **C05 pendiente:** estabilización, cobertura de regresión y condiciones de cutover históricas no se comprobaron. Ningún gate de implementación/migración se declara superado por cerrar Tramo 1.
 - [VERIFIED] **C06 — `current` no refleja toda la sustitución semántica.** Q07 conserva `graph_architecture` (`3d508178-ec11-4c83-ab44-984a0caf8866`, 2026-08-12) como `current`. Q11, `93bc81a2-8880-4e72-8431-a1e0cd66e282` del 2026-11-06, lo sustituye conceptualmente; horas después `5ab72ae8-1fb0-48ed-b2fd-3d91a24c9d25` corrige la prioridad hacia contexto y reparaciones. B4-D10 conserva esa prioridad. No se modifica ningún status histórico.
 - [PROPOSED] **C06 pendiente de revisión futura:** utilizar la secuencia explícita de decisiones, no solo `status`, para diseñar el contrato. Los parámetros concretos de la proyección histórica no se promueven automáticamente. Cualquier cambio de una decisión aprobada requiere resolución del propietario antes de implementarlo.
+
+### Delimitación aprobada para 2A (registro 2026-11-13)
+
+Las entradas anteriores conservan su carácter histórico. Esta delimitación procede de la nueva instrucción expresa del propietario y no reescribe B4-D01–B4-D12.
+
+- [DECIDED] Autorizar únicamente 2A para definir autoridades y fronteras; no autorizar implementación, SQL ni inicio de 2B/2C/otras unidades.
+- [DECIDED] C02: identificar interfaces por contrato, función, versiones observadas y procedencia. No renombrar ni modificar Beta 3; la equivalencia completa no es requisito de cierre de 2A.
+- [DECIDED] C04: distinguir quién controla estado técnico, resultado semántico y confirmaciones. No inventar equivalencias ni investigar causas de estancamiento; diagnóstico detallado reservado a 2B.
+- [DECIDED] C06: aplicar CORE v1.0/B4-D10, PostgreSQL, entidades canónicas y relaciones derivadas de acontecimientos. Sin base de grafos paralela; detalles de relaciones reservados a 2E.
+- [PROPOSED] Las matrices y cinco contratos de [ARCHITECTURE](ARCHITECTURE.md) concretan esas restricciones para revisión. P-2A-01–03 requieren aprobación de asignaciones de custodia y fronteras; no se asignan nuevos permisos ni se promueven automáticamente a decisiones aprobadas.
+- [UNKNOWN] P-2A-04–06: mecanismos/compatibilidad y comportamiento operativo pendientes de diseño o evidencia. Los escenarios S01–S19 están diseñados, no ejecutados.
+
+### Acuerdos de autoridad, autonomía y continuidad (2026-11-14)
+
+Las siguientes decisiones fueron aceptadas por el propietario durante la revisión posterior a la entrega documental de 2A. Se aprueban **principios**, no la implementación física ni facultades nuevas para agentes.
+
+- [DECIDED] **P-2A-01:** Foundation custodia/evalúa autorizaciones vigentes y Runtime coordina solicitudes/confirmaciones. Dentro de permisos ya concedidos, operaciones internas de bajo impacto se ejecutan sin pedir aprobación repetitiva. El propietario conserva la facultad de ampliar/revocar capacidades; controles proporcionales a riesgo y reversibilidad, con trazabilidad mínima.
+- [DECIDED] **P-2A-02:** Identity resuelve referentes, alias y equivalencias con contexto autorizado, sin duplicar estructura operativa; Work/otros dominios conservan sus hechos y relaciones canónicas. Corrección de identidad requiere revalidar efectos sobre otros dominios, nunca reescritura implícita.
+- [DECIDED] **P-2A-03:** Admin: documentos y emisión; Finance: movimientos/pagos; Communication: fuentes/hilos y constancia de entrega; Knowledge: síntesis y revisiones. Ninguno convierte un documento emitido en pago confirmado, ni una conversación en verdad semántica.
+- [DECIDED] **Conservación antes de interpretación definitiva:** si una fuente/entrada está autorizada, la ingesta debe conservar el evento recibido y su procedencia de forma duradera e idempotente; identidad ambigua o procesamiento incompleto llevan a espera/diagnóstico, no pérdida silenciosa. Capturar no implica confirmar verdad ni ejecutar efectos externos. Falla de almacenamiento no puede presentarse como captura exitosa. Retención deliberada.
+- [DECIDED] **Tramo 2B:** el propietario autorizó continuar con el siguiente paso del plan, iniciando únicamente diagnóstico de ingesta de Beta 3 en modalidad de **solo lectura** y agregados sin payloads sensibles. No se autorizaron modificaciones a Beta 3, workers, migraciones ni Tramo 2C.
+- [UNKNOWN] Los detalles técnicos de revocación concurrente, atomicidad, retención, capacidades por operación y ciclo físico de ingesta siguen pendientes y no son aprobados implícitamente.
