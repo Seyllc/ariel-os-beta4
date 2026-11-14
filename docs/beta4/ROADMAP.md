@@ -41,7 +41,8 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 - [VERIFIED] 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos; el worker inspeccionado no los selecciona.
 - [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.
-- [UNKNOWN] Por qué las políticas mantienen eventos no materializables, configuración de scheduler, garantías de recuperabilidad, razones específicas de fallos y correspondencia de estados C04.
+- [VERIFIED] Scheduler `ariel-os-ingestion-worker` activo cada 10 segundos, 8,619 ejecuciones exitosas en 24 h; no implica materialización de las entradas retenidas.
+- [UNKNOWN] Por qué las políticas mantienen eventos no materializables, rutas de consumo alternativas, garantías de recuperabilidad, razones específicas de fallos y correspondencia de estados C04.
 - **Siguiente:** diagnóstico read-only de condiciones de planificación, semántica de resultados y scheduler, con categorías no sensibles. Sin ejecutar workers, escribir en Beta 3, SQL DDL/DML ni acceder a payloads.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
