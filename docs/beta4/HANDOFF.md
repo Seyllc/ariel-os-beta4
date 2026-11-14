@@ -1,8 +1,13 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y **2B integrados en `main`**; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 fusionada en `b39f21874dc8d580ac5138baf5f1dba70d0c781e`; PR #2 cerrada como redundante. **2B cerrado documentalmente**, sin cambios a Beta 3. Próximos tramos **no autorizados**.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado documentalmente e integración autorizada**, rama `design/tramo-2c-identity-foundation-20261114`, [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6). **3A/3B y cambios a Beta 3 no autorizados.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [DECIDED] El propietario dio luz verde a revisar e integrar 2C; una revisión documental manual identificó y corrigió siete riesgos en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14). Se aprobaron las fronteras **lógicas** corregidas, no mecanismos físicos, SQL ni inicio de 3A. Los T2C-01–19 siguen sin ejecutar; esta revisión no fue una ejecución externa de Codex.
+
+- [DECIDED] El propietario aprobó el **orden** 2C → 3A → 3B, con **autorización inmediata limitada a elaborar el diseño 2C** (Identity × Foundation) y preparar rama/PR de revisión. No concedió permisos de implementación en 3A/3B.
+- [PROPOSED] [IDENTITY_2C](IDENTITY_2C.md) propone modelo lógico mínimo, contratos `resolve/propose/evaluate/confirm_or_execute/correct_alias`, límites de Work, eventos pendientes, idempotencia, revocación y **19 escenarios sintéticos diseñados, no ejecutados**. Sin SQL ni acceso a datos de Beta 3 para esta unidad.
 
 - [VERIFIED] El propietario aprobó cerrar 2B bajo alcance acotado; [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4) se integró a `main` con merge verificado `b39f21874dc8d580ac5138baf5f1dba70d0c781e`. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, materializaciones técnicas recientes y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas ni implementación Beta 4.
 
@@ -42,6 +47,8 @@
 
 ## 2. Qué quedó a medias
 
+- [VERIFIED] **2C superó revisión documental manual** y el propietario autorizó su integración en GitHub. **Pendiente de pruebas ejecutables:** umbrales de evidencia de creación autónoma, precedencia de revocación concurrente, SQL/RLS, autenticación y aislamiento. Ningún caso T2C ha recibido `PASS`; 3A no está autorizado.
+
 - [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
 - [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. [DECIDED] Se excluye reparar/reprocesar el legado del alcance de cierre de 2B. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica del flujo posterior: pasar a requisitos y pruebas de etapas futuras, sin afirmaciones de éxito no verificadas.
 - [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
@@ -54,9 +61,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Continuar desde `main` verificando HEAD actual y leyendo CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → SOURCES/ROADMAP/HANDOFF. Los Tramos 1, 2A y 2B ya están integrados; no volver a empezar ni reabrir PR #4.
-2. **2B cerrado documentalmente**, no es certificación de todas las rutas históricas. Conservar el diagnóstico y nueve pruebas futuras de [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md). No tratar los 269 eventos anteriores al parche como incidente nuevo ni equiparar `processed` con `APPLIED`.
-3. **Siguiente unidad NO autorizada.** Solicitar alcance expreso del propietario antes de empezar 2C, 2E o Tramo 3. Para Tramo 3, proponer un primer conjunto mínimo verificable de Foundation/Identity con SQL versionado en entorno aislado y fixtures sintéticos, sin uso de datos reales.
-4. Si se autoriza un nuevo tramo, abrir rama de tarea independiente, dejar checkpoints verificados y no tocar Beta 3 ni el repositorio histórico sin permiso específico de operación.
+1. Verificar HEAD y diff de [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6): `IDENTITY_2C.md` y continuidad documental únicamente; CORE/FR no cambiados. Si GitHub confirma mergeabilidad y HEAD esperado, fusionar **2C como contrato documental**, bajo autorización del propietario y verificar `main`. No atribuir la revisión manual a Codex.
+2. Revisar [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14): siete correcciones integradas, 19 casos T2C-01–19 **DISEÑADOS, NO EJECUTADOS**, sin nuevas capacidades de actores.
+3. **No iniciar automáticamente 3A ni 3B.** Próxima propuesta: una iteración acotada de 3A (Foundation/Identity) en entorno aislado, migraciones versionadas y fixtures sintéticos tras autorización explícita. No tocar Beta 3 ni `Seyllc/SSPM-OS`.
+4. Actualizar handoff después del merge para registrar SHA final y que nadie retome una PR ya integrada. Mantener la autonomía B+ y el criterio de captura antes de aplicación sin duplicar verdad Work.
 
-**Estado operativo:** Tramos 1, 2A y 2B integrados como documentación/diagnóstico. **Beta 4 ejecutable:** todavía no desarrollada. **Próximo tramo:** pendiente de autorización.
+**Estado:** 1/2A/2B integrados; 2C revisado, integración autorizada. **3A/3B sin autorización**, Beta 4 ejecutable aún no construida.

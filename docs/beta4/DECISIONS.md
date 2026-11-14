@@ -100,3 +100,16 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED] El propietario autorizó **cerrar 2B** con el diagnóstico read-only registrado en [evidencia de 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md), sin insistir en resolver el lote histórico anterior al parche que reportó. Este cierre es **documental**, no certificación de una ingesta completamente funcional ni equivalencia `processed=APPLIED`.
 - [DECIDED] Preservar la distinción entre hechos observados, explicación reportada del parche y preguntas no resueltas; trasladar nueve escenarios de aceptación como objetivos de pruebas sintéticas posteriores, no como resultados ya verificados.
 - [DECIDED] Integrar la documentación de 2B mediante PR revisada. **No** autoriza Tramo 2C, 2E, Tramo 3, SQL, workers, rollback/replay, migraciones, ejecución de pruebas con datos reales ni escritura a Beta 3; cualquier siguiente alcance necesita instrucción específica.
+
+### Autorización acotada de Tramo 2C (2026-11-14)
+
+- [DECIDED] El propietario aprobó la **secuencia recomendada** `2C (contrato técnico mínimo Identity/Foundation) → 3A (implementación aislada y pruebas sintéticas) → 3B (integración vertical demostrativa)`. Por ahora la autorización de trabajo es **solo 2C de diseño**; pasar a 3A/3B exige una instrucción nueva.
+- [DECIDED] Se puede publicar una rama y PR de diseño 2C y actualizar fuentes/continuidad; se preservan CORE, B4-D01–D12, P-2A-01–03 y criterios de 2B. La aprobación del orden **no** aprueba por defecto los detalles técnicos que proponga 2C ni concede capacidades nuevas a agentes.
+- [PROPOSED] [IDENTITY_2C](IDENTITY_2C.md) define resolución mínima, propuestas idempotentes, referencias a dominio Work, revalidación Foundation y matriz T2C-01–19. No se aplicaron implementaciones ni se ejecutaron pruebas. Los mecanismos de concurrencia, autenticación y transacciones concretas pertenecen a revisión/3A.
+- [DECIDED] No escribir en Beta 3 ni SSPM-OS, ejecutar SQL/migraciones, iniciar 3A o 3B, ni fusionar automáticamente 2C.
+
+### Revisión y autorización de integración de Tramo 2C (2026-11-14)
+
+- [DECIDED] El propietario dio luz verde a **revisar 2C e integrar la documentación corregida**. Esta aprobación no concede capacidades nuevas a agentes ni autoriza 3A, 3B, SQL, migraciones o escrituras a Beta 3.
+- [VERIFIED — revisión documental] [IDENTITY_2C](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14) fue contrastado manualmente con CORE, ARCHITECTURE y FR-AUT/FR-ID/FR-CON/FR-ING. Se corrigieron siete riesgos: deduplicación independiente del evento, doble autoridad Identity/Work, recibos locales vs semánticos, corrección de alias vs cambio de referente, casos ambiguos/incompletos, validez de `decision_ref` y autorización vs aplicación efectiva.
+- [DECIDED] Se acepta la **frontera lógica de 2C**, incluyendo esas correcciones, como referencia para preparar 3A. [UNKNOWN] Los mecanismos de autenticación, revocación concurrente, control de carreras, SQL/RLS y conectores Work **aún no se han seleccionado ni probado**. Los 19 casos T2C-01–19 permanecen diseñados y **sin ejecutar**. La revisión actual fue manual en esta conversación; no atribuirla a Codex.
