@@ -96,3 +96,10 @@ Observación: **2026-11-11, America/Chicago (UTC−06:00)**. Fechas de registros
 
 - [VERIFIED] 2B Q07/Q08, 2026-11-14: consulta agregada de `system_b2.ingestion_inbox` y resumen de migraciones históricas. Desde 2026-11-06 UTC aparecen 21 Work `needs_interpretation` (no elegibles para worker automático), 1 Projects `processed` el 10-nov y 1 Personal `observer-sensitive-ingest-v2` `processed` el 13-nov; fechas de materialización presentes en ambos procesados. Últimos siete días: 7 eventos, 2 `processed` y 5 `needs_interpretation`, sin `dead_letter` nuevo. Evidencia y consultas: [2B, sección 9](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md#9-evidencia-de-flujo-reciente-y-límites-de-identificación-del-parche--q07q08).
 - [UNKNOWN] Las migraciones Work del 21-oct y 6-nov, y observer-sensitive del 13-nov, son hitos verificables, pero **no identifican por sí solos cuál fue el parche** reportado por el propietario. No atribuir a la versión parcheada la cola histórica o las nuevas entradas sin asociación de despliegue.
+
+## Cierre documental de Tramo 2B (aprobación del propietario, 2026-11-14)
+
+- [DECIDED] Alcance 2B cerrado en modo **solo lectura** tras verificar fuentes y límites en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md). Se aceptó conservar como inventario histórico los más de 200 eventos anteriores al parche, sin reparación ni reprocesamiento.
+- [VERIFIED] Hay materializaciones técnicas recientes en distintas rutas de Beta 3, actividad programada del worker e historial de eventos; las consultas **no probaron** aplicación semántica global ni la fecha precisa del parche reportado.
+- [DECIDED] Las nueve pruebas sintéticas propuestas para Beta 4 son **requisitos posteriores**, no pruebas ejecutadas en 2B. No se alteraron tablas, funciones ni datos reales en Beta 3.
+- [UNKNOWN] Versión temporal exacta del parche, resultado semántico de ciertos eventos y causas particulares de retención. No deben presentarse como hechos probados ni usarse para bloquear el cierre documental.
