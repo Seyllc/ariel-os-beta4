@@ -33,18 +33,20 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 [VERIFIED] G-2A-01–06 revisados documentalmente: matrices, cinco contratos y 19 escenarios con trazabilidad; validaciones de estructura, enlaces, preservación y diff ejecutadas. Se satisface la entrega documental de 2A, no la conformidad funcional ni el cierre completo de Tramo 2.
 
-**Siguiente unidad autorizada e iniciada:** 2B, diagnóstico de ingesta exclusivamente read-only. Comprobar metadata/contratos pertinentes antes de agregados por estado/antigüedad; no exportar payloads ni ejecutar recuperación. Las demás unidades requieren su propia autorización; este registro no aprueba por completo una nueva subdivisión de Tramo 2.
+**Unidad posterior 2B cerrada documentalmente con aprobación del propietario (2026-11-14):** diagnóstico read-only completado en el alcance acordado, sin reprocesar legado ni alterar Beta 3. No se autoriza automáticamente otra subdivisión ni implementación.
 
-### Tramo 2B — Diagnóstico de ingesta (INICIADO, SOLO LECTURA)
+### Tramo 2B — Diagnóstico de ingesta (CERRADO DOCUMENTALMENTE, SOLO LECTURA)
 
-**Estado al 2026-11-14:** diagnóstico inicial ejecutado contra Beta 3 sin mutaciones; **no está terminado**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
+**Estado al 2026-11-14:** diagnóstico cerrado por decisión del propietario dentro del alcance reducido, sin mutaciones a Beta 3. **No equivale a certificar el Runtime histórico ni a superar pruebas funcionales**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
 
 - [VERIFIED] Fotografía de 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos. [REPORTED] El propietario aclara que el legado de más de 200 eventos es anterior a un parche tras el cual el procesamiento nuevo funciona correctamente; no se ha realizado rollback. **No clasificar la cola histórica como falla actual.**
 - [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.
 - [VERIFIED] Scheduler `ariel-os-ingestion-worker` activo cada 10 segundos, 8,619 ejecuciones exitosas en 24 h; no implica materialización de las entradas retenidas.
 - [VERIFIED] Señal reciente: desde 6-nov hay 23 eventos nuevos observados (21 Work `needs_interpretation` sin materialización automática, 1 Projects `processed`, 1 Personal `observer-sensitive-ingest-v2` `processed`); los dos últimos registran materialización técnica. La muestra no identifica el parche y `processed` no equivale a `APPLIED`.
 - [UNKNOWN] Fecha/versión exacta del parche, correspondencia técnica-semántica C04 y validez de las retenciones Work; el legado no se convierte automáticamente en prioridad de reparación.
-- **Siguiente:** verificar cohortes nuevas post-parche y recibos/efectos semánticos mediante evidencia read-only; mantener la cola antigua como inventario histórico. Sin rollback, replay, ejecución de workers, escritura en Beta 3 ni lectura de payloads.
+- [DECIDED] **Criterio de cierre:** evidencia agregada del flujo y de materializaciones recientes, distinción entre legado y operación posterior al parche, hipótesis y vacíos explícitos; nueve pruebas futuras diseñadas y documentadas. No se exige recuperar el lote antiguo ni identificar sin evidencia el parche exacto.
+- [UNKNOWN] La fecha/versión exacta del parche y correspondencia de los estados técnicos con resultados semánticos permanecen preguntas para pruebas/contratos posteriores, **no bloqueos de 2B**.
+- [VERIFIED] No se realizaron rollback, replay, workers, escrituras a Beta 3, migraciones ni lectura de payloads. El cierre de 2B no inicia automáticamente 2C, 2E ni Tramo 3.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
 
