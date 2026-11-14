@@ -42,7 +42,8 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - [VERIFIED] Fotografía de 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos. [REPORTED] El propietario aclara que el legado de más de 200 eventos es anterior a un parche tras el cual el procesamiento nuevo funciona correctamente; no se ha realizado rollback. **No clasificar la cola histórica como falla actual.**
 - [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.
 - [VERIFIED] Scheduler `ariel-os-ingestion-worker` activo cada 10 segundos, 8,619 ejecuciones exitosas en 24 h; no implica materialización de las entradas retenidas.
-- [UNKNOWN] Fecha/versión del parche, garantías de procesamiento y resultados semánticos de eventos posteriores a él, así como la correspondencia de estados C04. El legado no se convierte automáticamente en prioridad de reparación.
+- [VERIFIED] Señal reciente: desde 6-nov hay 23 eventos nuevos observados (21 Work `needs_interpretation` sin materialización automática, 1 Projects `processed`, 1 Personal `observer-sensitive-ingest-v2` `processed`); los dos últimos registran materialización técnica. La muestra no identifica el parche y `processed` no equivale a `APPLIED`.
+- [UNKNOWN] Fecha/versión exacta del parche, correspondencia técnica-semántica C04 y validez de las retenciones Work; el legado no se convierte automáticamente en prioridad de reparación.
 - **Siguiente:** verificar cohortes nuevas post-parche y recibos/efectos semánticos mediante evidencia read-only; mantener la cola antigua como inventario histórico. Sin rollback, replay, ejecución de workers, escritura en Beta 3 ni lectura de payloads.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
