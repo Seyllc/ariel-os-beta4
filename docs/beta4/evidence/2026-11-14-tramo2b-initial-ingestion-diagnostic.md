@@ -2,7 +2,7 @@
 
 **Fecha de inspección:** 2026-11-14, 16:18 UTC para Q01; consultas complementarias en la misma sesión.  
 **Proyecto histórico:** Supabase `tfxgsndeaebctdatueox`. **No es un esquema Beta 4.**  
-**Estado:** [VERIFIED] mediciones agregadas; [UNKNOWN] causas y resultados semánticos; [PROPOSED] plan de diagnóstico siguiente.
+**Estado:** [DECIDED] cierre documental de Tramo 2B aprobado por el propietario el 2026-11-14. [VERIFIED] mediciones agregadas y muestras recientes; [UNKNOWN] fecha exacta de parche y aplicación semántica; [PROPOSED] nueve pruebas para futuras fases. **No constituye prueba funcional ni certificación de Beta 3.**
 
 ## 1. Alcance y seguridad de la evidencia
 
@@ -204,7 +204,7 @@ ROLLBACK;
 - [PROPOSED] Identificar fecha y versión exacta del parche si existe evidencia de despliegue disponible, **sin convertirlo en bloqueo administrativo**. Comparar solo cohortes cuya interpretación sea viable; no asumir que las migraciones candidatas equivalen al parche.
 - [PROPOSED] Validar en solo lectura las señales de aceptación, aplicación semántica y errores de entradas nuevas, sin acceder a payloads sensibles ni activar jobs.
 - [DECIDED] Mantener los 269 registros anteriores al parche como contexto histórico; no invertir esfuerzo en resolverlos retrospectivamente mientras no haya una necesidad operativa o evidencia de regresión actual.
-- [UNKNOWN] No se ha completado 2B. No iniciar 2C ni implementar recuperaciones sin autorización adicional.
+- [DECIDED] El propietario autorizó el cierre documental de 2B con los límites anteriores. **No** iniciar 2C, 2E, Tramo 3 ni recuperaciones sin autorización específica posterior.
 
 ## 11. Criterios de aceptación propuestos para Beta 4 (NO PROBADOS)
 
@@ -222,4 +222,4 @@ Esta lista **no cambia** Beta 3 y no autoriza implementar/migrar. Traduce lo obs
 | Agente sin permiso | Sin acceso ni efecto, incluida exposición indirecta por índices, logs y resúmenes | Prueba de aislamiento de lectura/ingesta |
 | Evento multidominio | Descomposición y resultados independientes por dominio, sin «éxito global» por éxito parcial | Recibos independientes y conservación del evento inicial |
 
-**Criterio de salida de 2B:** este diagnóstico documenta la actividad observada, el legado histórico, los resultados recientes y los vacíos de evidencia. El propietario prioriza no reparar el lote antiguo. Para habilitar diseño/implementación Beta 4 **no se requiere certificar retrospectivamente los 269 eventos**, pero sí exigir pruebas sintéticas posteriores de los criterios anteriores. No declarar los criterios cumplidos hasta ejecutarlos en entorno aislado.
+**Cierre de 2B autorizado por el propietario:** este diagnóstico documenta actividad observada, legado histórico, señales técnicas recientes y vacíos de evidencia. No se requiere certificar retrospectivamente los 269 eventos antiguos, ni la fecha exacta del parche, para cerrar este **alcance documental**. Se conservarán nueve pruebas sintéticas como criterios para diseño e implementación posteriores; **ninguno está marcado PASS ni fue ejecutado**. Este cierre no aprueba SQL, migraciones, despliegue ni el inicio de un nuevo tramo.
