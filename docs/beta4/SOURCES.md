@@ -110,3 +110,9 @@ Observación: **2026-11-11, America/Chicago (UTC−06:00)**. Fechas de registros
 - [DECIDED] Instrucción del propietario el 2026-11-14: aceptar el orden `2C → 3A → 3B`, iniciar ahora diseño de 2C; la implementación y migraciones requieren aprobación nueva.
 - [PROPOSED] `IDENTITY_2C.md` contiene modelo lógico, interfaces, reglas B+, tratamiento de ambigüedad, idempotencia/concurrencia y pruebas sintéticas T2C-01–19, **no ejecutadas**.
 - [VERIFIED] En la elaboración de este diseño no se consultó ni modificó Supabase Beta 3, no se consultaron payloads y no se generaron SQL/migraciones. El repo histórico SSPM-OS permanece intacto.
+
+## Revisión crítica y autorización de integración de 2C (2026-11-14)
+
+- [VERIFIED] Revisión documental **manual** de `IDENTITY_2C.md` contra CORE §5.3–5.7, FR-ID/FR-AUT/FR-CON/FR-ING, ARCHITECTURE FND/ID y DECISIONS; siete hallazgos tratados en [sección 10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14). No se afirma revisión por Codex ni pruebas automatizadas.
+- [DECIDED] El propietario autorizó revisar e integrar el contrato 2C corregido. Esta aprobación es **de diseño**, no licencia para ejecutar 3A, producir migraciones o conceder nuevas capacidades.
+- [VERIFIED] La rama contiene solo documentación: contrato, decisiones, ROADMAP, SOURCES, HANDOFF y README; 19 escenarios T2C diseñados y no ejecutados. CORE, requisitos y Beta 3 no fueron modificados.
