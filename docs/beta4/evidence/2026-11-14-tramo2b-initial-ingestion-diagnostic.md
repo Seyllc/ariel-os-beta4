@@ -11,6 +11,14 @@
 - [VERIFIED] No se recuperaron `raw_event`, `identity_hints`, `proposed_materialization`, `materialization`, textos libres de `last_error`, `provenance` ni payloads sensibles; solo conteos, estados, fechas y metadata de funciones.
 - [UNKNOWN] Las tablas reflejan un instante, no estabilidad continua ni causa raíz; no confundir `processed` (técnico) con `APPLIED` (resultado semántico Beta 4).
 
+## Contexto operativo aportado por el propietario (2026-11-14)
+
+- **[REPORTED — propietario]** Se aplicó previamente un parche a la ingesta y los eventos nuevos comenzaron a procesarse correctamente. La acumulación de «doscientos y tantos» eventos se originó **antes del parche**; el propietario indica que no se ha realizado rollback.
+- **[VERIFIED — medición]** El conteo de 269 eventos en `received`/`needs_interpretation` con `auto_materialize=false` es real para el instante consultado. **No demuestra una falla actual de la versión parchada**. Se conservará como inventario histórico, no como incidente crítico ni trabajo prioritario de remediación.
+- **[UNKNOWN]** No se verificaron fecha exacta, commit ni cohortes pre/post-parche; tampoco se ha validado toda la ruta semántica de los eventos nuevos. La afirmación de éxito post-parche se conserva como reporte del propietario, no como prueba independiente.
+- **[DECIDED — prioridad]** Enfocar el resto de 2B en el **comportamiento posterior al parche**, contratos de recepción y resultado semántico. No ejecutar rollback ni replays/backfill sobre el legado, ni proponer nuevos parches para 269 entradas históricas sin una necesidad concreta.
+- **Precisión técnica:** rollback revierte una versión/cambio; reprocesar registros antiguos sería replay/backfill. La falta de rollback no establece por sí sola si hubo reprocesamiento histórico.
+
 ## 2. Volumen y estados exactos — Q01
 
 | processing_status | Eventos | Sin actualización en 24 h | Sin actualización en 7 días |
@@ -27,7 +35,7 @@ Nota: la suma de obsolescencia de `processed` en estos totales procede de combin
 - [VERIFIED] `received`: 95 `not_required` y 1 `pending`.
 - [VERIFIED] `processed`: 63 `not_required` y 14 `pending_unlinked`.
 - [VERIFIED] `dead_letter`: 8 `not_required`.
-- [UNKNOWN] En ausencia de un contrato de SLA no se etiqueta como incumplimiento formal que un evento permanezca días en un estado. Sí debe investigarse por qué no hay ruta observable de cierre para esas entradas.
+- [UNKNOWN] En ausencia de contrato de SLA y fecha exacta del parche, la antigüedad del legado **no se interpreta como degradación del pipeline actual**. Investigar esa cola solo si afecta casos de uso actuales o aparecen fallas nuevas post-parche.
 
 ## 3. Distribución por dominio — Q02
 
@@ -76,7 +84,7 @@ Nota: la suma de obsolescencia de `processed` en estos totales procede de combin
 ## 7. Contrastes e hipótesis
 
 1. [VERIFIED] C04 persiste: los estados de Beta 3 no equivalen automáticamente a `APPLIED/REJECTED/AWAITING_CONFIRMATION` de Beta 4. `processed` requiere comprobar recibo de dominio antes de afirmar aplicación.
-2. [VERIFIED] Hay **269 eventos conservados pero no elegibles para el worker observado**, no solo «reintentos agotados». Esto cambia la prioridad desde aumentar reintentos hacia entender las condiciones de asignación de planes y políticas de habilitación.
+2. [VERIFIED] Hay **269 eventos conservados pero no elegibles para el worker observado**. [REPORTED] El propietario los sitúa antes del parche. Su mera existencia **no demuestra falla del flujo post-parche**; se conservan para referencia, sin priorizar su recuperación.
 3. [PROPOSED] H-2B-01: predominio de interpretación Work sin plan/identidad validable. Revisar causas clasificables sin leer payloads sensibles; **no comprobada**.
 4. [PROPOSED] H-2B-02: algunos eventos sensibles Therapy/Health pueden estar retenidos deliberadamente por contrato. La definición de `ariel_os_sensitive_ingest_v2` prevé rutas de revisión no materializable. No se verificó que explique todos los 94 `received` sensibles.
 5. [PROPOSED] H-2B-03: `dead_letter` Therapy necesita diagnóstico técnico específico y eventual política de recuperación, pero en esta inspección **no se ejecutó ninguna**.
@@ -156,7 +164,7 @@ ROLLBACK;
 
 ## 9. Próxima investigación y límites
 
-- [PROPOSED] Recuperar metadata de planificación y autorizaciones de ingesta para Work, incluyendo códigos técnicos categorizados, nunca volcar `raw_event` ni `last_error` a Git.
-- [PROPOSED] Revisar scheduler de worker en solo lectura y rutas de resultados de dominio para probar qué significa `processed`, sin activar ningún job.
-- [PROPOSED] Separar colas intencionalmente retenidas de errores que requieren recuperación; definir hipótesis refutables antes de diseñar máquina de estados Beta 4.
+- [PROPOSED] Identificar fecha y versión exacta del parche mediante fuentes de despliegue y contrastar cohortes **posteriores al parche** con agregados no sensibles. No asumir que los registros históricos describen el comportamiento vigente.
+- [PROPOSED] Validar en solo lectura las señales de aceptación, aplicación semántica y errores de entradas nuevas, sin acceder a payloads sensibles ni activar jobs.
+- [DECIDED] Mantener los 269 registros anteriores al parche como contexto histórico; no invertir esfuerzo en resolverlos retrospectivamente mientras no haya una necesidad operativa o evidencia de regresión actual.
 - [UNKNOWN] No se ha completado 2B. No iniciar 2C ni implementar recuperaciones sin autorización adicional.
