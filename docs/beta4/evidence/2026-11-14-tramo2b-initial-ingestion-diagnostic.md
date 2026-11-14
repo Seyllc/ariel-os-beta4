@@ -1,0 +1,140 @@
+# Tramo 2B — Diagnóstico inicial de ingesta Beta 3 (solo lectura)
+
+**Fecha de inspección:** 2026-11-14, 16:18 UTC para Q01; consultas complementarias en la misma sesión.  
+**Proyecto histórico:** Supabase `tfxgsndeaebctdatueox`. **No es un esquema Beta 4.**  
+**Estado:** [VERIFIED] mediciones agregadas; [UNKNOWN] causas y resultados semánticos; [PROPOSED] plan de diagnóstico siguiente.
+
+## 1. Alcance y seguridad de la evidencia
+
+- [VERIFIED] Se consultó metadata de `system_b2` y agregados de `system_b2.ingestion_inbox`, `system_b2.ingestion_materialization_history` y `system_b2.evidence_ingestion_outbox`. Se inspeccionaron **definiciones**, no ejecuciones, de cuatro funciones de ingesta.
+- [VERIFIED] Cada consulta agregada se ejecutó dentro de `BEGIN READ ONLY; ... ROLLBACK;`. No se ejecutaron workers, mutaciones, DDL, reintentos, escritura a Projects ni cambios al estado de Beta 3.
+- [VERIFIED] No se recuperaron `raw_event`, `identity_hints`, `proposed_materialization`, `materialization`, textos libres de `last_error`, `provenance` ni payloads sensibles; solo conteos, estados, fechas y metadata de funciones.
+- [UNKNOWN] Las tablas reflejan un instante, no estabilidad continua ni causa raíz; no confundir `processed` (técnico) con `APPLIED` (resultado semántico Beta 4).
+
+## 2. Volumen y estados exactos — Q01
+
+| processing_status | Eventos | Sin actualización en 24 h | Sin actualización en 7 días |
+| --- | ---: | ---: | ---: |
+| `needs_interpretation` | 173 | 173 | 168 |
+| `received` | 96 | 96 | 96 |
+| `processed` | 77 | 76 | 75 |
+| `dead_letter` | 8 | 8 | 8 |
+| **Total** | **354** | **353** | **347** |
+
+Nota: la suma de obsolescencia de `processed` en estos totales procede de combinación Q01 por `archive_status`: `processed` / `not_required` 63 (62 >24h, 61 >7d) más `processed` / `pending_unlinked` 14 (14,14). En `needs_interpretation`: 118/116 más 55/52 (168 >7d).
+
+- [VERIFIED] `needs_interpretation`: 118 `archive_status=not_required` y 55 `pending`.
+- [VERIFIED] `received`: 95 `not_required` y 1 `pending`.
+- [VERIFIED] `processed`: 63 `not_required` y 14 `pending_unlinked`.
+- [VERIFIED] `dead_letter`: 8 `not_required`.
+- [UNKNOWN] En ausencia de un contrato de SLA no se etiqueta como incumplimiento formal que un evento permanezca días en un estado. Sí debe investigarse por qué no hay ruta observable de cierre para esas entradas.
+
+## 3. Distribución por dominio — Q02
+
+| Dominio | needs_interpretation | received | processed | dead_letter |
+| --- | ---: | ---: | ---: | ---: |
+| Work | 171 | 0 | 60 | 0 |
+| Therapy | 0 | 79 | 0 | 8 |
+| Health | 0 | 15 | 0 | 0 |
+| Personal | 1 | 1 | 13 | 0 |
+| Projects | 1 | 1 | 4 | 0 |
+| **Total** | **173** | **96** | **77** | **8** |
+
+- [VERIFIED] 171/171 eventos Work en `needs_interpretation` tienen `last_error` no vacío; sin leer sus textos.
+- [VERIFIED] 172/173 eventos totales `needs_interpretation` tienen `last_error` no vacío.
+- [VERIFIED] Los 8 eventos Therapy `dead_letter` contienen `last_error` y tienen al menos cinco intentos.
+- [UNKNOWN] `last_error` puede documentar una precondición/interpretación y **no prueba por sí mismo un fallo de infraestructura**.
+
+## 4. Elegibilidad real de worker, intentos y materialización — Q03
+
+- [VERIFIED] Los **269** eventos de `received` (96) + `needs_interpretation` (173) tienen `auto_materialize=false`, `attempts=0`, `claimed_at IS NULL` y `materialized_at IS NULL`.
+- [VERIFIED] Los 8 `dead_letter` tienen `auto_materialize=true`, `attempts >=5` y no tienen `materialized_at`.
+- [VERIFIED] Los 77 `processed` tienen `attempts=1` y `materialized_at` presente; 56 tienen `auto_materialize=true` y 21 false. Un `claimed_at` nulo en la fotografía no prueba que el evento no haya sido trabajado porque el flujo puede limpiarlo.
+- [VERIFIED] La definición inspeccionada de `public.ariel_os_ingest_worker(integer)` selecciona para trabajo automático entradas con `auto_materialize=true` y estado `received`, `failed` reintentable o `processing` con claim vencido, menos de cinco intentos. Por ello **no seleccionaría los 269 pendientes con flag false** según el contrato observado.
+- [VERIFIED] `system_b2.ingestion_apply_event(uuid,text)` contempla transición a `needs_interpretation` por ausencia de plan materializable o fallo de preflight y usa `dead_letter` ante agotamiento de reintentos; se inspeccionó el código como metadata, no se ejecutó.
+- [UNKNOWN] Estas reglas prueban elegibilidad, no prueban ejecución periódica, activación de cron, ausencia de workers externos, ni intencionalidad del `auto_materialize=false` para cada evento.
+
+## 5. Evidencia histórica de intentos — Q04
+
+| Inbox actual | Estado en historial | Entradas |
+| --- | --- | ---: |
+| processed | processed | 77 |
+| processed | failed | 12 |
+| dead_letter | failed | 8 |
+
+- [VERIFIED] `system_b2.ingestion_materialization_history` contiene 97 entradas: 77 `processed`, 20 `failed`, todas vinculadas a un evento existente en inbox.
+- [VERIFIED] 12 eventos con `failed` histórico tienen estado actual `processed`: existe al menos **evidencia de recuperación técnica**. Esto no certifica aplicación semántica.
+- [VERIFIED] `evidence_ingestion_outbox` registra 27 entradas `archived` en otro flujo; no se asume que sean equivalentes a aplicar los 354 eventos del inbox.
+
+## 6. Contrastes e hipótesis
+
+1. [VERIFIED] C04 persiste: los estados de Beta 3 no equivalen automáticamente a `APPLIED/REJECTED/AWAITING_CONFIRMATION` de Beta 4. `processed` requiere comprobar recibo de dominio antes de afirmar aplicación.
+2. [VERIFIED] Hay **269 eventos conservados pero no elegibles para el worker observado**, no solo «reintentos agotados». Esto cambia la prioridad desde aumentar reintentos hacia entender las condiciones de asignación de planes y políticas de habilitación.
+3. [PROPOSED] H-2B-01: predominio de interpretación Work sin plan/identidad validable. Revisar causas clasificables sin leer payloads sensibles; **no comprobada**.
+4. [PROPOSED] H-2B-02: algunos eventos sensibles Therapy/Health pueden estar retenidos deliberadamente por contrato. La definición de `ariel_os_sensitive_ingest_v2` prevé rutas de revisión no materializable. No se verificó que explique todos los 94 `received` sensibles.
+5. [PROPOSED] H-2B-03: `dead_letter` Therapy necesita diagnóstico técnico específico y eventual política de recuperación, pero en esta inspección **no se ejecutó ninguna**.
+6. [UNKNOWN] Cron, rutas alternativas del worker, resultados de dominio, garantías de idempotencia y cadencia de procesamiento. No inferir «worker caído» por cola acumulada.
+
+## 7. Consultas reproducibles de solo lectura (sin payloads)
+
+**Q01 — estados y antigüedad**
+
+```sql
+BEGIN READ ONLY;
+SELECT processing_status, archive_status, count(*) AS n,
+       count(*) FILTER (WHERE updated_at < now()-interval '24 hours') AS older_24h,
+       count(*) FILTER (WHERE updated_at < now()-interval '7 days') AS older_7d
+FROM system_b2.ingestion_inbox GROUP BY processing_status,archive_status;
+ROLLBACK;
+```
+
+**Q02 — dominios / errores presentes, no contenido de error**
+
+```sql
+BEGIN READ ONLY;
+SELECT domain_hint,processing_status,count(*) AS n,
+       count(*) FILTER (WHERE last_error IS NOT NULL AND btrim(last_error)<>'') AS error_present
+FROM system_b2.ingestion_inbox GROUP BY domain_hint,processing_status;
+ROLLBACK;
+```
+
+**Q03 — elegibilidad, intentos y materialización**
+
+```sql
+BEGIN READ ONLY;
+SELECT processing_status,auto_materialize,count(*) AS n,
+       count(*) FILTER (WHERE attempts=0) AS zero_attempts,
+       count(*) FILTER (WHERE attempts>=5) AS exhausted_attempts,
+       count(*) FILTER (WHERE materialized_at IS NOT NULL) AS materialization_timestamps
+FROM system_b2.ingestion_inbox GROUP BY processing_status,auto_materialize;
+ROLLBACK;
+```
+
+**Q04 — intentos registrados y estado actual**
+
+```sql
+BEGIN READ ONLY;
+SELECT i.processing_status,h.status,count(*) AS entries
+FROM system_b2.ingestion_materialization_history h
+JOIN system_b2.ingestion_inbox i ON i.event_id=h.event_id
+GROUP BY i.processing_status,h.status;
+ROLLBACK;
+```
+
+**Q05 — inspección de contratos, no ejecución de funciones**
+
+```sql
+BEGIN READ ONLY;
+SELECT n.nspname,p.proname,pg_get_function_identity_arguments(p.oid)
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+WHERE (n.nspname='public' OR n.nspname='system_b2')
+  AND (p.proname ILIKE '%ingest%' OR p.proname ILIKE '%worker%');
+ROLLBACK;
+```
+
+## 8. Próxima investigación y límites
+
+- [PROPOSED] Recuperar metadata de planificación y autorizaciones de ingesta para Work, incluyendo códigos técnicos categorizados, nunca volcar `raw_event` ni `last_error` a Git.
+- [PROPOSED] Revisar scheduler de worker en solo lectura y rutas de resultados de dominio para probar qué significa `processed`, sin activar ningún job.
+- [PROPOSED] Separar colas intencionalmente retenidas de errores que requieren recuperación; definir hipótesis refutables antes de diseñar máquina de estados Beta 4.
+- [UNKNOWN] No se ha completado 2B. No iniciar 2C ni implementar recuperaciones sin autorización adicional.
