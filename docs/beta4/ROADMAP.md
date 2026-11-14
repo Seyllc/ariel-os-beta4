@@ -22,18 +22,18 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 ### Tramo 2A — Autoridades, identidad y límites del Runtime
 
-**Estado al 2026-11-13:** **entrega documental COMPLETADA EN RAMA; contratos pendientes de aprobación**. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Checkpoint remoto verificado `6ec5626f14676dd30828d5fc067ea0b6792d21e0` y [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3), sin fusionar; referencia final de cierre en HEAD de esa PR según HANDOFF.
+**Estado al 2026-11-14:** **entrega documental COMPLETADA EN RAMA; principios P-2A-01–03 APROBADOS; detalles técnicos pendientes**. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Checkpoint remoto verificado `6ec5626f14676dd30828d5fc067ea0b6792d21e0` y [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3), sin fusionar; referencia final de cierre en HEAD de esa PR según HANDOFF.
 
 - [DECIDED] Autorización explícita del propietario limitada a 2A. Matriz de autoridades y fronteras de Foundation/Identity/Runtime; C02 por contrato y procedencia, C04 solo separación de autoridades, C06 conforme a CORE/B4-D10.
 - [PROPOSED] Entregables: [GOALS](GOALS.md) con G-2A-01–06 y [ARCHITECTURE](ARCHITECTURE.md) con dos matrices complementarias, cinco contratos FND/ID/RUN/DOM/REL, invariantes, 19 escenarios sintéticos y pendientes P-2A-01–06.
 - [UNKNOWN] Escenarios funcionales **NO EJECUTADOS**. La calidad documental puede verificarse; no acredita implementación, seguridad efectiva ni cierre de todo Tramo 2.
 - [DECIDED] No investigar causas de ingesta (2B), diseñar mecanismos detallados de identidad (2C) o modelo de relaciones (2E) en esta unidad. No SQL, migraciones ni Runtime.
 
-**Cierre de 2A:** alcance cubierto, decisiones previas preservadas, fuentes/continuidad actualizadas, revisión documental, commit remoto y PR sin fusionar. La aceptación de los contratos propuestos sigue pendiente del propietario.
+**Cierre de 2A:** alcance cubierto, decisiones previas preservadas, fuentes/continuidad actualizadas, revisión documental y PR preparada. El propietario aceptó los principios de P-2A-01–03 y de conservación de ingesta autorizada; las propuestas mecánicas y las pruebas funcionales siguen pendientes. La rama integra la política de checkpoints de PR #2.
 
 [VERIFIED] G-2A-01–06 revisados documentalmente: matrices, cinco contratos y 19 escenarios con trazabilidad; validaciones de estructura, enlaces, preservación y diff ejecutadas. Se satisface la entrega documental de 2A, no la conformidad funcional ni el cierre completo de Tramo 2.
 
-**Siguiente unidad recomendada, no iniciada:** 2B, diagnóstico de ingesta. Tras autorización, comprobar metadata/contratos pertinentes antes de agregados por estado/antigüedad; no exportar payloads ni ejecutar recuperación. Las demás unidades requieren su propia autorización; este registro no aprueba por completo una nueva subdivisión de Tramo 2.
+**Siguiente unidad autorizada, ejecución pendiente:** 2B, diagnóstico de ingesta exclusivamente read-only. Comprobar metadata/contratos pertinentes antes de agregados por estado/antigüedad; no exportar payloads ni ejecutar recuperación. Las demás unidades requieren su propia autorización; este registro no aprueba por completo una nueva subdivisión de Tramo 2.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
 
