@@ -1,8 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **3A/3B y cambios a Beta 3 no autorizados.**
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Paquete documental 3A para Codex preparado en rama `docs/prepare-codex-tramo-3a-20261114`; 3A/3B y cambios a Beta 3 NO autorizados.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [PREPARED] Por instrucción del propietario, se preparó un **único paquete de arranque para Codex**: [CODEX_3A_START](CODEX_3A_START.md), con 3A mínimo ejecutable, entorno local desechable preferido, límites de seguridad, pruebas T2C-01–17 para 3A y T2C-18–19 diferidas a 3B, entregables y condiciones de parada. Se trata **solo de preparación**; todavía no hubo SQL, pruebas, ejecución de Codex ni creación de recursos. La elección del entorno y la ejecución exigen autorización posterior.
 
 - [VERIFIED] El propietario dio luz verde a revisar e integrar 2C; una revisión documental manual identificó y corrigió siete riesgos en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14). [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6) se fusionó con commit `deeee8e6468884d5f3499e8b881428093388918e`. Se aceptaron las fronteras **lógicas** corregidas, no mecanismos físicos, SQL ni inicio de 3A. Los T2C-01–19 siguen sin ejecutar; esta revisión no fue una ejecución externa de Codex.
 
@@ -47,6 +49,8 @@
 
 ## 2. Qué quedó a medias
 
+- [NOT AUTHORIZED] Inicio de implementación 3A/3B y selección/creación de un proyecto Supabase cloud. El brief propone un entorno local aislado **condicionado a su disponibilidad y autorización**; no se ha verificado Docker/CLI ni reservado una instancia. No atribuir pruebas o migraciones a este checkpoint.
+
 - [VERIFIED] **2C superó revisión documental manual y quedó integrado a `main`.** **Pendiente de pruebas ejecutables:** umbrales de evidencia de creación autónoma, precedencia de revocación concurrente, SQL/RLS, autenticación y aislamiento. Ningún caso T2C ha recibido `PASS`; 3A no está autorizado.
 
 - [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
@@ -61,9 +65,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Retomar desde el HEAD actualizado de `main`. **Tramos 1/2A/2B/2C integrados**; PR #6 fusionada en `deeee8e6468884d5f3499e8b881428093388918e`. No reabrir ni repetir 2C.
-2. Antes de otra unidad: CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → [IDENTITY_2C](IDENTITY_2C.md), después ROADMAP/SOURCES/HANDOFF. Revisión manual §10 corregida, **T2C-01–19 NO EJECUTADOS**. Los parámetros concretos de permisos, identidad y RLS no están implementados.
-3. **Próximo tramo: 3A pendiente de autorización específica.** Propuesta: pequeño módulo Foundation/Identity en un entorno Supabase **aislado**, SQL versionado y pruebas sintéticas de identificación, propuestas reutilizables, revocación, alcance B+ e idempotencia. Definir el entorno/alcance antes de ejecutar. 3B separado y no autorizado.
-4. Ninguna escritura a Beta 3 ni SSPM-OS, ni migración de datos reales, ni Runtime completo ni despliegue. Crear nueva rama y evidencia de pruebas al autorizar 3A; no confundir revisión documental con PASS funcional.
+1. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → [IDENTITY_2C](IDENTITY_2C.md) → [CODEX_3A_START](CODEX_3A_START.md), después ROADMAP/SOURCES/HANDOFF. No repetir Tramos 1/2A/2B/2C.
+2. Revisar la **PR documental de preparación 3A** creada desde rama `docs/prepare-codex-tramo-3a-20261114`; integrar a `main` **solo con autorización del propietario**. Este brief por sí solo no permite ejecutar nada.
+3. Cuando el propietario autorice explícitamente 3A **y su entorno**, delegar a Codex creación de una rama nueva de implementación y ejecución de SQL versionado y tests con fixtures sintéticos **solo en ambiente aislado**. Si no existe entorno local accesible, Codex debe detenerse y plantear alternativas, no crear un proyecto cloud sin permiso.
+4. Mantener 3B, REL/2E, Runtime multidominio y escrituras a Beta 3/SSPM-OS fuera del alcance. No etiquetar T2C como PASS si no se ejecutan y no fusionar implementación sin revisión.
 
-**Estado operativo:** 1/2A/2B/2C integrados documentalmente. **Beta 4 ejecutable:** no construida. **Siguiente paso:** autorización delimitada de 3A.
+**Estado:** 1/2A/2B/2C integrados; paquete 3A solo preparado como documento en rama. **Beta 4 ejecutable: no construida; ejecución 3A aún sin autorización.**
