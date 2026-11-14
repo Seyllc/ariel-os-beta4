@@ -162,9 +162,46 @@ WHERE (n.nspname='public' OR n.nspname='system_b2')
 ROLLBACK;
 ```
 
-## 9. Próxima investigación y límites
+## 9. Evidencia de flujo reciente y límites de identificación del parche — Q07/Q08
 
-- [PROPOSED] Identificar fecha y versión exacta del parche mediante fuentes de despliegue y contrastar cohortes **posteriores al parche** con agregados no sensibles. No asumir que los registros históricos describen el comportamiento vigente.
+**Fuente:** migrations metadata de Supabase y agregados de `system_b2.ingestion_inbox` / `ingestion_materialization_history`. Consultas solo lectura, 2026-11-14.
+
+- [VERIFIED] Migraciones históricas relevantes incluyen `20261021201032_work_ingest_v2_mark_verified_active_default`, `20261106055716_beta3_work_ingest_v2_identity_precheck_receipt_and_attention_v1` y `20261113223443_beta3_observer_sensitive_ingest_v2_contract_gateway`. Son **hitos candidatos**, no prueba de que alguno sea el «parche» concreto referido por el propietario. No se confirmó fecha exacta ni despliegue asociado a su comentario.
+- [VERIFIED] Desde `2026-11-06 00:00 UTC` hay 23 entradas nuevas observadas: 21 Work `work-ingest-v2` en `needs_interpretation` con `auto_materialize=false`, 1 Projects `processed` materializado el 10 de noviembre y 1 Personal `observer-sensitive-ingest-v2` `processed` materializado el 13 de noviembre.
+- [VERIFIED] En los últimos siete días de la consulta, 7 entradas (5 Work esperando interpretación, 2 procesadas en Projects/Personal); no hay `dead_letter` nuevo en ese intervalo.
+- [VERIFIED] También se observan materializaciones técnicas `work-ingest-v2` el 23 de octubre (4 entradas) y el 4 de noviembre (1). Esto muestra que el flujo ha procesado eventos después de activaciones de Work, sin probar comportamiento uniforme para todos los tipos.
+- [VERIFIED] Los 2 eventos procesados posteriores al 6 de noviembre tienen historial `processed` y `materialized_at`, pero las claves `status` y `stage` del `result` no corresponden a los recibos semánticos Beta 4 esperados. **No se acredita `APPLIED` por ese dato**.
+- [UNKNOWN] Los 21 Work con `needs_interpretation` podrían representar retenciones válidas de contrato (p. ej., identidad/plan pendiente) o limitaciones de procesamiento; **no se puede afirmar fallo del parche** sin saber a qué fecha y flujo específico alude el propietario. No convertirlos en backlog urgente, ni mezclarlos sin cohortes comprobadas.
+- [PROPOSED] Cerrar la investigación de 2B con una matriz de evidencias por flujo/contrato: captura, clasificación, elegibilidad, materialización técnica, resultado semántico y corrección. Usar escenarios sintéticos en Beta 4 y no reejecutar eventos reales de Beta 3.
+
+**Q07 — estado por cohorte técnica (el corte temporal NO identifica el parche)**
+
+```sql
+BEGIN READ ONLY;
+SELECT domain_hint,contract_version,processing_status,
+       COUNT(*) AS n,
+       COUNT(*) FILTER (WHERE materialized_at IS NOT NULL) AS materialized
+FROM system_b2.ingestion_inbox
+WHERE created_at >= timestamptz '2026-11-06 00:00+00'
+GROUP BY domain_hint,contract_version,processing_status;
+ROLLBACK;
+```
+
+**Q08 — resumen de entrada reciente**
+
+```sql
+BEGIN READ ONLY;
+SELECT COUNT(*) AS total,
+       COUNT(*) FILTER (WHERE processing_status='processed') AS processed,
+       COUNT(*) FILTER (WHERE processing_status='needs_interpretation') AS needs_interpretation,
+       COUNT(*) FILTER (WHERE processing_status='dead_letter') AS dead_letter
+FROM system_b2.ingestion_inbox WHERE created_at >= now()-interval '7 days';
+ROLLBACK;
+```
+
+## 10. Próxima investigación y límites
+
+- [PROPOSED] Identificar fecha y versión exacta del parche si existe evidencia de despliegue disponible, **sin convertirlo en bloqueo administrativo**. Comparar solo cohortes cuya interpretación sea viable; no asumir que las migraciones candidatas equivalen al parche.
 - [PROPOSED] Validar en solo lectura las señales de aceptación, aplicación semántica y errores de entradas nuevas, sin acceder a payloads sensibles ni activar jobs.
 - [DECIDED] Mantener los 269 registros anteriores al parche como contexto histórico; no invertir esfuerzo en resolverlos retrospectivamente mientras no haya una necesidad operativa o evidencia de regresión actual.
 - [UNKNOWN] No se ha completado 2B. No iniciar 2C ni implementar recuperaciones sin autorización adicional.
