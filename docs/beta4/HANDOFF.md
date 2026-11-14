@@ -1,8 +1,11 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y **2B integrados en `main`**; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 fusionada en `b39f21874dc8d580ac5138baf5f1dba70d0c781e`; PR #2 cerrada como redundante. **2B cerrado documentalmente**, sin cambios a Beta 3. Próximos tramos **no autorizados**.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C autorizado solo como diseño**, en rama `design/tramo-2c-identity-foundation-20261114`. **3A/3B y cambios a Beta 3 no autorizados.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [DECIDED] El propietario aprobó el **orden** 2C → 3A → 3B, con **autorización inmediata limitada a elaborar el diseño 2C** (Identity × Foundation) y preparar rama/PR de revisión. No concedió permisos de implementación en 3A/3B.
+- [PROPOSED] [IDENTITY_2C](IDENTITY_2C.md) propone modelo lógico mínimo, contratos `resolve/propose/evaluate/confirm_or_execute/correct_alias`, límites de Work, eventos pendientes, idempotencia, revocación y **19 escenarios sintéticos diseñados, no ejecutados**. Sin SQL ni acceso a datos de Beta 3 para esta unidad.
 
 - [VERIFIED] El propietario aprobó cerrar 2B bajo alcance acotado; [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4) se integró a `main` con merge verificado `b39f21874dc8d580ac5138baf5f1dba70d0c781e`. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, materializaciones técnicas recientes y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas ni implementación Beta 4.
 
@@ -54,9 +57,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Continuar desde `main` verificando HEAD actual y leyendo CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → SOURCES/ROADMAP/HANDOFF. Los Tramos 1, 2A y 2B ya están integrados; no volver a empezar ni reabrir PR #4.
-2. **2B cerrado documentalmente**, no es certificación de todas las rutas históricas. Conservar el diagnóstico y nueve pruebas futuras de [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md). No tratar los 269 eventos anteriores al parche como incidente nuevo ni equiparar `processed` con `APPLIED`.
-3. **Siguiente unidad NO autorizada.** Solicitar alcance expreso del propietario antes de empezar 2C, 2E o Tramo 3. Para Tramo 3, proponer un primer conjunto mínimo verificable de Foundation/Identity con SQL versionado en entorno aislado y fixtures sintéticos, sin uso de datos reales.
-4. Si se autoriza un nuevo tramo, abrir rama de tarea independiente, dejar checkpoints verificados y no tocar Beta 3 ni el repositorio histórico sin permiso específico de operación.
+1. Continuar en `design/tramo-2c-identity-foundation-20261114`, revisar estado del repo y HEAD de PR de 2C; no reabrir Tramos 1/2A/2B. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → [IDENTITY_2C](IDENTITY_2C.md) → SOURCES/ROADMAP/HANDOFF.
+2. Revisar contrato 2C contra FR-ID/FR-AUT/FR-CON/FR-ING y las pruebas T2C-01–19, especialmente: `706F` sin sitio, unidad desconocida bajo edificio conocido, duplicados concurrentes, revocación vs efecto, neutralidad para recursos ocultos, y eventos conservados si falta identidad.
+3. **No implementar nada en 2C**: sin SQL, migraciones, Runtime o pruebas en Supabase; Beta 3 y SSPM-OS de solo lectura. Tratar las elecciones de esquema y garantías transaccionales como **propuestas** hasta revisión; preservar preguntas abiertas y demostrar después en entorno aislado.
+4. Entregar diff documental revisado, pruebas diseñadas y fuentes trazables; actualizar HANDOFF/ROADMAP/SOURCES, hacer commit en la rama y abrir PR para revisión. **Detenerse en 2C**. No fusionar ni iniciar 3A/3B sin autorización específica posterior.
 
-**Estado operativo:** Tramos 1, 2A y 2B integrados como documentación/diagnóstico. **Beta 4 ejecutable:** todavía no desarrollada. **Próximo tramo:** pendiente de autorización.
+**Estado:** 1/2A/2B integrados; 2C diseño iniciado en rama; Beta 4 ejecutable no construida. 3A/3B aún sin autorización.
