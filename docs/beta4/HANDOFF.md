@@ -40,6 +40,7 @@
 
 ## 2. Qué quedó a medias
 
+- [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
 - [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. No tratar esa cola histórica como falla vigente ni priorizar reproceso. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica post-parche aún no verificadas. Tramo 2B sigue abierto para revisar el comportamiento actual, sin reinterpretar como problema los registros antiguos.
 - [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
 
@@ -52,7 +53,7 @@
 ## 3. Siguiente paso exacto
 
 1. Retomar desde rama `diagnostic/tramo-2b-ingest-readonly-20261114` y su HEAD remoto verificado. Leer CORE/AGENTS/DECISIONS, evidencia 2B y estado actual antes de editar; no reproducir Tramo 1 ni repetir lecturas indiscriminadas.
-2. Continuar **únicamente 2B en solo lectura**: localizar fecha/versión verificable del parche y evaluar el comportamiento de eventos **nuevos posteriores al parche** mediante agregados, recibos y resultados de dominio; evitar payloads, funciones mutantes y texto sensible.
+2. Continuar **únicamente 2B en solo lectura**: contrastar evidencia de contrato/recibo y cohortes técnicas; localizar fecha/versión del parche si hay referencia de despliegue sin inventarla. No confundir materialización técnica con `APPLIED` semántico; evitar payloads, funciones mutantes y texto sensible.
 3. Tratar el lote antiguo (~269 según fotografía del inbox) como legado reportado por el propietario, no como incidente activo. Solo analizarlo si hay impacto operativo actual. Diferenciar rollback de replay/backfill; ninguno está autorizado.
 4. Registrar nuevos hallazgos en SOURCES y evidencia, actualizar ROADMAP/HANDOFF, realizar checkpoints por hito y PR de 2B para revisión. No empezar 2C/2E ni implementar hasta autorización posterior.
 
