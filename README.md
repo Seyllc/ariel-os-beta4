@@ -26,7 +26,7 @@
 | `docs/beta4/ROADMAP.md` | Tramo 1 integrado; únicamente 2A autorizado, sin inicio de otras unidades |
 | `docs/beta4/HANDOFF.md` | Estado verificado, pendientes y siguiente paso exacto |
 
-**Los nueve documentos iniciales están integrados en `main`.** La [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) fue fusionada mediante `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Sus fuentes y [consultas reproducibles](docs/beta4/evidence/2026-11-11-tramo1.md) siguen disponibles. El propietario autorizó únicamente **2A — Autoridades, identidad y límites del Runtime**: [GOALS](docs/beta4/GOALS.md) delimita el alcance y [ARCHITECTURE](docs/beta4/ARCHITECTURE.md) contiene propuestas de contratos y escenarios diseñados. [HANDOFF](docs/beta4/HANDOFF.md) indica el estado de publicación/revisión. No iniciar 2B, 2C u otras unidades sin nueva autorización; no hay implementación actual.
+**Tramos 1 y 2A integrados en `main`.** PR #1: `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`; PR #3: `d131ca6f36efc1c7518d51487a87cee32cc9cebf`. [GOALS](docs/beta4/GOALS.md) y [ARCHITECTURE](docs/beta4/ARCHITECTURE.md) documentan autoridades aprobadas como principios y mecanismos pendientes; pruebas sintéticas no ejecutadas. **2B está autorizado e iniciado exclusivamente como diagnóstico read-only de ingesta Beta 3**; evidencia en [2B inicial](docs/beta4/evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md). [HANDOFF](docs/beta4/HANDOFF.md) gobierna el siguiente paso. No iniciar 2C, 2E, implementación ni migraciones sin autorización posterior.
 
 ## Alcance y límites
 
