@@ -205,3 +205,21 @@ ROLLBACK;
 - [PROPOSED] Validar en solo lectura las señales de aceptación, aplicación semántica y errores de entradas nuevas, sin acceder a payloads sensibles ni activar jobs.
 - [DECIDED] Mantener los 269 registros anteriores al parche como contexto histórico; no invertir esfuerzo en resolverlos retrospectivamente mientras no haya una necesidad operativa o evidencia de regresión actual.
 - [UNKNOWN] No se ha completado 2B. No iniciar 2C ni implementar recuperaciones sin autorización adicional.
+
+## 11. Criterios de aceptación propuestos para Beta 4 (NO PROBADOS)
+
+Esta lista **no cambia** Beta 3 y no autoriza implementar/migrar. Traduce lo observado en objetivos comprobables para el futuro runtime, sin asumir la fecha exacta del parche histórico.
+
+| Escenario sintético futuro | Comportamiento exigido | Evidencia de prueba |
+| --- | --- | --- |
+| Entrada autorizada con identidad desconocida | Acuse de captura duradera e idempotente; interpretación pendiente, sin perder el evento ni inventar entidad | Conteo de un evento y transición explícita |
+| Entrada válida con objetivo inequívoco | Aplicación por dominio y recibo semántico verificable `APPLIED`; una repetición no duplica el efecto | Estado, versión, recibo de dominio y recuento de efectos |
+| Entrada que exige decisión humana | `AWAITING_CONFIRMATION` con pendiente visible y reutilizable; no tratar `received` como resultado final | Identificador estable de pendiente y reanudación posterior |
+| Evento rechazado semánticamente | `REJECTED` con motivo permitido; no convertir error técnico en rechazo | Ausencia de efecto y causa auditable |
+| Worker/sistema falla durante materialización | Registro pendiente recuperable, reintentos acotados y señal operativa si se agotan | Inyección sintética de falla, estado técnico diferenciado |
+| `auto_materialize=false` intencional | Retención con razón/revisión explícita o contrato de cola; no inferir fallo del worker | Consulta contextual autorizada de ruta de atención |
+| Corrección posterior | Nueva interpretación con procedencia sin sobrescribir la fuente ni reescribir historia ajena | Dos versiones y restauración del estado actual |
+| Agente sin permiso | Sin acceso ni efecto, incluida exposición indirecta por índices, logs y resúmenes | Prueba de aislamiento de lectura/ingesta |
+| Evento multidominio | Descomposición y resultados independientes por dominio, sin «éxito global» por éxito parcial | Recibos independientes y conservación del evento inicial |
+
+**Criterio de salida de 2B:** este diagnóstico documenta la actividad observada, el legado histórico, los resultados recientes y los vacíos de evidencia. El propietario prioriza no reparar el lote antiguo. Para habilitar diseño/implementación Beta 4 **no se requiere certificar retrospectivamente los 269 eventos**, pero sí exigir pruebas sintéticas posteriores de los criterios anteriores. No declarar los criterios cumplidos hasta ejecutarlos en entorno aislado.
