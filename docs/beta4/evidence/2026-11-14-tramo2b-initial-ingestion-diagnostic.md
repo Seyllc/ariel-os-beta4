@@ -66,7 +66,14 @@ Nota: la suma de obsolescencia de `processed` en estos totales procede de combin
 - [VERIFIED] 12 eventos con `failed` histórico tienen estado actual `processed`: existe al menos **evidencia de recuperación técnica**. Esto no certifica aplicación semántica.
 - [VERIFIED] `evidence_ingestion_outbox` registra 27 entradas `archived` en otro flujo; no se asume que sean equivalentes a aplicar los 354 eventos del inbox.
 
-## 6. Contrastes e hipótesis
+## 6. Scheduler activo, sin prueba de progreso individual — Q06
+
+- [VERIFIED] `cron.job` contiene job 3 `ariel-os-ingestion-worker`, `active=true`, `schedule='10 seconds'`; el comando del job apunta a `public.ariel_os_ingest_worker`. Se consultó la correspondencia como **booleano**, sin volcar el comando.
+- [VERIFIED] En `cron.job_run_details` constan **678,240** ejecuciones con `status='succeeded'`, incluyendo **8,619 en las últimas 24 horas** y **60,332 en los últimos siete días**. La ejecución exitosa más reciente en la consulta fue `2026-11-14 16:28:55 UTC`.
+- [VERIFIED] El scheduler no estaba detenido en la ventana inspeccionada. Un `succeeded` de cron significa éxito del trabajo programado, **no** que procesó algún evento ni que creó una aplicación semántica.
+- [UNKNOWN] Sigue pendiente auditar, sin mutaciones, si existen otros workers, si alguna ruta no materializable dispone de consumidor propio y si la ejecución termina regularmente sin elementos elegibles.
+
+## 7. Contrastes e hipótesis
 
 1. [VERIFIED] C04 persiste: los estados de Beta 3 no equivalen automáticamente a `APPLIED/REJECTED/AWAITING_CONFIRMATION` de Beta 4. `processed` requiere comprobar recibo de dominio antes de afirmar aplicación.
 2. [VERIFIED] Hay **269 eventos conservados pero no elegibles para el worker observado**, no solo «reintentos agotados». Esto cambia la prioridad desde aumentar reintentos hacia entender las condiciones de asignación de planes y políticas de habilitación.
@@ -75,7 +82,7 @@ Nota: la suma de obsolescencia de `processed` en estos totales procede de combin
 5. [PROPOSED] H-2B-03: `dead_letter` Therapy necesita diagnóstico técnico específico y eventual política de recuperación, pero en esta inspección **no se ejecutó ninguna**.
 6. [UNKNOWN] Cron, rutas alternativas del worker, resultados de dominio, garantías de idempotencia y cadencia de procesamiento. No inferir «worker caído» por cola acumulada.
 
-## 7. Consultas reproducibles de solo lectura (sin payloads)
+## 8. Consultas reproducibles de solo lectura (sin payloads)
 
 **Q01 — estados y antigüedad**
 
@@ -121,6 +128,21 @@ GROUP BY i.processing_status,h.status;
 ROLLBACK;
 ```
 
+**Q06 — scheduler y actividad, sin leer comandos ni mensajes de ejecución**
+
+```sql
+BEGIN READ ONLY;
+SELECT j.jobid,j.jobname,j.schedule,j.active,
+       (j.command ILIKE '%ariel_os_ingest_worker%') AS targets_public_worker
+FROM cron.job j WHERE j.jobname='ariel-os-ingestion-worker';
+SELECT r.status,count(*) AS runs,max(r.start_time) AS latest_start,
+       count(*) FILTER (WHERE r.start_time >= now()-interval '24 hours') AS last_24h
+FROM cron.job_run_details r JOIN cron.job j ON j.jobid=r.jobid
+WHERE j.jobname='ariel-os-ingestion-worker'
+GROUP BY r.status;
+ROLLBACK;
+```
+
 **Q05 — inspección de contratos, no ejecución de funciones**
 
 ```sql
@@ -132,7 +154,7 @@ WHERE (n.nspname='public' OR n.nspname='system_b2')
 ROLLBACK;
 ```
 
-## 8. Próxima investigación y límites
+## 9. Próxima investigación y límites
 
 - [PROPOSED] Recuperar metadata de planificación y autorizaciones de ingesta para Work, incluyendo códigos técnicos categorizados, nunca volcar `raw_event` ni `last_error` a Git.
 - [PROPOSED] Revisar scheduler de worker en solo lectura y rutas de resultados de dominio para probar qué significa `processed`, sin activar ningún job.
