@@ -1,7 +1,7 @@
 # Tramo 2C — Contrato técnico mínimo Identity × Foundation
 
-**Fecha:** 2026-11-14. **Estado:** [PROPOSED] para revisión del propietario; especificación de diseño, **NO implementada**.
-**Autorización:** el propietario aprobó la secuencia **2C (diseño) → 3A (ejecución aislada) → 3B (primera integración vertical)**. Esta autorización permite únicamente realizar y publicar diseño 2C en una rama y PR; **no** iniciar 3A/3B, DDL, SQL mutante, migraciones, pruebas operativas ni alteraciones de Beta 3.
+**Fecha:** 2026-11-14. **Estado:** [DECIDED] contrato lógico revisado documentalmente y autorizado para integración por el propietario; **NO implementado ni probado funcionalmente**.
+**Autorización:** el propietario aprobó la secuencia **2C (diseño) → 3A (ejecución aislada) → 3B (primera integración vertical)**. El propietario autorizó inicialmente el **diseño de 2C** y después dio luz verde a su **revisión e integración documental**. **No** autorizó iniciar 3A/3B, DDL, SQL mutante, migraciones, pruebas operativas ni alteraciones de Beta 3.
 **Autoridades:** [CORE](CORE.md) §5.3/5.5/5.6/5.7, [DECISIONS](DECISIONS.md) P-2A-01–03 y conservación antes de aplicación, [FUNCTIONAL_REQUIREMENTS](FUNCTIONAL_REQUIREMENTS.md) FR-ID/FR-AUT/FR-CON/FR-ING, [ARCHITECTURE](ARCHITECTURE.md) FND/ID/RUN/DOM/REL y aclaraciones del propietario.
 **Conformidad:** los resultados y nombres de interfaz aquí propuestos son **contratos lógicos**, no APIs existentes. No crear tablas ni otorgar facultades por redactarlos.
 
@@ -157,7 +157,7 @@ Para dar por entregada **la propuesta 2C**, no «pasarla» automáticamente:
 3. Idempotencia/revocación/concurrencia documentadas con dudas honestas en lugar de falsas garantías.
 4. Escenarios T2C-01–19 trazables a CORE/FR y sin resultados inventados.
 5. Fuentes, HANDOFF y ROADMAP actualizados en rama; PR disponible para revisión del propietario.
-6. **Detenerse tras la entrega de 2C.** No fusionar por defecto, no iniciar 3A ni modificar Beta 3.
+6. **Detenerse tras la integración documental de 2C** autorizada el 2026-11-14. No fusionar sin autorización (ahora concedida para PR #6), no iniciar 3A ni modificar Beta 3.
 
 **Riesgo a vigilar:** evitar tanto el bloqueo burocrático de eventos corregibles como la creación automática de identidades sin contexto. Capturar y clasificar siempre se distinguen de aplicar un cambio canónico.
 
@@ -175,4 +175,4 @@ Para dar por entregada **la propuesta 2C**, no «pasarla» automáticamente:
 | R-2C-06: `decision_ref` del cliente podía parecer autorización autónoma | Alta | Se exige validación de la confirmación contra su autoridad antes de aplicar cambios |
 | R-2C-07: una propuesta `APPROVED` podía confundirse con un efecto aplicado | Alta | `AUTHORIZED` se diferencia de `APPLIED`; incidentes técnicos nunca crean éxito falso |
 
-**Conclusión documental:** los riesgos anteriores quedan aclarados a nivel lógico; se recomienda **aprobar 2C como contrato de diseño**, no considerar superadas las pruebas de concurrencia, permisos o atomicidad. Las decisiones físicas (3A) y la integración Work (3B) siguen separadas. Mantener como [UNKNOWN] el mecanismo exacto de autorización, revocación concurrente, deduplicación transaccional y retención.
+**Conclusión documental:** los riesgos anteriores quedan aclarados a nivel lógico; el propietario dio luz verde a **integrar 2C como contrato de diseño**, sin considerar superadas las pruebas de concurrencia, permisos o atomicidad. Las decisiones físicas (3A) y la integración Work (3B) siguen separadas. Mantener como [UNKNOWN] el mecanismo exacto de autorización, revocación concurrente, deduplicación transaccional y retención.
