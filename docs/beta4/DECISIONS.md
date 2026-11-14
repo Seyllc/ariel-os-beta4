@@ -83,3 +83,14 @@ Las entradas anteriores conservan su carácter histórico. Esta delimitación pr
 - [DECIDED] C06: aplicar CORE v1.0/B4-D10, PostgreSQL, entidades canónicas y relaciones derivadas de acontecimientos. Sin base de grafos paralela; detalles de relaciones reservados a 2E.
 - [PROPOSED] Las matrices y cinco contratos de [ARCHITECTURE](ARCHITECTURE.md) concretan esas restricciones para revisión. P-2A-01–03 requieren aprobación de asignaciones de custodia y fronteras; no se asignan nuevos permisos ni se promueven automáticamente a decisiones aprobadas.
 - [UNKNOWN] P-2A-04–06: mecanismos/compatibilidad y comportamiento operativo pendientes de diseño o evidencia. Los escenarios S01–S19 están diseñados, no ejecutados.
+
+### Acuerdos de autoridad, autonomía y continuidad (2026-11-14)
+
+Las siguientes decisiones fueron aceptadas por el propietario durante la revisión posterior a la entrega documental de 2A. Se aprueban **principios**, no la implementación física ni facultades nuevas para agentes.
+
+- [DECIDED] **P-2A-01:** Foundation custodia/evalúa autorizaciones vigentes y Runtime coordina solicitudes/confirmaciones. Dentro de permisos ya concedidos, operaciones internas de bajo impacto se ejecutan sin pedir aprobación repetitiva. El propietario conserva la facultad de ampliar/revocar capacidades; controles proporcionales a riesgo y reversibilidad, con trazabilidad mínima.
+- [DECIDED] **P-2A-02:** Identity resuelve referentes, alias y equivalencias con contexto autorizado, sin duplicar estructura operativa; Work/otros dominios conservan sus hechos y relaciones canónicas. Corrección de identidad requiere revalidar efectos sobre otros dominios, nunca reescritura implícita.
+- [DECIDED] **P-2A-03:** Admin: documentos y emisión; Finance: movimientos/pagos; Communication: fuentes/hilos y constancia de entrega; Knowledge: síntesis y revisiones. Ninguno convierte un documento emitido en pago confirmado, ni una conversación en verdad semántica.
+- [DECIDED] **Conservación antes de interpretación definitiva:** si una fuente/entrada está autorizada, la ingesta debe conservar el evento recibido y su procedencia de forma duradera e idempotente; identidad ambigua o procesamiento incompleto llevan a espera/diagnóstico, no pérdida silenciosa. Capturar no implica confirmar verdad ni ejecutar efectos externos. Falla de almacenamiento no puede presentarse como captura exitosa. Retención deliberada.
+- [DECIDED] **Tramo 2B:** el propietario autorizó continuar con el siguiente paso del plan, iniciando únicamente diagnóstico de ingesta de Beta 3 en modalidad de **solo lectura** y agregados sin payloads sensibles. No se autorizaron modificaciones a Beta 3, workers, migraciones ni Tramo 2C.
+- [UNKNOWN] Los detalles técnicos de revocación concurrente, atomicidad, retención, capacidades por operación y ciclo físico de ingesta siguen pendientes y no son aprobados implícitamente.
