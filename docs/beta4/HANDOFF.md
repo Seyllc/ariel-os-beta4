@@ -1,8 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramo 1 y Tramo 2A **integrados en main**; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`; PR #2 cerrada como redundante tras verificar incorporación completa de AGENTS.md. Tramo 2B **INICIADO** en `diagnostic/tramo-2b-ingest-readonly-20261114`, solo diagnóstico read-only; no finalizado ni integrado.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1 y 2A integrados en `main`; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`; PR #2 cerrada como redundante. **Tramo 2B aprobado para cierre documental por el propietario**; esta rama `diagnostic/tramo-2b-ingest-readonly-20261114` actualiza PR #4 para integración, sin cambios en Beta 3. Próximos tramos **no autorizados**.
 
 ## 1. Qué quedó hecho y verificado
+
+- [DECIDED] El propietario aprobó cerrar 2B bajo alcance acotado. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, evidencia de materialización técnica reciente y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas, no hay implementación Beta 4.
 
 - [VERIFIED] GitHub confirmó PR #3 fusionada; políticas de PR #2 integradas por contenido igual en `main`, PR #2 cerrada sin merge. CORE v1.0 y requisitos funcionales se preservaron. Tramo 2A: cierre documental, no código ejecutable.
 - [VERIFIED] Inicio 2B: agregados read-only sobre `system_b2.ingestion_inbox` (354 eventos, 173 interpretación, 96 recibidos, 77 procesados, 8 dead-letter), historial de materialización y metadata de funciones. 269 eventos recibidos/en interpretación tienen `auto_materialize=false`; 8 dead-letter han agotado reintentos. Doce eventos actualmente procesados tuvieron fallo histórico. Cron `ariel-os-ingestion-worker` está activo cada 10 s, con 8,619 éxitos en 24 h: no equivale a progreso de cada entrada. Evidencia: [2B 2026-11-14](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
@@ -41,7 +43,7 @@
 ## 2. Qué quedó a medias
 
 - [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
-- [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. No tratar esa cola histórica como falla vigente ni priorizar reproceso. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica post-parche aún no verificadas. Tramo 2B sigue abierto para revisar el comportamiento actual, sin reinterpretar como problema los registros antiguos.
+- [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. [DECIDED] Se excluye reparar/reprocesar el legado del alcance de cierre de 2B. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica del flujo posterior: pasar a requisitos y pruebas de etapas futuras, sin afirmaciones de éxito no verificadas.
 - [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
 
 - [VERIFIED] Cierre documental de 2A fusionado en `main` mediante PR #3; P-2A-01–03 aprobados solo como principios. Pruebas funcionales y mecanismos aún pendientes; no declarar ejecución por publicación documental.
@@ -52,9 +54,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Retomar desde rama `diagnostic/tramo-2b-ingest-readonly-20261114` y su HEAD remoto verificado. Leer CORE/AGENTS/DECISIONS, evidencia 2B y estado actual antes de editar; no reproducir Tramo 1 ni repetir lecturas indiscriminadas.
-2. Continuar **únicamente 2B en solo lectura**: contrastar evidencia de contrato/recibo y cohortes técnicas; localizar fecha/versión del parche si hay referencia de despliegue sin inventarla. No confundir materialización técnica con `APPLIED` semántico; evitar payloads, funciones mutantes y texto sensible.
-3. Tratar el lote antiguo (~269 según fotografía del inbox) como legado reportado por el propietario, no como incidente activo. Solo analizarlo si hay impacto operativo actual. Diferenciar rollback de replay/backfill; ninguno está autorizado.
-4. Registrar nuevos hallazgos en SOURCES y evidencia, actualizar ROADMAP/HANDOFF, realizar checkpoints por hito y PR de 2B para revisión. No empezar 2C/2E ni implementar hasta autorización posterior.
+1. Verificar HEAD, revisión documental y alcance de la [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4); una vez fusionada con autorización del propietario, comprobar `main` y registrar su commit de integración. No sobrescribir cambios no reconocidos de otro agente.
+2. **Tramo 2B cerrado como diagnóstico documental**, no como resolución de la historia de Beta 3. Archivar la evidencia sin transformar `processed` en `APPLIED` ni tratar la cola de 269 eventos como incidente vigente. Sin rollback/replay, sin escrituras en Beta 3.
+3. **No iniciar automáticamente 2C, 2E ni Tramo 3.** La siguiente solicitud de autorización deberá delimitar la unidad concreta (preferiblemente contratos/implementación mínima de Foundation e Identity), entorno aislado, fixtures sintéticos y pruebas ejecutables de la matriz de evidencia de 2B.
+4. Retomar desde CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS y ARCHITECTURE, luego evidencia 2B/SOURCES/ROADMAP/HANDOFF. Hacer checkpoints de Git por hito; no confundir la entrega documental con ejecución funcional.
 
-**Tramos 1 y 2A:** integrados. **2B:** diagnóstico parcial con datos agregados reales, sin modificación del sistema histórico. **Beta 4 ejecutable:** aún no construida.
+**Tramos 1/2A:** integrados. **2B:** cierre documental aprobado y PR #4 lista para integración. **Beta 4 ejecutable:** no construida; siguiente tramo sin autorización.
