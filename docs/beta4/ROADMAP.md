@@ -35,6 +35,15 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Siguiente unidad autorizada, ejecución pendiente:** 2B, diagnóstico de ingesta exclusivamente read-only. Comprobar metadata/contratos pertinentes antes de agregados por estado/antigüedad; no exportar payloads ni ejecutar recuperación. Las demás unidades requieren su propia autorización; este registro no aprueba por completo una nueva subdivisión de Tramo 2.
 
+### Tramo 2B — Diagnóstico de ingesta (INICIADO, SOLO LECTURA)
+
+**Estado al 2026-11-14:** diagnóstico inicial ejecutado contra Beta 3 sin mutaciones; **no está terminado**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
+
+- [VERIFIED] 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos; el worker inspeccionado no los selecciona.
+- [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.
+- [UNKNOWN] Por qué las políticas mantienen eventos no materializables, configuración de scheduler, garantías de recuperabilidad, razones específicas de fallos y correspondencia de estados C04.
+- **Siguiente:** diagnóstico read-only de condiciones de planificación, semántica de resultados y scheduler, con categorías no sensibles. Sin ejecutar workers, escribir en Beta 3, SQL DDL/DML ni acceder a payloads.
+
 ## Tramo 3 — Modelo físico Foundation/Identity
 
 **Objetivo:** traducir contratos aprobados a SQL versionado y pruebas en entorno aislado.
