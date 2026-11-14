@@ -103,3 +103,10 @@ Observación: **2026-11-11, America/Chicago (UTC−06:00)**. Fechas de registros
 - [VERIFIED] Hay materializaciones técnicas recientes en distintas rutas de Beta 3, actividad programada del worker e historial de eventos; las consultas **no probaron** aplicación semántica global ni la fecha precisa del parche reportado.
 - [DECIDED] Las nueve pruebas sintéticas propuestas para Beta 4 son **requisitos posteriores**, no pruebas ejecutadas en 2B. No se alteraron tablas, funciones ni datos reales en Beta 3.
 - [UNKNOWN] Versión temporal exacta del parche, resultado semántico de ciertos eventos y causas particulares de retención. No deben presentarse como hechos probados ni usarse para bloquear el cierre documental.
+
+## Fuentes documentales de Tramo 2C (2026-11-14)
+
+- [VERIFIED] `docs/beta4/CORE.md` §5.3/5.5/5.6/5.7, `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` FR-ID-01–05, FR-AUT-01–05, FR-CON-01–07, FR-ING-01–08 y `docs/beta4/ARCHITECTURE.md` contratos FND/ID y aclaraciones 2A: revisados desde el `main` integrado tras PR #5. La propuesta `IDENTITY_2C.md` cita explícitamente estas fuentes.
+- [DECIDED] Instrucción del propietario el 2026-11-14: aceptar el orden `2C → 3A → 3B`, iniciar ahora diseño de 2C; la implementación y migraciones requieren aprobación nueva.
+- [PROPOSED] `IDENTITY_2C.md` contiene modelo lógico, interfaces, reglas B+, tratamiento de ambigüedad, idempotencia/concurrencia y pruebas sintéticas T2C-01–19, **no ejecutadas**.
+- [VERIFIED] En la elaboración de este diseño no se consultó ni modificó Supabase Beta 3, no se consultaron payloads y no se generaron SQL/migraciones. El repo histórico SSPM-OS permanece intacto.
