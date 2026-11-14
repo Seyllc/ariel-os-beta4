@@ -40,7 +40,7 @@
 
 ## 2. Qué quedó a medias
 
-- [UNKNOWN] Tramo 2B no concluido: causa específica de 269 eventos no elegibles, contratos/worker/cron, detalles de falla de 8 dead-letter, semántica de resultados y fallas de ingesta siguen sin validar. Hipótesis separadas de hechos en la evidencia.
+- [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. No tratar esa cola histórica como falla vigente ni priorizar reproceso. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica post-parche aún no verificadas. Tramo 2B sigue abierto para revisar el comportamiento actual, sin reinterpretar como problema los registros antiguos.
 - [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
 
 - [VERIFIED] Cierre documental de 2A fusionado en `main` mediante PR #3; P-2A-01–03 aprobados solo como principios. Pruebas funcionales y mecanismos aún pendientes; no declarar ejecución por publicación documental.
@@ -52,8 +52,8 @@
 ## 3. Siguiente paso exacto
 
 1. Retomar desde rama `diagnostic/tramo-2b-ingest-readonly-20261114` y su HEAD remoto verificado. Leer CORE/AGENTS/DECISIONS, evidencia 2B y estado actual antes de editar; no reproducir Tramo 1 ni repetir lecturas indiscriminadas.
-2. Continuar **únicamente 2B en solo lectura**: identificar por metadata/contratos por qué 269 entradas no son elegibles para worker; revisar ruta de preflight/plan, scheduler y resultados semánticos sin consultar payloads, ejecutar funciones mutantes ni exponer errores sensibles.
-3. Contrastar H-2B-01/02/03 con evidencia, no promover inferencia a causa confirmada. Diseñar pruebas sintéticas y contratos de recuperación sin ejecutarlos sobre Beta 3.
+2. Continuar **únicamente 2B en solo lectura**: localizar fecha/versión verificable del parche y evaluar el comportamiento de eventos **nuevos posteriores al parche** mediante agregados, recibos y resultados de dominio; evitar payloads, funciones mutantes y texto sensible.
+3. Tratar el lote antiguo (~269 según fotografía del inbox) como legado reportado por el propietario, no como incidente activo. Solo analizarlo si hay impacto operativo actual. Diferenciar rollback de replay/backfill; ninguno está autorizado.
 4. Registrar nuevos hallazgos en SOURCES y evidencia, actualizar ROADMAP/HANDOFF, realizar checkpoints por hito y PR de 2B para revisión. No empezar 2C/2E ni implementar hasta autorización posterior.
 
 **Tramos 1 y 2A:** integrados. **2B:** diagnóstico parcial con datos agregados reales, sin modificación del sistema histórico. **Beta 4 ejecutable:** aún no construida.
