@@ -60,6 +60,15 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Revisión 2C (2026-11-14):** revisión documental manual contra CORE/FR y ARCHITECTURE registrada en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14); siete observaciones corregidas, incluidas propuestas compartidas, autoridad Work y recibos no equivalentes. El propietario autorizó su **integración documental**. Quedan 19 pruebas sintéticas diseñadas sin ejecución; **no** inicia 3A/3B ni autoriza SQL, migraciones o Beta 3.
 
+### Preparación de 3A para Codex (SOLO DOCUMENTACIÓN)
+
+**Estado 2026-11-14:** paquete de arranque [CODEX_3A_START](CODEX_3A_START.md) preparado por solicitud del propietario en rama `docs/prepare-codex-tramo-3a-20261114`, pendiente de revisión/integración. **No se autorizó la ejecución de 3A ni la creación de entorno**.
+
+- Incluye contrato de menor alcance Foundation/Identity, adaptador Work sintético sin dominio Work, permisos B+, idempotencia/concurrencia, distinción autorización/efecto, pruebas 3A y límites 3B.
+- **Gate operativo:** antes de iniciar Codex debe existir autorización explícita de implementación 3A y del destino aislado; preferencia por Supabase local desechable si disponible. Sin ello, lectura y propuesta solamente.
+- Evidencia de esta preparación: archivo Markdown y cambios documentales GitHub, **sin SQL, fixtures ejecutados, migraciones, infraestructura ni pruebas reales**.
+- T2C-01–17 siguen diseñados y sin ejecutar para la etapa 3A; T2C-18/19 son de 3B y no se incorporan como implementación en 3A.
+
 ## Tramo 3 — Modelo físico Foundation/Identity
 
 **Objetivo:** traducir contratos aprobados a SQL versionado y pruebas en entorno aislado.
