@@ -48,6 +48,18 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - [UNKNOWN] La fecha/versión exacta del parche y correspondencia de los estados técnicos con resultados semánticos permanecen preguntas para pruebas/contratos posteriores, **no bloqueos de 2B**.
 - [VERIFIED] No se realizaron rollback, replay, workers, escrituras a Beta 3, migraciones ni lectura de payloads. El cierre de 2B no inicia automáticamente 2C, 2E ni Tramo 3.
 
+### Tramo 2C — Contrato técnico mínimo Identity × Foundation (DISEÑO AUTORIZADO, PROPUESTA EN RAMA)
+
+**Estado al 2026-11-14:** el propietario aprobó la secuencia `2C → 3A → 3B` como **orden**, autorizando ahora **solo el diseño de 2C**. Especificación candidata en [IDENTITY_2C](IDENTITY_2C.md), publicada en rama `design/tramo-2c-identity-foundation-20261114` para revisión. **No se han ejecutado SQL, migraciones ni pruebas.**
+
+- [PROPOSED] Identidad canónica mínima, alias contextualizados sin unicidad global, resultados `RESOLVED/AMBIGUOUS/UNKNOWN_PROPERTY/UNKNOWN_UNIT_OF_KNOWN_BUILDING/NO_REFERENCE`, propuestas reutilizables y revalidación antes de efectos.
+- [PROPOSED] Autonomía B+ con verificación silenciosa de Foundation dentro de concesiones previas; confirmación compartida solamente cuando no hay política o existe ambigüedad material. Identity no duplica jerarquías/estado Work.
+- [PROPOSED] Idempotencia, concurrencia y revocación especificadas como invariantes; elegir los mecanismos concretos de transacción/autenticación y demostrarlos pertenece a 3A.
+- [PROPOSED] T2C-01–19 son pruebas **DISEÑADAS, NO EJECUTADAS**, con fixtures sintéticos.
+- [DECIDED] Beta 3 y `Seyllc/SSPM-OS` permanecen de solo lectura; ningún paso de 3A/3B está autorizado todavía.
+
+**Criterio de revisión 2C:** revisar correspondencia de contratos con CORE/FR, incertidumbres y pruebas; aprobar el contrato o pedir ajustes **antes** de cualquier implementación. No fusionar ni cambiar estados aprobados por publicar el borrador.
+
 ## Tramo 3 — Modelo físico Foundation/Identity
 
 **Objetivo:** traducir contratos aprobados a SQL versionado y pruebas en entorno aislado.
