@@ -1,8 +1,11 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramo 2A completado documentalmente y principios P-2A-01–03 validados por el propietario; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) consolidada con reglas de continuidad de PR #2, pendiente de integración a `main`. Tramo 1 integrado. Tramo 2B autorizado exclusivamente como diagnóstico read-only; ejecución y resultados de 2B aún pendientes de verificación.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramo 1 y Tramo 2A **integrados en main**; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`; PR #2 cerrada como redundante tras verificar incorporación completa de AGENTS.md. Tramo 2B **INICIADO** en `diagnostic/tramo-2b-ingest-readonly-20261114`, solo diagnóstico read-only; no finalizado ni integrado.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED] GitHub confirmó PR #3 fusionada; políticas de PR #2 integradas por contenido igual en `main`, PR #2 cerrada sin merge. CORE v1.0 y requisitos funcionales se preservaron. Tramo 2A: cierre documental, no código ejecutable.
+- [VERIFIED] Inicio 2B: agregados read-only sobre `system_b2.ingestion_inbox` (354 eventos, 173 interpretación, 96 recibidos, 77 procesados, 8 dead-letter), historial de materialización y metadata de funciones. 269 eventos recibidos/en interpretación tienen `auto_materialize=false`; 8 dead-letter han agotado reintentos. Doce eventos actualmente procesados tuvieron fallo histórico. Evidencia: [2B 2026-11-14](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
 
 - [DECIDED] El propietario validó los principios P-2A-01–03: autonomía B+ proporcional sin microconfirmaciones, Identity sin duplicar estructura de dominio y separación Admin/Finance/Communication/Knowledge. También aprobó captura duradera de entradas autorizadas antes de aplicación definitiva; ver ARCHITECTURE §8 y DECISIONS (2026-11-14).
 - [VERIFIED] La política transversal Resource-Aware Continuity propuesta en PR #2 fue incorporada a `AGENTS.md` de la rama 2A; PR #2 puede cerrarse como supersedida **solo tras verificar su integración efectiva en `main`**. El trabajo local de Codex no se sobrescribió ni consultó desde esta revisión remota.
@@ -37,6 +40,9 @@
 
 ## 2. Qué quedó a medias
 
+- [UNKNOWN] Tramo 2B no concluido: causa específica de 269 eventos no elegibles, contratos/worker/cron, detalles de falla de 8 dead-letter, semántica de resultados y fallas de ingesta siguen sin validar. Hipótesis separadas de hechos en la evidencia.
+- [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
+
 - [VERIFIED] Criterios de entrega documental de 2A satisfechos; PR preparada. Permanecen pendientes revisión/aprobación de contratos y autorización de merge. No se declara aprobado el diseño por haberlo publicado.
 - [DECIDED] P-2A-01–03 aprobados como **principios de autoridad y autonomía**, no como detalle técnico ni permisos nuevos de agentes. Matrices completas y mecanismos concretos siguen sujetos a contratos posteriores.
 - [UNKNOWN] P-2A-04–06: mecanismos de identidad/autorización/concurrencia, retención, entrada sensible y comportamiento operativo. Escenarios S01–S19 **NO EJECUTADOS**; pruebas funcionales no equivalen a revisión documental.
@@ -45,9 +51,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Verificar PR #3, su HEAD, las decisiones del 2026-11-14 y que `AGENTS.md` incorpora la política de cuota de PR #2. Fusionar a `main` únicamente bajo la autorización del propietario, verificando el HEAD esperado y sin sobrescribir trabajo ajeno. Una vez comprobado, cerrar PR #2 como supersedida por integración de sus reglas en PR #3.
-2. Iniciar Tramo 2B **solo con diagnóstico de ingesta en Beta 3 de lectura**, en rama exclusiva, desde el `main` integrado; verificar estado Git y fuentes sin reutilizar `CODEX_START.md` para comenzar otra vez Tramo 1.
-3. En 2B: comprobar contratos/columnas y primero pedir agregados por estado/antigüedad y errores no sensibles; distinguir procesamiento técnico, resultados semánticos y confirmaciones. No inferir equivalencias de C04 ni causas de stalling por conteos aislados.
-4. Actualizar SOURCES/HANDOFF/ROADMAP en rama de 2B al obtener resultados verificados. Hacer checkpoint por hitos, no esperar al 70 % de contexto ni confiar en que Codex vea su cuota. Sin migraciones, workers ni escritura a Beta 3.
+1. Retomar desde rama `diagnostic/tramo-2b-ingest-readonly-20261114` y su HEAD remoto verificado. Leer CORE/AGENTS/DECISIONS, evidencia 2B y estado actual antes de editar; no reproducir Tramo 1 ni repetir lecturas indiscriminadas.
+2. Continuar **únicamente 2B en solo lectura**: identificar por metadata/contratos por qué 269 entradas no son elegibles para worker; revisar ruta de preflight/plan, scheduler y resultados semánticos sin consultar payloads, ejecutar funciones mutantes ni exponer errores sensibles.
+3. Contrastar H-2B-01/02/03 con evidencia, no promover inferencia a causa confirmada. Diseñar pruebas sintéticas y contratos de recuperación sin ejecutarlos sobre Beta 3.
+4. Registrar nuevos hallazgos en SOURCES y evidencia, actualizar ROADMAP/HANDOFF, realizar checkpoints por hito y PR de 2B para revisión. No empezar 2C/2E ni implementar hasta autorización posterior.
 
-**Límite:** cierre documental de 2A y aprobación de principios no equivalen a pruebas funcionales ni implementación. P-2A-04–06 siguen sin resolver; 2C/2E no autorizados.
+**Tramos 1 y 2A:** integrados. **2B:** diagnóstico parcial con datos agregados reales, sin modificación del sistema histórico. **Beta 4 ejecutable:** aún no construida.
