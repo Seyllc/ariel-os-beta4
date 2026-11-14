@@ -35,9 +35,9 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Unidad posterior 2B cerrada documentalmente con aprobación del propietario (2026-11-14):** diagnóstico read-only completado en el alcance acordado, sin reprocesar legado ni alterar Beta 3. No se autoriza automáticamente otra subdivisión ni implementación.
 
-### Tramo 2B — Diagnóstico de ingesta (CERRADO DOCUMENTALMENTE, SOLO LECTURA)
+### Tramo 2B — Diagnóstico de ingesta (CERRADO DOCUMENTALMENTE E INTEGRADO EN MAIN)
 
-**Estado al 2026-11-14:** diagnóstico cerrado por decisión del propietario dentro del alcance reducido, sin mutaciones a Beta 3. **No equivale a certificar el Runtime histórico ni a superar pruebas funcionales**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
+**Estado al 2026-11-14:** diagnóstico cerrado por decisión del propietario dentro del alcance reducido e integrado mediante [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4), merge `b39f21874dc8d580ac5138baf5f1dba70d0c781e`. Sin mutaciones a Beta 3. **No equivale a certificar el Runtime histórico ni a superar pruebas funcionales**. Fuentes y SQL en [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
 
 - [VERIFIED] Fotografía de 354 eventos en el inbox: 173 `needs_interpretation`, 96 `received`, 77 `processed`, 8 `dead_letter`. Los 269 en recepción/interpretación tienen `auto_materialize=false`, cero intentos. [REPORTED] El propietario aclara que el legado de más de 200 eventos es anterior a un parche tras el cual el procesamiento nuevo funciona correctamente; no se ha realizado rollback. **No clasificar la cola histórica como falla actual.**
 - [VERIFIED] Ocho `dead_letter` suman cinco o más intentos y hay doce registros de fallo histórico con estado actual `processed`. No inferir éxito semántico de materialización técnica.

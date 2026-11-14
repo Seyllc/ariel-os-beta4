@@ -1,10 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1 y 2A integrados en `main`; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`; PR #2 cerrada como redundante. **Tramo 2B aprobado para cierre documental por el propietario**; esta rama `diagnostic/tramo-2b-ingest-readonly-20261114` actualiza PR #4 para integración, sin cambios en Beta 3. Próximos tramos **no autorizados**.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y **2B integrados en `main`**; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 fusionada en `b39f21874dc8d580ac5138baf5f1dba70d0c781e`; PR #2 cerrada como redundante. **2B cerrado documentalmente**, sin cambios a Beta 3. Próximos tramos **no autorizados**.
 
 ## 1. Qué quedó hecho y verificado
 
-- [DECIDED] El propietario aprobó cerrar 2B bajo alcance acotado. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, evidencia de materialización técnica reciente y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas, no hay implementación Beta 4.
+- [VERIFIED] El propietario aprobó cerrar 2B bajo alcance acotado; [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4) se integró a `main` con merge verificado `b39f21874dc8d580ac5138baf5f1dba70d0c781e`. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, materializaciones técnicas recientes y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas ni implementación Beta 4.
 
 - [VERIFIED] GitHub confirmó PR #3 fusionada; políticas de PR #2 integradas por contenido igual en `main`, PR #2 cerrada sin merge. CORE v1.0 y requisitos funcionales se preservaron. Tramo 2A: cierre documental, no código ejecutable.
 - [VERIFIED] Inicio 2B: agregados read-only sobre `system_b2.ingestion_inbox` (354 eventos, 173 interpretación, 96 recibidos, 77 procesados, 8 dead-letter), historial de materialización y metadata de funciones. 269 eventos recibidos/en interpretación tienen `auto_materialize=false`; 8 dead-letter han agotado reintentos. Doce eventos actualmente procesados tuvieron fallo histórico. Cron `ariel-os-ingestion-worker` está activo cada 10 s, con 8,619 éxitos en 24 h: no equivale a progreso de cada entrada. Evidencia: [2B 2026-11-14](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
@@ -54,9 +54,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Verificar HEAD, revisión documental y alcance de la [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4); una vez fusionada con autorización del propietario, comprobar `main` y registrar su commit de integración. No sobrescribir cambios no reconocidos de otro agente.
-2. **Tramo 2B cerrado como diagnóstico documental**, no como resolución de la historia de Beta 3. Archivar la evidencia sin transformar `processed` en `APPLIED` ni tratar la cola de 269 eventos como incidente vigente. Sin rollback/replay, sin escrituras en Beta 3.
-3. **No iniciar automáticamente 2C, 2E ni Tramo 3.** La siguiente solicitud de autorización deberá delimitar la unidad concreta (preferiblemente contratos/implementación mínima de Foundation e Identity), entorno aislado, fixtures sintéticos y pruebas ejecutables de la matriz de evidencia de 2B.
-4. Retomar desde CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS y ARCHITECTURE, luego evidencia 2B/SOURCES/ROADMAP/HANDOFF. Hacer checkpoints de Git por hito; no confundir la entrega documental con ejecución funcional.
+1. Continuar desde `main` verificando HEAD actual y leyendo CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → SOURCES/ROADMAP/HANDOFF. Los Tramos 1, 2A y 2B ya están integrados; no volver a empezar ni reabrir PR #4.
+2. **2B cerrado documentalmente**, no es certificación de todas las rutas históricas. Conservar el diagnóstico y nueve pruebas futuras de [evidencia 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md). No tratar los 269 eventos anteriores al parche como incidente nuevo ni equiparar `processed` con `APPLIED`.
+3. **Siguiente unidad NO autorizada.** Solicitar alcance expreso del propietario antes de empezar 2C, 2E o Tramo 3. Para Tramo 3, proponer un primer conjunto mínimo verificable de Foundation/Identity con SQL versionado en entorno aislado y fixtures sintéticos, sin uso de datos reales.
+4. Si se autoriza un nuevo tramo, abrir rama de tarea independiente, dejar checkpoints verificados y no tocar Beta 3 ni el repositorio histórico sin permiso específico de operación.
 
-**Tramos 1/2A:** integrados. **2B:** cierre documental aprobado y PR #4 lista para integración. **Beta 4 ejecutable:** no construida; siguiente tramo sin autorización.
+**Estado operativo:** Tramos 1, 2A y 2B integrados como documentación/diagnóstico. **Beta 4 ejecutable:** todavía no desarrollada. **Próximo tramo:** pendiente de autorización.
