@@ -48,9 +48,9 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - [UNKNOWN] La fecha/versión exacta del parche y correspondencia de los estados técnicos con resultados semánticos permanecen preguntas para pruebas/contratos posteriores, **no bloqueos de 2B**.
 - [VERIFIED] No se realizaron rollback, replay, workers, escrituras a Beta 3, migraciones ni lectura de payloads. El cierre de 2B no inicia automáticamente 2C, 2E ni Tramo 3.
 
-### Tramo 2C — Contrato técnico mínimo Identity × Foundation (DISEÑO AUTORIZADO, PROPUESTA EN RAMA)
+### Tramo 2C — Contrato técnico mínimo Identity × Foundation (REVISADO; INTEGRACIÓN AUTORIZADA)
 
-**Estado al 2026-11-14:** el propietario aprobó la secuencia `2C → 3A → 3B` como **orden**, autorizando ahora **solo el diseño de 2C**. Especificación candidata en [IDENTITY_2C](IDENTITY_2C.md), publicada en rama `design/tramo-2c-identity-foundation-20261114` para revisión. **No se han ejecutado SQL, migraciones ni pruebas.**
+**Estado al 2026-11-14:** el propietario aprobó la secuencia `2C → 3A → 3B`, la revisión de 2C y su integración documental. [IDENTITY_2C](IDENTITY_2C.md) fue corregida tras revisión manual y PR #6 queda preparada para fusión. **No se han ejecutado SQL, migraciones ni pruebas.**
 
 - [PROPOSED] Identidad canónica mínima, alias contextualizados sin unicidad global, resultados `RESOLVED/AMBIGUOUS/UNKNOWN_PROPERTY/UNKNOWN_UNIT_OF_KNOWN_BUILDING/NO_REFERENCE`, propuestas reutilizables y revalidación antes de efectos.
 - [PROPOSED] Autonomía B+ con verificación silenciosa de Foundation dentro de concesiones previas; confirmación compartida solamente cuando no hay política o existe ambigüedad material. Identity no duplica jerarquías/estado Work.
@@ -58,7 +58,7 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - [PROPOSED] T2C-01–19 son pruebas **DISEÑADAS, NO EJECUTADAS**, con fixtures sintéticos.
 - [DECIDED] Beta 3 y `Seyllc/SSPM-OS` permanecen de solo lectura; ningún paso de 3A/3B está autorizado todavía.
 
-**Criterio de revisión 2C:** revisar correspondencia de contratos con CORE/FR, incertidumbres y pruebas; aprobar el contrato o pedir ajustes **antes** de cualquier implementación. No fusionar ni cambiar estados aprobados por publicar el borrador.
+**Revisión 2C (2026-11-14):** revisión documental manual contra CORE/FR y ARCHITECTURE registrada en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14); siete observaciones corregidas, incluidas propuestas compartidas, autoridad Work y recibos no equivalentes. El propietario autorizó su **integración documental**. Quedan 19 pruebas sintéticas diseñadas sin ejecución; **no** inicia 3A/3B ni autoriza SQL, migraciones o Beta 3.
 
 ## Tramo 3 — Modelo físico Foundation/Identity
 
