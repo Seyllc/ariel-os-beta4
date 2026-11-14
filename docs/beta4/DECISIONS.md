@@ -94,3 +94,9 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED] **Conservación antes de interpretación definitiva:** si una fuente/entrada está autorizada, la ingesta debe conservar el evento recibido y su procedencia de forma duradera e idempotente; identidad ambigua o procesamiento incompleto llevan a espera/diagnóstico, no pérdida silenciosa. Capturar no implica confirmar verdad ni ejecutar efectos externos. Falla de almacenamiento no puede presentarse como captura exitosa. Retención deliberada.
 - [DECIDED] **Tramo 2B:** el propietario autorizó continuar con el siguiente paso del plan, iniciando únicamente diagnóstico de ingesta de Beta 3 en modalidad de **solo lectura** y agregados sin payloads sensibles. No se autorizaron modificaciones a Beta 3, workers, migraciones ni Tramo 2C.
 - [UNKNOWN] Los detalles técnicos de revocación concurrente, atomicidad, retención, capacidades por operación y ciclo físico de ingesta siguen pendientes y no son aprobados implícitamente.
+
+### Cierre documental del Tramo 2B (2026-11-14)
+
+- [DECIDED] El propietario autorizó **cerrar 2B** con el diagnóstico read-only registrado en [evidencia de 2B](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md), sin insistir en resolver el lote histórico anterior al parche que reportó. Este cierre es **documental**, no certificación de una ingesta completamente funcional ni equivalencia `processed=APPLIED`.
+- [DECIDED] Preservar la distinción entre hechos observados, explicación reportada del parche y preguntas no resueltas; trasladar nueve escenarios de aceptación como objetivos de pruebas sintéticas posteriores, no como resultados ya verificados.
+- [DECIDED] Integrar la documentación de 2B mediante PR revisada. **No** autoriza Tramo 2C, 2E, Tramo 3, SQL, workers, rollback/replay, migraciones, ejecución de pruebas con datos reales ni escritura a Beta 3; cualquier siguiente alcance necesita instrucción específica.

@@ -1,11 +1,16 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramo 2A completado documentalmente y principios P-2A-01–03 validados por el propietario; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) consolidada con reglas de continuidad de PR #2, pendiente de integración a `main`. Tramo 1 integrado. Tramo 2B autorizado exclusivamente como diagnóstico read-only; ejecución y resultados de 2B aún pendientes de verificación.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1 y 2A integrados en `main`; PR #3 fusionada en `d131ca6f36efc1c7518d51487a87cee32cc9cebf`; PR #2 cerrada como redundante. **Tramo 2B aprobado para cierre documental por el propietario**; esta rama `diagnostic/tramo-2b-ingest-readonly-20261114` actualiza PR #4 para integración, sin cambios en Beta 3. Próximos tramos **no autorizados**.
 
 ## 1. Qué quedó hecho y verificado
 
+- [DECIDED] El propietario aprobó cerrar 2B bajo alcance acotado. Cierre documental: fuentes/consultas agregadas read-only, comparaciones de fechas/contratos sin atribuir un parche no identificado, evidencia de materialización técnica reciente y nueve escenarios sintéticos diseñados. **No** se certifica estado semántico global, no hay pruebas funcionales ejecutadas, no hay implementación Beta 4.
+
+- [VERIFIED] GitHub confirmó PR #3 fusionada; políticas de PR #2 integradas por contenido igual en `main`, PR #2 cerrada sin merge. CORE v1.0 y requisitos funcionales se preservaron. Tramo 2A: cierre documental, no código ejecutable.
+- [VERIFIED] Inicio 2B: agregados read-only sobre `system_b2.ingestion_inbox` (354 eventos, 173 interpretación, 96 recibidos, 77 procesados, 8 dead-letter), historial de materialización y metadata de funciones. 269 eventos recibidos/en interpretación tienen `auto_materialize=false`; 8 dead-letter han agotado reintentos. Doce eventos actualmente procesados tuvieron fallo histórico. Cron `ariel-os-ingestion-worker` está activo cada 10 s, con 8,619 éxitos en 24 h: no equivale a progreso de cada entrada. Evidencia: [2B 2026-11-14](evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md).
+
 - [DECIDED] El propietario validó los principios P-2A-01–03: autonomía B+ proporcional sin microconfirmaciones, Identity sin duplicar estructura de dominio y separación Admin/Finance/Communication/Knowledge. También aprobó captura duradera de entradas autorizadas antes de aplicación definitiva; ver ARCHITECTURE §8 y DECISIONS (2026-11-14).
-- [VERIFIED] La política transversal Resource-Aware Continuity propuesta en PR #2 fue incorporada a `AGENTS.md` de la rama 2A; PR #2 puede cerrarse como supersedida **solo tras verificar su integración efectiva en `main`**. El trabajo local de Codex no se sobrescribió ni consultó desde esta revisión remota.
+- [VERIFIED] La política transversal Resource-Aware Continuity de PR #2 quedó incorporada a `AGENTS.md` de `main` con el mismo blob SHA; PR #2 ya se cerró sin fusionar como redundante. El trabajo local de Codex no se sobrescribió.
 
 - [VERIFIED] PR #1 fusionada: GitHub confirma `merged=true` y merge `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`, coincidente con main remoto. Rama de 2A creada desde ese merge; no se reutilizó la rama de Tramo 1.
 - [DECIDED] Alcance y delimitación C02/C04/C06 aprobados en la instrucción de 2A; registrados en DECISIONS sin modificar B4-D01–D12.
@@ -37,17 +42,21 @@
 
 ## 2. Qué quedó a medias
 
-- [VERIFIED] Criterios de entrega documental de 2A satisfechos; PR preparada. Permanecen pendientes revisión/aprobación de contratos y autorización de merge. No se declara aprobado el diseño por haberlo publicado.
+- [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
+- [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. [DECIDED] Se excluye reparar/reprocesar el legado del alcance de cierre de 2B. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica del flujo posterior: pasar a requisitos y pruebas de etapas futuras, sin afirmaciones de éxito no verificadas.
+- [VERIFIED] En este inicio de 2B no se ejecutaron workers ni SQL mutante, no se hicieron escrituras a Beta 3 y no se leyó ningún payload o texto libre de error. Los resultados `processed` no demuestran `APPLIED`.
+
+- [VERIFIED] Cierre documental de 2A fusionado en `main` mediante PR #3; P-2A-01–03 aprobados solo como principios. Pruebas funcionales y mecanismos aún pendientes; no declarar ejecución por publicación documental.
 - [DECIDED] P-2A-01–03 aprobados como **principios de autoridad y autonomía**, no como detalle técnico ni permisos nuevos de agentes. Matrices completas y mecanismos concretos siguen sujetos a contratos posteriores.
 - [UNKNOWN] P-2A-04–06: mecanismos de identidad/autorización/concurrencia, retención, entrada sensible y comportamiento operativo. Escenarios S01–S19 **NO EJECUTADOS**; pruebas funcionales no equivalen a revisión documental.
 - [DECIDED] C02/C04/C06 no bloquean 2A dentro de los límites aprobados. No se diagnosticó ingesta en 2A ni se diseñó el modelo físico de relaciones. 2B ahora autorizado para diagnóstico aislado en solo lectura; 2C/2E siguen sin autorización.
-- [VERIFIED] Tramo 1 ya está integrado; no queda pendiente revisar/fusionar PR #1. PR #3 de 2A permanece sin fusionar y requiere revisión/autorización separada.
+- [VERIFIED] Tramos 1 y 2A integrados en `main`; ninguna PR pendiente para estos tramos. PR #2 cerrada como redundante, no fusionada.
 
 ## 3. Siguiente paso exacto
 
-1. Verificar PR #3, su HEAD, las decisiones del 2026-11-14 y que `AGENTS.md` incorpora la política de cuota de PR #2. Fusionar a `main` únicamente bajo la autorización del propietario, verificando el HEAD esperado y sin sobrescribir trabajo ajeno. Una vez comprobado, cerrar PR #2 como supersedida por integración de sus reglas en PR #3.
-2. Iniciar Tramo 2B **solo con diagnóstico de ingesta en Beta 3 de lectura**, en rama exclusiva, desde el `main` integrado; verificar estado Git y fuentes sin reutilizar `CODEX_START.md` para comenzar otra vez Tramo 1.
-3. En 2B: comprobar contratos/columnas y primero pedir agregados por estado/antigüedad y errores no sensibles; distinguir procesamiento técnico, resultados semánticos y confirmaciones. No inferir equivalencias de C04 ni causas de stalling por conteos aislados.
-4. Actualizar SOURCES/HANDOFF/ROADMAP en rama de 2B al obtener resultados verificados. Hacer checkpoint por hitos, no esperar al 70 % de contexto ni confiar en que Codex vea su cuota. Sin migraciones, workers ni escritura a Beta 3.
+1. Verificar HEAD, revisión documental y alcance de la [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4); una vez fusionada con autorización del propietario, comprobar `main` y registrar su commit de integración. No sobrescribir cambios no reconocidos de otro agente.
+2. **Tramo 2B cerrado como diagnóstico documental**, no como resolución de la historia de Beta 3. Archivar la evidencia sin transformar `processed` en `APPLIED` ni tratar la cola de 269 eventos como incidente vigente. Sin rollback/replay, sin escrituras en Beta 3.
+3. **No iniciar automáticamente 2C, 2E ni Tramo 3.** La siguiente solicitud de autorización deberá delimitar la unidad concreta (preferiblemente contratos/implementación mínima de Foundation e Identity), entorno aislado, fixtures sintéticos y pruebas ejecutables de la matriz de evidencia de 2B.
+4. Retomar desde CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS y ARCHITECTURE, luego evidencia 2B/SOURCES/ROADMAP/HANDOFF. Hacer checkpoints de Git por hito; no confundir la entrega documental con ejecución funcional.
 
-**Límite:** cierre documental de 2A y aprobación de principios no equivalen a pruebas funcionales ni implementación. P-2A-04–06 siguen sin resolver; 2C/2E no autorizados.
+**Tramos 1/2A:** integrados. **2B:** cierre documental aprobado y PR #4 lista para integración. **Beta 4 ejecutable:** no construida; siguiente tramo sin autorización.

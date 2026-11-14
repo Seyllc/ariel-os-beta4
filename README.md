@@ -11,7 +11,7 @@
 1. Leer [CORE](docs/beta4/CORE.md): propósito, experiencia y criterios centrales.
 2. Leer [AGENTS](AGENTS.md): límites, métodos, autoridad y reglas de trabajo.
 3. Leer [DECISIONS](docs/beta4/DECISIONS.md) y [FUNCTIONAL_REQUIREMENTS](docs/beta4/FUNCTIONAL_REQUIREMENTS.md): decisiones de diseño ya aprobadas, requisitos y pruebas esperadas.
-4. Consultar [HANDOFF](docs/beta4/HANDOFF.md) y [ROADMAP](docs/beta4/ROADMAP.md), que determinan el estado actual y el siguiente tramo autorizado. [CODEX_START](CODEX_START.md) conserva las instrucciones históricas del primer arranque; no implica repetir un tramo completado. **Ningún agente puede iniciar Tramo 2 sin autorización expresa del propietario.**
+4. Consultar [HANDOFF](docs/beta4/HANDOFF.md) y [ROADMAP](docs/beta4/ROADMAP.md), que determinan el estado actual y el siguiente tramo autorizado. [CODEX_START](CODEX_START.md) conserva las instrucciones históricas del primer arranque; no implica repetir un tramo completado. **Ningún agente puede iniciar un tramo nuevo sin autorización expresa del propietario.**
 
 ## Documentos publicados
 
@@ -23,10 +23,10 @@
 | `docs/beta4/DECISIONS.md` | Decisiones de arquitectura y aclaraciones vigentes |
 | `docs/beta4/FUNCTIONAL_REQUIREMENTS.md` | Requisitos y pruebas, incluidos router multidominio y Progressive Retrieval |
 | `docs/beta4/SOURCES.md` | Fuentes verificadas por Codex en Tramo 1, con políticas, alcance y pendientes |
-| `docs/beta4/ROADMAP.md` | Tramo 1 integrado; únicamente 2A autorizado, sin inicio de otras unidades |
+| `docs/beta4/ROADMAP.md` | Tramos 1, 2A y 2B completados e integrados; próximos tramos pendientes de autorización |
 | `docs/beta4/HANDOFF.md` | Estado verificado, pendientes y siguiente paso exacto |
 
-**Los nueve documentos iniciales están integrados en `main`.** La [PR #1](https://github.com/Seyllc/ariel-os-beta4/pull/1) fue fusionada mediante `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Sus fuentes y [consultas reproducibles](docs/beta4/evidence/2026-11-11-tramo1.md) siguen disponibles. El propietario autorizó únicamente **2A — Autoridades, identidad y límites del Runtime**: [GOALS](docs/beta4/GOALS.md) delimita el alcance y [ARCHITECTURE](docs/beta4/ARCHITECTURE.md) contiene propuestas de contratos y escenarios diseñados. [HANDOFF](docs/beta4/HANDOFF.md) indica el estado de publicación/revisión. No iniciar 2B, 2C u otras unidades sin nueva autorización; no hay implementación actual.
+**Tramos 1 y 2A integrados en `main`.** PR #1: `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`; PR #3: `d131ca6f36efc1c7518d51487a87cee32cc9cebf`. [GOALS](docs/beta4/GOALS.md) y [ARCHITECTURE](docs/beta4/ARCHITECTURE.md) documentan autoridades aprobadas como principios y mecanismos pendientes; pruebas sintéticas no ejecutadas. **2B quedó cerrado como diagnóstico documental de solo lectura**, mediante revisión de la [PR #4](https://github.com/Seyllc/ariel-os-beta4/pull/4). Se conservan fuentes, límites de evidencia y nueve pruebas sintéticas diseñadas [aquí](docs/beta4/evidence/2026-11-14-tramo2b-initial-ingestion-diagnostic.md); no se ejecutaron. [HANDOFF](docs/beta4/HANDOFF.md) fija el siguiente paso. **El cierre de 2B no autoriza 2C, 2E, Tramo 3, implementación ni migraciones.**
 
 ## Alcance y límites
 
