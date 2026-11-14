@@ -1,8 +1,11 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-13, America/Chicago. **Estado:** entrega documental de 2A completada en rama; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) para revisión, sin fusionar. Tramo 1 integrado. Rama `design/tramo-2a-authority-identity` desde `main=c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Solo 2A autorizado; 2B y otras unidades no iniciadas.
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramo 2A completado documentalmente y principios P-2A-01–03 validados por el propietario; [PR #3](https://github.com/Seyllc/ariel-os-beta4/pull/3) consolidada con reglas de continuidad de PR #2, pendiente de integración a `main`. Tramo 1 integrado. Tramo 2B autorizado exclusivamente como diagnóstico read-only; ejecución y resultados de 2B aún pendientes de verificación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [DECIDED] El propietario validó los principios P-2A-01–03: autonomía B+ proporcional sin microconfirmaciones, Identity sin duplicar estructura de dominio y separación Admin/Finance/Communication/Knowledge. También aprobó captura duradera de entradas autorizadas antes de aplicación definitiva; ver ARCHITECTURE §8 y DECISIONS (2026-11-14).
+- [VERIFIED] La política transversal Resource-Aware Continuity propuesta en PR #2 fue incorporada a `AGENTS.md` de la rama 2A; PR #2 puede cerrarse como supersedida **solo tras verificar su integración efectiva en `main`**. El trabajo local de Codex no se sobrescribió ni consultó desde esta revisión remota.
 
 - [VERIFIED] PR #1 fusionada: GitHub confirma `merged=true` y merge `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`, coincidente con main remoto. Rama de 2A creada desde ese merge; no se reutilizó la rama de Tramo 1.
 - [DECIDED] Alcance y delimitación C02/C04/C06 aprobados en la instrucción de 2A; registrados en DECISIONS sin modificar B4-D01–D12.
@@ -35,18 +38,16 @@
 ## 2. Qué quedó a medias
 
 - [VERIFIED] Criterios de entrega documental de 2A satisfechos; PR preparada. Permanecen pendientes revisión/aprobación de contratos y autorización de merge. No se declara aprobado el diseño por haberlo publicado.
-- [PROPOSED] P-2A-01–03: aprobación de custodia Foundation/Runtime, frontera Identity/dominios y asignación candidata de dominios. No hay autorización nueva para agentes.
+- [DECIDED] P-2A-01–03 aprobados como **principios de autoridad y autonomía**, no como detalle técnico ni permisos nuevos de agentes. Matrices completas y mecanismos concretos siguen sujetos a contratos posteriores.
 - [UNKNOWN] P-2A-04–06: mecanismos de identidad/autorización/concurrencia, retención, entrada sensible y comportamiento operativo. Escenarios S01–S19 **NO EJECUTADOS**; pruebas funcionales no equivalen a revisión documental.
-- [DECIDED] C02/C04/C06 no bloquean 2A dentro de los límites aprobados. No se diagnosticó ingesta, no se diseñó el modelo físico de relaciones ni se inició 2B/2C/2E.
+- [DECIDED] C02/C04/C06 no bloquean 2A dentro de los límites aprobados. No se diagnosticó ingesta en 2A ni se diseñó el modelo físico de relaciones. 2B ahora autorizado para diagnóstico aislado en solo lectura; 2C/2E siguen sin autorización.
 - [VERIFIED] Tramo 1 ya está integrado; no queda pendiente revisar/fusionar PR #1. PR #3 de 2A permanece sin fusionar y requiere revisión/autorización separada.
 
 ## 3. Siguiente paso exacto
 
-1. Revisar PR #3 y las propuestas P-2A-01–03; solicitar resolución de cualquier incompatibilidad sustantiva antes de adoptar el contrato afectado. No fusionar ni continuar automáticamente.
-2. Recuperar la referencia exacta sin sobrescribir trabajo local: comprobar `git status --short` y `git remote get-url origin`; ejecutar `git fetch origin refs/heads/design/tramo-2a-authority-identity:refs/remotes/origin/design/tramo-2a-authority-identity`. Comparar `git rev-parse origin/design/tramo-2a-authority-identity` con HEAD de PR #3 y el SHA de su descripción. Debe contener como ancestro el checkpoint `6ec5626f14676dd30828d5fc067ea0b6792d21e0`. Ante divergencia, revisar nuevos commits.
-3. Siguiente agente: leer primero CORE, AGENTS, decisiones y requisitos; luego SOURCES/ROADMAP/HANDOFF y GOALS/ARCHITECTURE. La evidencia histórica de Beta 3 no necesita repetirse indiscriminadamente ni certifica estado actual.
-4. Solo tras autorización nueva de 2B: verificar columnas y contratos de ingesta pertinentes; comenzar con conteos agregados por estado y antigüedad, sin payloads sensibles ni ejecución de workers/reintentos. No asumir equivalencias de C04.
+1. Verificar PR #3, su HEAD, las decisiones del 2026-11-14 y que `AGENTS.md` incorpora la política de cuota de PR #2. Fusionar a `main` únicamente bajo la autorización del propietario, verificando el HEAD esperado y sin sobrescribir trabajo ajeno. Una vez comprobado, cerrar PR #2 como supersedida por integración de sus reglas en PR #3.
+2. Iniciar Tramo 2B **solo con diagnóstico de ingesta en Beta 3 de lectura**, en rama exclusiva, desde el `main` integrado; verificar estado Git y fuentes sin reutilizar `CODEX_START.md` para comenzar otra vez Tramo 1.
+3. En 2B: comprobar contratos/columnas y primero pedir agregados por estado/antigüedad y errores no sensibles; distinguir procesamiento técnico, resultados semánticos y confirmaciones. No inferir equivalencias de C04 ni causas de stalling por conteos aislados.
+4. Actualizar SOURCES/HANDOFF/ROADMAP en rama de 2B al obtener resultados verificados. Hacer checkpoint por hitos, no esperar al 70 % de contexto ni confiar en que Codex vea su cuota. Sin migraciones, workers ni escritura a Beta 3.
 
-**Límite de cierre:** entregar una arquitectura documental verificable no significa aprobar contratos, superar pruebas funcionales, completar todo Tramo 2 ni conceder permiso de implementación.
-
-**Detención:** 2A termina con esta entrega. No hay bloqueo técnico pendiente de la unidad documental; aprobación de diseño, merge y autorización de 2B son pasos posteriores.
+**Límite:** cierre documental de 2A y aprobación de principios no equivalen a pruebas funcionales ni implementación. P-2A-04–06 siguen sin resolver; 2C/2E no autorizados.
