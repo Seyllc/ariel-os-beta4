@@ -60,20 +60,26 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Revisión 2C (2026-11-14):** revisión documental manual contra CORE/FR y ARCHITECTURE registrada en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14); siete observaciones corregidas, incluidas propuestas compartidas, autoridad Work y recibos no equivalentes. El propietario autorizó su **integración documental**. Quedan 19 pruebas sintéticas diseñadas sin ejecución; **no** inicia 3A/3B ni autoriza SQL, migraciones o Beta 3.
 
-### Preparación de 3A para Codex (SOLO DOCUMENTACIÓN)
+### Preparación de 3A y 3AB para Codex (SEPARACIÓN APROBADA; SOLO DOCUMENTACIÓN)
 
-**Estado 2026-11-14:** paquete de arranque [CODEX_3A_START](CODEX_3A_START.md) preparado por solicitud del propietario en rama `docs/prepare-codex-tramo-3a-20261114`, pendiente de revisión/integración. **No se autorizó la ejecución de 3A ni la creación de entorno**.
+**Estado 2026-11-14:** el propietario aprobó dividir el antiguo 3A en **3A — Foundation + Identity** y **3AB — ciclo mínimo de vida de evento**, conservando 3B para integración real entre agentes. Dos briefs independientes: [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md), en rama `docs/prepare-codex-tramo-3a-20261114`/PR #8 para revisión. **La separación documental NO autoriza ejecutar 3A, 3AB, crear entorno ni migrar datos**.
 
-- Incluye contrato de menor alcance Foundation/Identity, adaptador Work sintético sin dominio Work, permisos B+, idempotencia/concurrencia, distinción autorización/efecto, pruebas 3A y límites 3B.
-- **Gate operativo:** antes de iniciar Codex debe existir autorización explícita de implementación 3A y del destino aislado; preferencia por Supabase local desechable si disponible. Sin ello, lectura y propuesta solamente.
-- Evidencia de esta preparación: archivo Markdown y cambios documentales GitHub, **sin SQL, fixtures ejecutados, migraciones, infraestructura ni pruebas reales**.
-- T2C-01–17 siguen diseñados y sin ejecutar para la etapa 3A; T2C-18/19 son de 3B y no se incorporan como implementación en 3A.
+- **3A:** Foundation autentica y evalúa capacidades B+ contextuales; Identity conserva referentes, alias, propuestas compartidas, confirmación/corrección de identidad y recibos locales. Adaptador Work de contexto read-only sintético. **T2C-01–15** a nivel Identity/permiso, con cobertura parcial explícita en criterios que hablan de eventos.
+- **3AB:** captura durable de **evento sintético**, estado técnico y resultados semánticos `APPLIED/REJECTED/AWAITING_CONFIRMATION`, revalidación, reintentos, watchdog e incidente técnico, consumiendo **3A integrado**. **T2C-16–17** y pruebas nuevas T3AB-01–12.
+- **3B:** continuidad real entre agentes y múltiples dominios; **T2C-18–19**, fuera de 3A/3AB.
+- **Gate por unidad:** autorización de ejecución y entorno aislado antes de 3A; revisión, pruebas e integración de 3A **antes** de autorizar/empezar 3AB. Preferir PostgreSQL 17 local en contenedor si su disponibilidad y aislamiento son comprobados; no crear cloud por defecto.
+- **Paso 0 Beta 3:** si procede, solo en 3AB y con autorización de lectura explícita, acotado/no bloqueante; 6-nov es corte exploratorio, no parche verificado.
+- [VERIFIED] Preparación meramente documental: **sin SQL, fixtures ejecutados, migraciones, infraestructura ni pruebas reales**. Ningún resultado T2C/T3AB puede marcarse PASS todavía.
 
-## Tramo 3 — Modelo físico Foundation/Identity
+## Tramo 3 — Fundamentos ejecutables (IMPLEMENTACIÓN NO AUTORIZADA)
 
-**Objetivo:** traducir contratos aprobados a SQL versionado y pruebas en entorno aislado.
+**3A — Foundation + Identity.** Contratos mínimos, SQL versionado, permisos/identidad y pruebas sintéticas en entorno aislado. Cierre requiere resultados funcionales verificados, contrato de salida consumible por 3AB, PR y revisión/merge del propietario.
 
-**Cierre:** esquema y restricciones, identidad, fixtures sintéticos, pruebas verificadas, commit/push; ninguna migración de producción.
+**3AB — Event Lifecycle sintético.** Depende de 3A **integrado y validado**. Evento durable, resultado semántico independiente, fallos/reintentos, watchdog, incidente operacional y pruebas sintéticas. PR independiente y autorización posterior.
+
+**3B — Integración entre agentes.** Continúa después, no incluida en los dos paquetes.
+
+**Prohibido:** migraciones de producción, escritura en Beta 3, datos reales o inicio implícito del siguiente tramo.
 
 ## Paquetes posteriores (orden según dependencias)
 
