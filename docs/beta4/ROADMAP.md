@@ -60,9 +60,9 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 
 **Revisión 2C (2026-11-14):** revisión documental manual contra CORE/FR y ARCHITECTURE registrada en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14); siete observaciones corregidas, incluidas propuestas compartidas, autoridad Work y recibos no equivalentes. El propietario autorizó su **integración documental**. Quedan 19 pruebas sintéticas diseñadas sin ejecución; **no** inicia 3A/3B ni autoriza SQL, migraciones o Beta 3.
 
-### Preparación de 3A y 3AB para Codex (SEPARACIÓN APROBADA; SOLO DOCUMENTACIÓN)
+### Preparación de 3A y 3AB para Codex (INTEGRADA EN MAIN; SOLO DOCUMENTACIÓN)
 
-**Estado 2026-11-14:** el propietario aprobó dividir el antiguo 3A en **3A — Foundation + Identity** y **3AB — ciclo mínimo de vida de evento**, conservando 3B para integración real entre agentes. Dos briefs independientes: [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md), en rama `docs/prepare-codex-tramo-3a-20261114`/PR #8 para revisión. **La separación documental NO autoriza ejecutar 3A, 3AB, crear entorno ni migrar datos**.
+**Estado 2026-11-14:** el propietario aprobó dividir el antiguo 3A en **3A — Foundation + Identity** y **3AB — ciclo mínimo de vida de evento**, conservando 3B para integración real entre agentes. Dos briefs independientes: [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md), integrados en `main` mediante [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8), merge `abdffad37e445f2bc86b36fcbb0b07bc3daaac63`. **La separación documental NO autoriza ejecutar 3A, 3AB, crear entorno ni migrar datos**.
 
 - **3A:** Foundation autentica y evalúa capacidades B+ contextuales; Identity conserva referentes, alias, propuestas compartidas, confirmación/corrección de identidad y recibos locales. Adaptador Work de contexto read-only sintético. **T2C-01–15** a nivel Identity/permiso, con cobertura parcial explícita en criterios que hablan de eventos.
 - **3AB:** captura durable de **evento sintético**, estado técnico y resultados semánticos `APPLIED/REJECTED/AWAITING_CONFIRMATION`, revalidación, reintentos, watchdog e incidente técnico, consumiendo **3A integrado**. **T2C-16–17** y pruebas nuevas T3AB-01–12.
