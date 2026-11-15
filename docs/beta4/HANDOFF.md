@@ -1,10 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Paquete documental 3A para Codex preparado en rama `docs/prepare-codex-tramo-3a-20261114`; 3A/3B y cambios a Beta 3 NO autorizados.**
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Propietario aprobó separación 3A / 3AB / 3B; briefs de Codex separados en la rama `docs/prepare-codex-tramo-3a-20261114` (PR #8). Ninguna implementación de 3A, 3AB o 3B autorizada; Beta 3 permanece intacta.**
 
 ## 1. Qué quedó hecho y verificado
 
-- [PREPARED] Por instrucción del propietario, se preparó un **único paquete de arranque para Codex**: [CODEX_3A_START](CODEX_3A_START.md), con 3A mínimo ejecutable, entorno local desechable preferido, límites de seguridad, pruebas T2C-01–17 para 3A y T2C-18–19 diferidas a 3B, entregables y condiciones de parada. Se trata **solo de preparación**; todavía no hubo SQL, pruebas, ejecución de Codex ni creación de recursos. La elección del entorno y la ejecución exigen autorización posterior.
+- [DECIDED] El propietario aprobó dividir trabajo de Codex: **3A = Foundation/Identity**; **3AB = ciclo de vida de evento sintético**, dependiente de 3A integrado; **3B = integración entre agentes**. [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md) documentan tareas, pruebas y límites independientes. **Preparación únicamente**, ninguna implementación o prueba ejecutada. Distribución: T2C-01–15 (3A, parcialmente cuando requieren estado de evento), T2C-16/17 y T3AB (3AB), T2C-18/19 (3B).
 
 - [VERIFIED] El propietario dio luz verde a revisar e integrar 2C; una revisión documental manual identificó y corrigió siete riesgos en [IDENTITY_2C §10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14). [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6) se fusionó con commit `deeee8e6468884d5f3499e8b881428093388918e`. Se aceptaron las fronteras **lógicas** corregidas, no mecanismos físicos, SQL ni inicio de 3A. Los T2C-01–19 siguen sin ejecutar; esta revisión no fue una ejecución externa de Codex.
 
@@ -49,7 +49,7 @@
 
 ## 2. Qué quedó a medias
 
-- [NOT AUTHORIZED] Inicio de implementación 3A/3B y selección/creación de un proyecto Supabase cloud. El brief propone un entorno local aislado **condicionado a su disponibilidad y autorización**; no se ha verificado Docker/CLI ni reservado una instancia. No atribuir pruebas o migraciones a este checkpoint.
+- [UNKNOWN] Entorno concreto disponible para ejecución de 3A/3AB (contenedor local propuesto, sin disponibilidad comprobada). [DECIDED] La aprobación de separación no autoriza ejecutar 3A/3AB/3B, crear nube ni escribir en Beta 3; autorización adicional por unidad. No atribuir pruebas o migraciones al checkpoint.
 
 - [VERIFIED] **2C superó revisión documental manual y quedó integrado a `main`.** **Pendiente de pruebas ejecutables:** umbrales de evidencia de creación autónoma, precedencia de revocación concurrente, SQL/RLS, autenticación y aislamiento. Ningún caso T2C ha recibido `PASS`; 3A no está autorizado.
 
@@ -65,9 +65,10 @@
 
 ## 3. Siguiente paso exacto
 
-1. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → [IDENTITY_2C](IDENTITY_2C.md) → [CODEX_3A_START](CODEX_3A_START.md), después ROADMAP/SOURCES/HANDOFF. No repetir Tramos 1/2A/2B/2C.
-2. Revisar la **PR documental de preparación 3A** creada desde rama `docs/prepare-codex-tramo-3a-20261114`; integrar a `main` **solo con autorización del propietario**. Este brief por sí solo no permite ejecutar nada.
-3. Cuando el propietario autorice explícitamente 3A **y su entorno**, delegar a Codex creación de una rama nueva de implementación y ejecución de SQL versionado y tests con fixtures sintéticos **solo en ambiente aislado**. Si no existe entorno local accesible, Codex debe detenerse y plantear alternativas, no crear un proyecto cloud sin permiso.
-4. Mantener 3B, REL/2E, Runtime multidominio y escrituras a Beta 3/SSPM-OS fuera del alcance. No etiquetar T2C como PASS si no se ejecutan y no fusionar implementación sin revisión.
+1. Inspeccionar `main`, [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) y los briefs revisados: [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md). Primero leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C; continuar con briefs/ROADMAP/SOURCES/HANDOFF.
+2. Revisar/integrar **solo documentación** de la PR #8 con autorización del propietario. La PR sigue abierta; la aprobación de la **separación** por sí sola no inicia implementación ni constituye merge automático.
+3. Para **3A**, pedir autorización específica de Codex y del entorno aislado. Ejecutar Foundation/Identity, probar identidad y permisos; publicar PR de implementación y revisar/merge antes de cualquier 3AB. Paso 0 de Beta 3 **no** corresponde a 3A.
+4. Para **3AB**, solicitar nueva autorización después de integrar 3A. Ejecutar event lifecycle con su propia rama, resultados semánticos y pruebas; solo si se autoriza, inspección mínima read-only de Beta 3. No activar 3B.
+5. Mantener Beta 3, SSPM-OS, datos sensibles, producción y migraciones reales fuera de alcance. Ningún caso puede marcarse PASS sin ejecución verificable.
 
-**Estado:** 1/2A/2B/2C integrados; paquete 3A solo preparado como documento en rama. **Beta 4 ejecutable: no construida; ejecución 3A aún sin autorización.**
+**Estado:** 1/2A/2B/2C integrados; preparación **3A y 3AB** publicada en rama. **3A/3AB/3B no ejecutados ni autorizados para ejecución.**
