@@ -116,3 +116,10 @@ Observación: **2026-11-11, America/Chicago (UTC−06:00)**. Fechas de registros
 - [VERIFIED] Revisión documental **manual** de `IDENTITY_2C.md` contra CORE §5.3–5.7, FR-ID/FR-AUT/FR-CON/FR-ING, ARCHITECTURE FND/ID y DECISIONS; siete hallazgos tratados en [sección 10](IDENTITY_2C.md#10-revision-critica-documental--2026-11-14). No se afirma revisión por Codex ni pruebas automatizadas.
 - [DECIDED] El propietario autorizó revisar e integrar el contrato 2C corregido. Esta aprobación es **de diseño**, no licencia para ejecutar 3A, producir migraciones o conceder nuevas capacidades.
 - [VERIFIED] La rama contiene solo documentación: contrato, decisiones, ROADMAP, SOURCES, HANDOFF y README; 19 escenarios T2C diseñados y no ejecutados. CORE, requisitos y Beta 3 no fueron modificados.
+
+## Aprobación de separación 3A / 3AB — 2026-11-14
+
+- [DECIDED] El propietario aprobó separar por límites de contexto/continuidad el trabajo de Codex en **3A Foundation + Identity**, **3AB Event Lifecycle** y **3B integración entre agentes**. La fuente de esta decisión es la instrucción explícita del propietario en conversación.
+- [VERIFIED] El contrato rector `IDENTITY_2C.md` §7 define T2C-01–19, FR-ID/FR-AUT/FR-CON/FR-ING determinan fronteras. [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md) distribuyen diseño y pruebas sin alterar CORE/FR/Identity 2C.
+- [DECIDED] 3A no requiere diagnóstico Work en Beta 3; la consulta opcional de solo lectura de `needs_interpretation` queda reservada a 3AB, con permiso aparte, corte exploratorio 2026-11-06 y conclusión `[UNKNOWN]` cuando falten columnas estructuradas, **sin bloquear injustificadamente**.
+- [UNKNOWN] Disponibilidad del entorno aislado PostgreSQL 17/Docker y diseño físico definitivo: **no comprobados ni autorizados**. La documentación no demuestra implementación, pruebas, ni creación de recursos.
