@@ -1,8 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Propietario aprobó separación 3A / 3AB / 3B; briefs de Codex separados en la rama `docs/prepare-codex-tramo-3a-20261114` (PR #8). Ninguna implementación de 3A, 3AB o 3B autorizada; Beta 3 permanece intacta.**
+**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Separación 3A / 3AB / 3B aprobada. Briefs de Codex [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) integrados en `main` con merge `abdffad37e445f2bc86b36fcbb0b07bc3daaac63`. Ninguna implementación de 3A, 3AB o 3B autorizada; Beta 3 permanece intacta.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED] [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) de preparación separada 3A/3AB se fusionó a `main` en commit `abdffad37e445f2bc86b36fcbb0b07bc3daaac63`, confirmando únicamente documentación. No se autorizó ni ejecutó implementación, SQL, infraestructura o tests.
 
 - [DECIDED] El propietario aprobó dividir trabajo de Codex: **3A = Foundation/Identity**; **3AB = ciclo de vida de evento sintético**, dependiente de 3A integrado; **3B = integración entre agentes**. [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md) documentan tareas, pruebas y límites independientes. **Preparación únicamente**, ninguna implementación o prueba ejecutada. Distribución: T2C-01–15 (3A, parcialmente cuando requieren estado de evento), T2C-16/17 y T3AB (3AB), T2C-18/19 (3B).
 
@@ -65,10 +67,9 @@
 
 ## 3. Siguiente paso exacto
 
-1. Inspeccionar `main`, [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) y los briefs revisados: [CODEX_3A_START](CODEX_3A_START.md) y [CODEX_3AB_START](CODEX_3AB_START.md). Primero leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C; continuar con briefs/ROADMAP/SOURCES/HANDOFF.
-2. Revisar/integrar **solo documentación** de la PR #8 con autorización del propietario. La PR sigue abierta; la aprobación de la **separación** por sí sola no inicia implementación ni constituye merge automático.
-3. Para **3A**, pedir autorización específica de Codex y del entorno aislado. Ejecutar Foundation/Identity, probar identidad y permisos; publicar PR de implementación y revisar/merge antes de cualquier 3AB. Paso 0 de Beta 3 **no** corresponde a 3A.
-4. Para **3AB**, solicitar nueva autorización después de integrar 3A. Ejecutar event lifecycle con su propia rama, resultados semánticos y pruebas; solo si se autoriza, inspección mínima read-only de Beta 3. No activar 3B.
-5. Mantener Beta 3, SSPM-OS, datos sensibles, producción y migraciones reales fuera de alcance. Ningún caso puede marcarse PASS sin ejecución verificable.
+1. Leer desde HEAD remoto actual de `main`: CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C → [CODEX_3A_START](CODEX_3A_START.md) / [CODEX_3AB_START](CODEX_3AB_START.md) → ROADMAP/SOURCES/HANDOFF. PR #8 ya integrada; no repetirla.
+2. **Siguiente unidad de implementación: 3A Foundation + Identity, aún sin permiso de ejecución.** Para delegar a Codex, el propietario debe autorizar expresamente 3A y el entorno aislado. Elegir/verificar PostgreSQL 17 local en contenedor u otra alternativa expresamente aprobada. Codex creará rama de implementación, pruebas y PR independiente, sin merge automático.
+3. **3AB no está autorizado:** esperar contrato 3A probado, revisado e integrado y aprobación independiente. 3AB implementará eventos sintéticos y estados semánticos; 3B queda posterior.
+4. Prohibidos datos reales, producción, escrituras a Beta 3/SSPM-OS y migración del backlog. La consulta opcional read-only de Beta 3 solo corresponde a 3AB con permiso separado. No registrar `PASS` sin prueba ejecutada.
 
-**Estado:** 1/2A/2B/2C integrados; preparación **3A y 3AB** publicada en rama. **3A/3AB/3B no ejecutados ni autorizados para ejecución.**
+**Estado verificado:** 1/2A/2B/2C integrados, y briefs de Codex 3A/3AB integrados en `main`. **3A/3AB/3B sin ejecución/autorización de ejecución.**
