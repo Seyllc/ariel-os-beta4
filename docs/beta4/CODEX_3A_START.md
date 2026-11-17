@@ -1,7 +1,7 @@
-# CODEX — Tramo 3A: Foundation + Identity (AUTORIZADO; PREFLIGHT BLOQUEADO)
+# CODEX — Tramo 3A: Foundation + Identity (IMPLEMENTADO; REVISIÓN PENDIENTE)
 
-**Preparado:** 2026-11-14 · **Actualizado:** 2026-11-17 · **Estado:** [BLOCKED — entorno].
-**Autorización de ejecución:** CONCEDIDA expresamente para solo 3A, PostgreSQL 17 local en contenedor aislado/desechable, datos sintéticos. No se ha podido verificar Docker utilizable; **detenido antes de M1**. [Evidencia y reanudación](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B siguen sin autorización. Las condiciones de arranque siguientes continúan vigentes; no pedir de nuevo el permiso ya concedido para ese mismo alcance y entorno.
+**Preparado:** 2026-11-14 · **Actualizado:** 2026-11-17 · **Estado:** M1–M4 entregados para revisión en [PR #10](https://github.com/Seyllc/ariel-os-beta4/pull/10), misma rama, sin merge.
+**Autorización:** solo 3A local/sintético, vigente y reafirmada. Docker/PostgreSQL 17.12 comprobados; bloqueo original resuelto. Suite final: 23 PASS y 5 PARTIAL por eventos fuera de 3A, sin FAIL/BLOCKED. [Resultados](evidence/2026-11-17-tramo3a-results.md), [contrato v1](INTEGRATION_3A_V1.md), HANDOFF actualizado. **No reiniciar la implementación ni pasar a 3AB/3B; siguiente paso: revisión del propietario.** Las condiciones siguientes conservan el alcance aprobado.
 **Decisión del propietario:** dividir Tramo 3 en **3A (Foundation + Identity)** → **3AB (Event Lifecycle)** → **3B (integración entre agentes)**. Son **unidades independientes** con ramas, pruebas, revisión y autorización separadas.
 **Autoridades:** `CORE.md`, `AGENTS.md`, `DECISIONS.md`, `FUNCTIONAL_REQUIREMENTS.md` (FR-AUT/FR-ID/FR-CON), `ARCHITECTURE.md`, `IDENTITY_2C.md`, `ROADMAP.md`, `SOURCES.md`, `HANDOFF.md`.
 
@@ -93,4 +93,6 @@ Construir y demostrar el **módulo mínimo ejecutable de Foundation + Identity**
 
 No migrar datos reales, no tocar `tfxgsndeaebctdatueox`, no reabrir el backlog de 2B. No empezar 3B.
 
-**Estado actual:** ejecución de 3A autorizada el 2026-11-17; **implementación no iniciada por bloqueo de entorno local**. Autorización y disponibilidad son condiciones distintas. Continuidad en HANDOFF; no iniciar 3AB/3B.
+**Estado actual:** 3A M1–M4 implementados y probados dentro del laboratorio sintético. Revisión/merge pendientes; no iniciar 3AB/3B.
+
+**Cierre documental controlado (instrucción del propietario, 2026-11-17):** no repetir implementación ni pruebas mientras el código probado permanezca intacto y la evidencia final sea suficiente. `explicit_attestation` sigue reservada a revisión externa; el oráculo comprueba referencias sintéticas, no existencia física. La separación B+/confirmación expresa sigue pendiente de revisión contractual. Publicar esta documentación no constituye aprobación técnica ni modifica los contratos/invariantes anteriores. [Investigación y evidencia](evidence/2026-11-17-tramo3a-results.md), [antecedentes preservados](HISTORY.md).

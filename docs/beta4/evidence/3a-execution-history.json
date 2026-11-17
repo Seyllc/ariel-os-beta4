@@ -1,0 +1,134 @@
+{
+  "artifact_kind": "historical_command_output_excerpts",
+  "not_a_new_test_run": true,
+  "source": {
+    "session": "rollout-2026-11-17T00-38-58-01a1e83a-ec07-7540-a36e-fd3c91933e4c.jsonl",
+    "record_type": "event_msg/item_completed/CommandExecution"
+  },
+  "transformation": "Selected existing 3A run commands; removed preceding help/Git chatter and local absolute checkout prefix; normalized line endings. Exit codes and test output preserved. No conversational payloads copied.",
+  "records": [
+    {
+      "source_line": 266,
+      "completed_at_utc": "2026-11-17T09:46:48.197Z",
+      "command": "python scripts/run_3a.py --stage m1 --report work/m1-report.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 3
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nCLEANUP verified: disposable container removed\n"
+    },
+    {
+      "source_line": 282,
+      "completed_at_utc": "2026-11-17T09:48:27.082Z",
+      "command": "python scripts/run_3a.py --stage m1 --report docs/beta4/evidence/3a-m1.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 3
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nCLEANUP verified: disposable container removed\nwarning: in the working copy of 'docs/beta4/HANDOFF.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/beta4/HANDOFF.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/beta4/IMPLEMENTATION_3A.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/run_3a.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'sql/001_foundation.sql', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/foundation_tests.py', LF will be replaced by CRLF the next time Git touches it\n[impl/tramo-3a-foundation-identity 6f87de9] feat(3a): implement authenticated contextual Foundation with isolated tests\n 7 files changed, 504 insertions(+), 1 deletion(-)\n create mode 100644 .gitignore\n create mode 100644 docs/beta4/IMPLEMENTATION_3A.md\n create mode 100644 docs/beta4/evidence/3a-m1.json\n create mode 100644 scripts/run_3a.py\n create mode 100644 sql/001_foundation.sql\n create mode 100644 tests/foundation_tests.py\nTo https://github.com/Seyllc/ariel-os-beta4.git\n   63c4065..6f87de9  impl/tramo-3a-foundation-identity -> impl/tramo-3a-foundation-identity\n6f87de99e2931d40f108d2d2001eb0b8cc3b9ebe\n6f87de99e2931d40f108d2d2001eb0b8cc3b9ebe\trefs/heads/impl/tramo-3a-foundation-identity\n"
+    },
+    {
+      "source_line": 308,
+      "completed_at_utc": "2026-11-17T09:52:28.753Z",
+      "command": "python scripts/run_3a.py --stage m2 --report work/m2-report.json",
+      "exit_code": 1,
+      "counts_from_output": {
+        "PASS": 3,
+        "FAIL": 1
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nFAIL T2C-01: SQL as agent_a: ERROR:  column reference \"c.scope_id\" is ambiguous at character 409\nCLEANUP verified: disposable container removed\nTraceback (most recent call last):\n  File \"scripts\\run_3a.py\", line 166, in <module>\n    main()\n  File \"scripts\\run_3a.py\", line 159, in main\n    run_identity(lab,args.stage)\n  File \"tests\\identity_tests.py\", line 44, in run\n    db.test('T2C-01',known)\n  File \"scripts\\run_3a.py\", line 76, in test\n    detail = function() or 'assertions completed'\n             ^^^^^^^^^^\n  File \"tests\\identity_tests.py\", line 40, in known\n    r=db.call('identity.resolve','706A',S706,PURPOSE)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts\\run_3a.py\", line 60, in call\n    out = self.sql(f'SELECT {function}({\",\".join(literal(x) for x in args)});',role)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts\\run_3a.py\", line 56, in sql\n    raise RuntimeError(f'SQL as {role}: {p.stderr.strip()}')\nRuntimeError: SQL as agent_a: ERROR:  column reference \"c.scope_id\" is ambiguous at character 409\n"
+    },
+    {
+      "source_line": 318,
+      "completed_at_utc": "2026-11-17T09:53:05.376Z",
+      "command": "python scripts/run_3a.py --stage m2 --report docs/beta4/evidence/3a-m2.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 10,
+        "PARTIAL": 2
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nCLEANUP verified: disposable container removed\n"
+    },
+    {
+      "source_line": 343,
+      "completed_at_utc": "2026-11-17T09:55:13.894Z",
+      "command": "python scripts/run_3a.py --stage m2 --report docs/beta4/evidence/3a-m2.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 10,
+        "PARTIAL": 2
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nCLEANUP verified: disposable container removed\n"
+    },
+    {
+      "source_line": 385,
+      "completed_at_utc": "2026-11-17T10:02:13.010Z",
+      "command": "python scripts/run_3a.py --stage all --report work/m3-report.json",
+      "exit_code": 1,
+      "counts_from_output": {
+        "PASS": 13,
+        "PARTIAL": 2,
+        "FAIL": 1
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nPASS T2C-06: one B+ identity effect, versioned policy receipt, no owner prompt; weak evidence still blocked\nPASS T2C-07: 701 policy cannot authorize 706; proposal stays local pending\nPASS T2C-08: both lock orders observed via pg_locks/pg_stat_activity: revoke-first blocks effect; effect-first commits before revoke\nFAIL T2C-09: \nCLEANUP verified: disposable container removed\nTraceback (most recent call last):\n  File \"scripts\\run_3a.py\", line 166, in <module>\n    main()\n  File \"scripts\\run_3a.py\", line 159, in main\n    run_identity(lab,args.stage)\n  File \"tests\\identity_tests.py\", line 122, in run\n    effects(db)\n  File \"tests\\effect_tests.py\", line 109, in run\n    db.test('T2C-09',authenticity)\n  File \"scripts\\run_3a.py\", line 76, in test\n    detail = function() or 'assertions completed'\n             ^^^^^^^^^^\n  File \"tests\\effect_tests.py\", line 98, in authenticity\n    assert db.sql('SELECT 1;','agent_a',check=False).returncode!=0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    {
+      "source_line": 407,
+      "completed_at_utc": "2026-11-17T10:04:17.273Z",
+      "command": "python scripts/run_3a.py --stage all --report work/m3-report.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 19,
+        "PARTIAL": 5
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nPASS T2C-06: one B+ identity effect, versioned policy receipt, no owner prompt; weak evidence still blocked\nPASS T2C-07: 701 policy cannot authorize 706; proposal stays local pending\nPASS T2C-08: both lock orders observed via pg_locks/pg_stat_activity: revoke-first blocks effect; effect-first commits before revoke\nPASS T2C-09: real SCRAM login and owner-only confirmation; forged/reused-for-other-target decision refs rejected\nPARTIAL T2C-10: two distinct synthetic events, one shared proposal/owner decision/identity effect and receipt; domain events deferred to 3AB\nPARTIAL T2C-11: same and new call keys replay identical committed Identity receipt; event replay deferred to 3AB\nPARTIAL T2C-12: changed Work version supersedes old proposal with zero effect; new proposal has new preconditions; Work event deferred\nPASS T2C-15: real spelling correction versioned on same ID; 706F to 706D becomes non-executable review proposal; Work unchanged\nPASS SEC-decision-lifecycle: revoked/expired/rejected owner decisions produce zero effects\nPASS SEC-confirmation-revocation-race: owner confirmation races with execute-capability revocation; confirmation alone cannot bypass new permission check\nPASS SEC-identity-atomicity: injected alias failure rolls back entity/receipt/request; retry applies once after repair (no event lifecycle)\nPASS SEC-privileges-RLS: private ACLs, no PUBLIC EXECUTE/BYPASSRLS, forced RLS filters hidden rows and rejects cross-scope UPDATE WITH CHECK\nCLEANUP verified: disposable container removed\n"
+    },
+    {
+      "source_line": 454,
+      "completed_at_utc": "2026-11-17T10:10:37.469Z",
+      "command": "python scripts/run_3a.py --stage all --report work/m4-review-report.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 23,
+        "PARTIAL": 5
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nPASS T2C-06: one B+ identity effect, versioned policy receipt, no owner prompt; weak evidence still blocked\nPASS T2C-07: 701 policy cannot authorize 706; proposal stays local pending\nPASS T2C-08: both lock orders observed via pg_locks/pg_stat_activity: revoke-first blocks effect; effect-first commits before revoke\nPASS T2C-09: real SCRAM login and owner-only confirmation; forged/reused-for-other-target decision refs rejected\nPARTIAL T2C-10: two distinct synthetic events, one shared proposal/owner decision/identity effect and receipt; domain events deferred to 3AB\nPARTIAL T2C-11: same and new call keys replay identical committed Identity receipt; event replay deferred to 3AB\nPARTIAL T2C-12: changed Work version supersedes old proposal with zero effect; new proposal has new preconditions; Work event deferred\nPASS T2C-15: real spelling correction versioned on same ID; 706F to 706D becomes non-executable review proposal; Work unchanged\nPASS SEC-decision-lifecycle: revoked/expired/rejected owner decisions produce zero effects\nPASS SEC-confirmation-revocation-race: owner confirmation races with execute-capability revocation; confirmation alone cannot bypass new permission check\nPASS SEC-identity-atomicity: injected alias failure rolls back entity/receipt/request; retry applies once after repair (no event lifecycle)\nPASS SEC-privileges-RLS: private ACLs, no PUBLIC EXECUTE/BYPASSRLS, forced RLS filters hidden rows and rejects cross-scope UPDATE WITH CHECK\nPASS SEC-evidence-provenance: client evidence classification is insufficient: synthetic oracle must bind source, scope and reference; no client writes\nPASS SEC-replay-after-read-revocation: cached receipt and shared proposal cannot bypass current read permission; independently authorized actor still has access\nPASS SEC-confirmation-idempotency: concurrent owner confirmation retries yield one decision; stale independent confirmation cannot decide twice\nPASS SEC-same-request-concurrency: two concurrent executions of identical actor/request produce one committed mutation and one request receipt\nCLEANUP verified: disposable container removed\n"
+    },
+    {
+      "source_line": 497,
+      "completed_at_utc": "2026-11-17T10:15:48.987Z",
+      "command": "python scripts/run_3a.py --stage all --report work/3a-final.json",
+      "exit_code": 1,
+      "counts_from_output": {},
+      "cleanup_in_output": false,
+      "output": "Traceback (most recent call last):\n  File \"scripts\\run_3a.py\", line 27, in <module>\n    class Lab:\n  File \"scripts\\run_3a.py\", line 64, in Lab\n    def grant(self, op, scope=S701, actor='agent_a', domain='identity', purpose='work_context', evidence=None):\n                              ^^^^\nNameError: name 'S701' is not defined\n"
+    },
+    {
+      "source_line": 517,
+      "completed_at_utc": "2026-11-17T10:17:21.214Z",
+      "command": "python scripts/run_3a.py --stage all --report work/3a-final.json",
+      "exit_code": 0,
+      "counts_from_output": {
+        "PASS": 23,
+        "PARTIAL": 5
+      },
+      "cleanup_in_output": true,
+      "output": "PASS M1-context-revocation: scope, purpose, domain and committed revocation enforced\nPASS M1-authentication-boundary: authenticated login cannot impersonate owner, elevate roles or inject actor metadata\nPASS M1-validity: expired and future policies do not authorize\nPASS T2C-01: one canonical ID, scoped provenance/version, Work fixture registration\nPASS T2C-02: two visible homonyms, no selected target\nPASS T2C-03: missing context creates no identity or proposal implicitly\nPARTIAL T2C-04: local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB\nPARTIAL T2C-05: suffix pattern produces only local pending proposal; event semantics deferred to 3AB\nPASS M2-shared-proposal: two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3\nPASS M2-request-idempotency: same request replayed, conflicting payload rejected\nPASS T2C-13: hidden and absent scopes return identical neutral response, no hidden candidate\nPASS T2C-14: sensitive sentinel excluded from APIs/audit, Work adapter rejects writes\nPASS T2C-06: one B+ identity effect, versioned policy receipt, no owner prompt; weak evidence still blocked\nPASS T2C-07: 701 policy cannot authorize 706; proposal stays local pending\nPASS T2C-08: both lock orders observed via pg_locks/pg_stat_activity: revoke-first blocks effect; effect-first commits before revoke\nPASS T2C-09: real SCRAM login and owner-only confirmation; forged/reused-for-other-target decision refs rejected\nPARTIAL T2C-10: two distinct synthetic events, one shared proposal/owner decision/identity effect and receipt; domain events deferred to 3AB\nPARTIAL T2C-11: same and new call keys replay identical committed Identity receipt; event replay deferred to 3AB\nPARTIAL T2C-12: changed Work version supersedes old proposal with zero effect; new proposal has new preconditions; Work event deferred\nPASS T2C-15: real spelling correction versioned on same ID; 706F to 706D becomes non-executable review proposal; Work unchanged\nPASS SEC-decision-lifecycle: revoked/expired/rejected owner decisions produce zero effects\nPASS SEC-confirmation-revocation-race: owner confirmation races with execute-capability revocation; confirmation alone cannot bypass new permission check\nPASS SEC-identity-atomicity: injected alias failure rolls back entity/receipt/request; retry applies once after repair (no event lifecycle)\nPASS SEC-privileges-RLS: private ACLs, no PUBLIC EXECUTE/BYPASSRLS, forced RLS filters hidden rows and rejects cross-scope UPDATE WITH CHECK\nPASS SEC-evidence-provenance: client evidence classification is insufficient: synthetic oracle must bind source, scope and reference; no client writes\nPASS SEC-replay-after-read-revocation: cached receipt and shared proposal cannot bypass current read permission; independently authorized actor still has access\nPASS SEC-confirmation-idempotency: concurrent owner confirmation retries yield one decision; stale independent confirmation cannot decide twice\nPASS SEC-same-request-concurrency: two concurrent executions of identical actor/request produce one committed mutation and one request receipt\nCLEANUP verified: disposable container removed\n"
+    }
+  ],
+  "report_sha256": {
+    "3a-m1.json": "fc27d03f0e346cc0195f7a0dea8e7e719de12fc70b31913a2a83a71bcce4ebcc",
+    "3a-m2.json": "0cfc565d13d55fc08906c3858dc9cb5c6e8cfa11c96af3f35bfaf37f4cdb0ecf",
+    "3a-m3.json": "bc5f19fb9c2a26c31310dea7ea28d5f5224b70e91f207e76037272638c9ef26b",
+    "3a-m4-review.json": "dbfeb9a63492991d203619765464e048aa45f47ae35b88d443dc6e7164b3ad9f",
+    "3a-final.json": "27cf294be5b91abee813c15ea5eefbeb46954acb9f9228968879bb31614e1dfb"
+  }
+}

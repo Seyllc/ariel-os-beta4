@@ -1,6 +1,6 @@
 # Implementación 3A — registro incremental
 
-**Estado:** EN CURSO; PR #10, misma rama `impl/tramo-3a-foundation-identity`.
+**Estado:** M1–M4 entregados para revisión; PR #10, misma rama `impl/tramo-3a-foundation-identity`.
 Las elecciones físicas de este documento son propuestas de implementación para revisión; no nuevas decisiones atribuidas al propietario. Solo PostgreSQL local sintético. No 3AB/3B.
 
 ## Preflight reanudado — 2026-11-17
@@ -35,11 +35,15 @@ La primera suite M3 detectó un fallo del laboratorio: initdb había permitido `
 
 Suite completa M3 ejecutada correctamente tras la corrección: T2C-01–15 (04/05/10/11/12 PARTIAL por eventos de 3AB), tres comprobaciones Foundation, dos adicionales M2 y cuatro de seguridad. Las carreras se ejecutan con sesiones PostgreSQL simultáneas y se observa el lock concedido/en espera usando pg_locks/pg_stat_activity: revocación primero impide el nuevo efecto; efecto primero confirma antes de revocación; una confirmación no permite ejecutar después de revocar la capacidad de ejecución. El fallo de alias inyectado revierte entidad/receipt/request; al retirarlo, el mismo request aplica una sola vez. Sin workers ni ciclo de eventos.
 
-## Pendientes
+## M4 y pendientes de revisión
 
 La revisión M4 añadió oráculo de evidencia sintético read-only: declarar `explicit_attestation` en el cliente no basta; el servidor exige referencia, ámbito y referente coincidentes en ese fixture, sin permitir escrituras del agente. También evita escoger un homónimo arbitrario al proponer una revisión de alias. Se probaron fuentes falsas/ajenas/retiradas, replay después de revocación de lectura, confirmación concurrente idempotente y doble ejecución de la misma clave. Los edificios 701/706 comparten sitio para comprobar separación por edificio. La suite de revisión completó 28 escenarios sin fallos (23 PASS, 5 PARTIAL del contrato original).
 
-Contrato versionado: [INTEGRATION_3A_V1](INTEGRATION_3A_V1.md). Resta la ejecución final desde un commit limpio y publicar su evidencia/continuidad. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
+La suite de revisión anterior corresponde a HEAD `c8f10b8` con árbol modificado, no a una ejecución limpia de b744d8c. Después, la eliminación de `S701` todavía usada por `Lab.grant(scope=S701)` hizo fallar al cargar el intento desde b744d8c, sin casos ejecutados. La corrección ef1afb8 restauró únicamente esa constante. [Investigación, salidas y validez de reportes](evidence/2026-11-17-tramo3a-results.md#5-investigación-del-nameerror-y-validez-histórica).
+
+Contrato versionado sin cambios en este cierre: [INTEGRATION_3A_V1](INTEGRATION_3A_V1.md). Ejecución final desde `ef1afb8c1e3f335e5b4e27f69ae0a7de5b10477f`, árbol limpio **al iniciarla**, completada: 23 PASS y 5 PARTIAL, limpieza verificada. [Reporte final](evidence/3a-final.json) y [matriz](evidence/2026-11-17-tramo3a-results.md). El commit documental posterior tiene otro SHA y no se presenta como código nuevamente probado. No se repitió la suite ni se modificó implementación durante el cierre. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
+
+**Reserva expresa del propietario:** `explicit_attestation` y la separación entre creación autónoma B+ y confirmación expresa siguen pendientes de revisión externa/contractual. El oráculo solo valida coincidencias de referencias sintéticas; no acredita existencia física. Las aserciones exitosas no aprueban esa regla como política definitiva. Las elecciones descritas son comportamiento del prototipo para revisión, sin nuevas decisiones arquitectónicas en este cierre; publicar no implica aprobación técnica.
 
 ## Fuentes técnicas consultadas
 
