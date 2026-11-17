@@ -52,3 +52,17 @@ Contrato versionado sin cambios en este cierre: [INTEGRATION_3A_V1](INTEGRATION_
 - [PostgreSQL 17: locks](https://www.postgresql.org/docs/17/explicit-locking.html).
 - [PostgreSQL 17: session_user/current_user](https://www.postgresql.org/docs/17/functions-info.html).
 - [Docker run](https://docs.docker.com/reference/cli/docker/container/run/) y ayuda real `docker run --help`; se usa `stop --timeout` tras observar la deprecación de `--time`.
+
+## B4-D13 (implementación posterior) — dos rutas de evidencia, pendiente de pruebas
+
+El propietario aprobó diferenciar creación autónoma B+ con `explicit_attestation` verificada contra el oráculo sintético independiente, frente a creación mediante una **declaración expresa de existencia del propietario**, autenticada, que Identity registra como `owner_reported`. La declaración no demuestra existencia física, no crea registros operativos Work y no concede permisos B+.
+
+El cambio extiende `foundation.confirm_identity` con el argumento opcional `attested_reference`; una aprobación genérica sin afirmación expresa permanece pendiente, y una afirmación sobre otro referente se rechaza. `identity.confirm_or_execute` comprueba evidencia según la ruta y agrega `evidence_kind` y `evidence_ref` al recibo. Las pruebas anteriores de confirmación ahora aportan un referente expreso; se agregó `SEC-owner-explicit-attestation` con casos negativos.
+
+**Estado de verificación de esta revisión: NOT RUN.** El reporte final 23 PASS / 5 PARTIAL corresponde solamente al commit histórico `ef1afb8`. No debe atribuirse a la versión modificada. Antes de fusionar 3A se deberá ejecutar desde el nuevo commit en un contenedor PostgreSQL 17 local nuevo, aislado y sintético:
+
+```powershell
+python scripts/run_3a.py --stage all --report work/3a-owner-attestation.json
+```
+
+Registrar un nuevo SHA de código probado y el reporte correspondiente. Supabase Auth/JWT/Data API, agentes reales y 3AB/3B continúan NOT RUN y sin autorización.
