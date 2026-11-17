@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-11-17, America/Chicago. **Entrega:** M1–M4 implementados para revisión en [PR #10](https://github.com/Seyllc/ariel-os-beta4/pull/10), sin merge.
 **Código probado:** `ef1afb8c1e3f335e5b4e27f69ae0a7de5b10477f`. `working_tree_dirty=false` describe el árbol al iniciar aquella ejecución, antes de los cambios documentales posteriores; no describe un árbol limpio durante la preparación del cierre.
-**Reporte ejecutado:** [3a-final.json](3a-final.json), copia byte a byte del reporte original, contiene versiones, aislamiento, huellas SHA-256 de migraciones/runner/tests, escenario, resultado y duración. El commit de publicación documental tiene un SHA distinto, identificable en Git y en la PR; no se sustituye por él el SHA del código probado. No se repitieron implementación ni pruebas durante este cierre.
+**Reporte ejecutado:** [3a-final.json](3a-final.json), copia del reporte original con idéntico contenido JSON; Git normaliza únicamente CRLF a LF al publicarlo. Contiene versiones, aislamiento, huellas SHA-256 de migraciones/runner/tests, escenario, resultado y duración. El commit de publicación documental tiene un SHA distinto, identificable en Git y en la PR; no se sustituye por él el SHA del código probado. No se repitieron implementación ni pruebas durante este cierre.
 
 ## 1. Comando y resultado global
 
@@ -99,7 +99,7 @@ Las carreras usan sesiones distintas de PostgreSQL por TCP interno y aserciones 
 
 [VERIFIED] El reporte final inicia a `2026-11-17T10:16:12.213471+00:00`; el registro del comando termina a `2026-11-17T10:17:21.214Z` con exit 0 y `CLEANUP verified: disposable container removed`. Sus 28 IDs únicos, estados y textos de resultado coinciden con la salida conservada, incluyendo los últimos cuatro casos de seguridad M4. La configuración registra PostgreSQL 17.12, aislamiento local, todas las reglas HBA SCRAM y `cleanup_verified=true`. Se contrastaron los siete SHA-256 de fuentes contra Git en ef1afb8 y contra los archivos actuales, sin ejecutar el runner.
 
-SHA-256 del JSON final original y su copia publicada: `27cf294be5b91abee813c15ea5eefbeb46954acb9f9228968879bb31614e1dfb`. Las huellas de los reportes históricos constan en [el manifiesto de ejecuciones](3a-execution-history.json). No hay una certificación externa: es evidencia local del laboratorio sintético y no reemplaza revisión contractual/de seguridad.
+SHA-256 del JSON final original local (CRLF): `27cf294be5b91abee813c15ea5eefbeb46954acb9f9228968879bb31614e1dfb`. SHA-256 de su contenido publicado en Git (LF): `7f0fddf09db4054dec4d4cebc90df02f687a3535c46db6af7f5ff6aa0fff42ed`. Se comprobó igualdad exacta después de normalizar únicamente CRLF→LF, además de igualdad del JSON parseado; ninguna clave, resultado o huella de código cambió. Las dos huellas de cada reporte histórico constan en [el manifiesto de ejecuciones](3a-execution-history.json). La comprobación del blob publicado detectó esta normalización después del primer push documental y motivó una aclaración documental posterior, sin alterar reportes ni configuración Git. No hay una certificación externa: es evidencia local del laboratorio sintético y no reemplaza revisión contractual/de seguridad.
 
 ## 6. Pendientes y riesgos para revisión
 
