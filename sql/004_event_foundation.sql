@@ -58,6 +58,7 @@ CREATE TABLE event_private.events (
   semantic_reason text,
   technical_reason text,
   identity_propose_request_id uuid NOT NULL DEFAULT gen_random_uuid(),
+  identity_execute_request_id uuid NOT NULL DEFAULT gen_random_uuid(),
   proposal_id uuid REFERENCES identity_private.proposals,
   identity_id uuid REFERENCES identity_private.entities,
   identity_receipt jsonb,
