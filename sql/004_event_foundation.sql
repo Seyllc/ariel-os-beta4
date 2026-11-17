@@ -56,6 +56,8 @@ CREATE TABLE event_private.events (
   semantic_result text CHECK (semantic_result IN
     ('APPLIED','REJECTED','AWAITING_CONFIRMATION')),
   semantic_reason text,
+  technical_reason text,
+  identity_propose_request_id uuid NOT NULL DEFAULT gen_random_uuid(),
   proposal_id uuid REFERENCES identity_private.proposals,
   identity_id uuid REFERENCES identity_private.entities,
   identity_receipt jsonb,
