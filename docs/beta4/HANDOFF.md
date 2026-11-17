@@ -1,8 +1,15 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-14, America/Chicago. **Estado:** Tramos 1, 2A y 2B integrados en `main` (PR #3 `d131ca6f36efc1c7518d51487a87cee32cc9cebf`, PR #4 `b39f21874dc8d580ac5138baf5f1dba70d0c781e`); continuidad postmerge de PR #5 también integrada (`4de1398063fbed7c8b6a415fbd33e9552da08375`). **Tramo 2C revisado e integrado en `main`** mediante [PR #6](https://github.com/Seyllc/ariel-os-beta4/pull/6), merge `deeee8e6468884d5f3499e8b881428093388918e`. **Separación 3A / 3AB / 3B aprobada. Briefs de Codex [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) integrados en `main` con merge `abdffad37e445f2bc86b36fcbb0b07bc3daaac63`. Ninguna implementación de 3A, 3AB o 3B autorizada; Beta 3 permanece intacta.**
+**Actualizado:** 2026-11-17, America/Chicago. **Estado:** Tramos 1/2A/2B/2C y briefs 3A/3AB integrados. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257` (incluye PR #9). **3A autorizado expresamente; preflight BLOCKED por Docker local no disponible; implementación no iniciada.** Rama de continuidad: `impl/tramo-3a-foundation-identity`. [Evidencia reproducible](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B no autorizados; sin consultas ni modificaciones a Beta 3/SSPM-OS en esta sesión.
 
 ## 1. Qué quedó hecho y verificado
+
+- [DECIDED] El propietario autorizó solo 3A Foundation + Identity y PostgreSQL 17 local en contenedor aislado/desechable con datos sintéticos; incluye checkpoints, push a rama y PR sin merge. Si no se garantiza el entorno, detener implementación. La autorización ya existe: las referencias históricas a permisos pendientes no la revocan.
+- [VERIFIED] GitHub, fetch y ls-remote confirmaron main `c71f344fead360780b6a387a80d211aa5a15d257`. Copia localizada limpia y sin commits de ramas locales no publicados; ramas históricas conservadas. Nueva rama `impl/tramo-3a-foundation-identity` desde ese SHA. No había PR abiertas antes del checkpoint.
+- [VERIFIED] Documentos rectores/brief 3A leídos. Docker/psql no encontrados en PATH ni en ejecutables habituales; sin servicio/proceso Docker/PostgreSQL detectado. Hay carpetas residuales Docker. WSL 2.7.3.0 registrado, sin distribuciones listadas. No se pudo comprobar PostgreSQL 17 en contenedor ni aislamiento: implementación detenida antes de M1.
+- [VERIFIED] Este checkpoint conserva autorización, resultados de preflight, matriz T2C bloqueada y reanudación en evidencia, DECISIONS, ROADMAP, SOURCES, brief 3A, README y HANDOFF. No crea SQL, fixtures, infraestructura, ingesta ni contrato ejecutable; la PR será parcial/documental, no cierre de 3A. El SHA remoto y enlace de PR se comunican tras verificar la publicación.
+
+**Antecedentes hasta 2026-11-14:** los permisos y verificaciones siguientes corresponden a sus fechas originales; la autorización actual es la de 3A arriba registrada.
 
 - [VERIFIED] [PR #8](https://github.com/Seyllc/ariel-os-beta4/pull/8) de preparación separada 3A/3AB se fusionó a `main` en commit `abdffad37e445f2bc86b36fcbb0b07bc3daaac63`, confirmando únicamente documentación. No se autorizó ni ejecutó implementación, SQL, infraestructura o tests.
 
@@ -51,9 +58,11 @@
 
 ## 2. Qué quedó a medias
 
-- [UNKNOWN] Entorno concreto disponible para ejecución de 3A/3AB (contenedor local propuesto, sin disponibilidad comprobada). [DECIDED] La aprobación de separación no autoriza ejecutar 3A/3AB/3B, crear nube ni escribir en Beta 3; autorización adicional por unidad. No atribuir pruebas o migraciones al checkpoint.
+- [VERIFIED] **Bloqueo vigente:** Docker no utilizable por las vías inspeccionadas; PostgreSQL 17 en contenedor, conectividad y aislamiento no verificables. Falta resolver ese prerrequisito local, no la autorización de 3A. No instalar/sustituir infraestructura ni usar proyectos existentes para sortear la condición de parada.
 
-- [VERIFIED] **2C superó revisión documental manual y quedó integrado a `main`.** **Pendiente de pruebas ejecutables:** umbrales de evidencia de creación autónoma, precedencia de revocación concurrente, SQL/RLS, autenticación y aislamiento. Ningún caso T2C ha recibido `PASS`; 3A no está autorizado.
+- [UNKNOWN] M1–M4 pendientes: Foundation, Identity, confirmación auténtica, revocación/idempotencia concurrentes, adaptador Work sintético read-only y contrato versionado para 3AB. T2C-01–15 y seguridad crítica `BLOCKED`, sin suite ejecutable ni PASS. T2C-04/05/10/11/12 requerirán cobertura local delimitada; eventos durables/semánticos quedan para 3AB. Supabase Auth/JWT/Data API `NOT RUN`.
+
+**Pendientes históricos:** conservar su contexto y fechas; no reabrir 2B ni consultar Beta 3 al resolver el bloqueo de 3A.
 
 - [VERIFIED] Cohortes recientes (2B Q07/Q08): desde 6-nov UTC, 1 evento Projects (10-nov) y 1 Personal `observer-sensitive-ingest-v2` (13-nov) se materializaron técnicamente; 21 Work quedaron `needs_interpretation` con auto-materialización desactivada. Últimos 7 días: 2 procesados, 5 a interpretación, 0 `dead_letter` nuevos. **No se verificó** que la fecha del parche coincida con alguna migración identificada ni que `processed` equivalga a `APPLIED` semántico.
 - [REPORTED] El propietario aclara que la acumulación de más de 200 eventos precede a un parche que permitió procesar correctamente eventos nuevos; no se hizo rollback. [DECIDED] Se excluye reparar/reprocesar el legado del alcance de cierre de 2B. [UNKNOWN] Fecha/versión exacta del parche y conformidad semántica del flujo posterior: pasar a requisitos y pruebas de etapas futuras, sin afirmaciones de éxito no verificadas.
@@ -67,9 +76,10 @@
 
 ## 3. Siguiente paso exacto
 
-1. Leer desde HEAD remoto actual de `main`: CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C → [CODEX_3A_START](CODEX_3A_START.md) / [CODEX_3AB_START](CODEX_3AB_START.md) → ROADMAP/SOURCES/HANDOFF. PR #8 ya integrada; no repetirla.
-2. **Siguiente unidad de implementación: 3A Foundation + Identity, aún sin permiso de ejecución.** Para delegar a Codex, el propietario debe autorizar expresamente 3A y el entorno aislado. Elegir/verificar PostgreSQL 17 local en contenedor u otra alternativa expresamente aprobada. Codex creará rama de implementación, pruebas y PR independiente, sin merge automático.
-3. **3AB no está autorizado:** esperar contrato 3A probado, revisado e integrado y aprobación independiente. 3AB implementará eventos sintéticos y estados semánticos; 3B queda posterior.
-4. Prohibidos datos reales, producción, escrituras a Beta 3/SSPM-OS y migración del backlog. La consulta opcional read-only de Beta 3 solo corresponde a 3AB con permiso separado. No registrar `PASS` sin prueba ejecutada.
+1. Inspeccionar estado/diff/commits locales y recuperar referencias remotas; retomar `impl/tramo-3a-foundation-identity` y su PR parcial. Verificar main actual y divergencias sin sobrescribir trabajo. Base de este checkpoint: `c71f344fead360780b6a387a80d211aa5a15d257`. No repetir 1/2A/2B/2C ni recrear la rama.
+2. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C → CODEX_3A_START → ROADMAP/SOURCES/HANDOFF y [evidencia de preflight](evidence/2026-11-17-tramo3a-preflight.md). Las instrucciones históricas de recuperación no autorizan acceder a Beta 3.
+3. **Resolver primero Docker local utilizable** y repetir las comprobaciones documentadas. Si está instalado fuera de las rutas inspeccionadas, verificarlo allí. Si requiere instalación/reparación del equipo, resolver ese prerrequisito antes de continuar. No usar servicios existentes ni nube. Mantener la autorización ya concedida para 3A; no pedirla otra vez por texto histórico.
+4. Con Docker disponible, consultar documentación/ayuda actual, comprobar endpoint local, crear y verificar un contenedor nuevo PostgreSQL 17 aislado/desechable y exclusivamente sintético; registrar versión, imagen/digest, conectividad y limpieza. Solo entonces comenzar M1 Foundation → M2 Identity → M3 efectos locales/adaptador → M4 pruebas/contrato 3AB, con commit/push por hito.
+5. Mantener T2C bloqueadas hasta ejecutarlas y registrar resultados reales por escenario. Completar contrato de integración versionado y cobertura parcial dependiente de 3AB. Revisión de PR y autorización antes de merge; 3AB exige 3A probado e integrado y nueva autorización. Detenerse tras la entrega de PR; no iniciar 3AB/3B.
 
-**Estado verificado:** 1/2A/2B/2C integrados, y briefs de Codex 3A/3AB integrados en `main`. **3A/3AB/3B sin ejecución/autorización de ejecución.**
+**Estado verificado:** 3A autorizado y detenido en preflight por entorno; sin implementación ni pruebas funcionales. Checkpoint documental para PR parcial, no cierre de 3A. 3AB/3B siguen sin autorización ni ejecución.

@@ -1,6 +1,6 @@
 # ROADMAP — Ariel OS Beta 4
 
-Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta 3 debe ser modificado durante el desarrollo de Beta 4 sin autorización explícita por operación.
+Estado general al 2026-11-17: **3A autorizado; preflight BLOCKED por entorno local; implementación no iniciada.** [Evidencia y reanudación](evidence/2026-11-17-tramo3a-preflight.md). Durante 3A no consultar ni modificar Beta 3; 3AB/3B no autorizados.
 
 ## Tramo 1 — Bootstrap y continuidad (INTEGRADO EN MAIN)
 
@@ -71,7 +71,19 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - **Paso 0 Beta 3:** si procede, solo en 3AB y con autorización de lectura explícita, acotado/no bloqueante; 6-nov es corte exploratorio, no parche verificado.
 - [VERIFIED] Preparación meramente documental: **sin SQL, fixtures ejecutados, migraciones, infraestructura ni pruebas reales**. Ningún resultado T2C/T3AB puede marcarse PASS todavía.
 
-## Tramo 3 — Fundamentos ejecutables (IMPLEMENTACIÓN NO AUTORIZADA)
+## Tramo 3 — Fundamentos ejecutables (SOLO 3A AUTORIZADO; PREFLIGHT BLOQUEADO)
+
+**Actualización 2026-11-17:** el propietario autorizó expresamente 3A y PostgreSQL 17 local en contenedor aislado/desechable con datos sintéticos. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257`; rama `impl/tramo-3a-foundation-identity`. Docker no está disponible por las vías comprobadas; no puede acreditarse el entorno obligatorio. Se detuvo la implementación antes de M1. [Evidencia, comandos, matriz y siguiente paso](evidence/2026-11-17-tramo3a-preflight.md).
+
+| Hito | Estado actual |
+| --- | --- |
+| Preflight | Git y autorización verificados; entorno `BLOCKED` |
+| M1 Foundation | NOT RUN |
+| M2 Identity | NOT RUN |
+| M3 Efectos locales / adaptador Work sintético | NOT RUN |
+| M4 Suite / seguridad / contrato 3AB | BLOCKED; continuidad documental preparada |
+
+T2C-01–15 y seguridad crítica `BLOCKED`, sin PASS ni cobertura parcial lograda. T2C-04/05/10/11/12 tendrán cobertura local delimitada en 3A; sus requisitos de evento quedan para 3AB. La entrega actual es un checkpoint documental/PR parcial, no el cierre de 3A. Resolver Docker local y repetir preflight antes de M1; la autorización de 3A ya existe.
 
 **3A — Foundation + Identity.** Contratos mínimos, SQL versionado, permisos/identidad y pruebas sintéticas en entorno aislado. Cierre requiere resultados funcionales verificados, contrato de salida consumible por 3AB, PR y revisión/merge del propietario.
 

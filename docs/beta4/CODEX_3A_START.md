@@ -1,6 +1,7 @@
-# CODEX — Tramo 3A: Foundation + Identity (PREPARADO; NO EJECUTAR)
+# CODEX — Tramo 3A: Foundation + Identity (AUTORIZADO; PREFLIGHT BLOQUEADO)
 
-**Fecha:** 2026-11-14 · **Estado:** [PREPARED] · **Autorización de ejecución:** PENDIENTE.
+**Preparado:** 2026-11-14 · **Actualizado:** 2026-11-17 · **Estado:** [BLOCKED — entorno].
+**Autorización de ejecución:** CONCEDIDA expresamente para solo 3A, PostgreSQL 17 local en contenedor aislado/desechable, datos sintéticos. No se ha podido verificar Docker utilizable; **detenido antes de M1**. [Evidencia y reanudación](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B siguen sin autorización. Las condiciones de arranque siguientes continúan vigentes; no pedir de nuevo el permiso ya concedido para ese mismo alcance y entorno.
 **Decisión del propietario:** dividir Tramo 3 en **3A (Foundation + Identity)** → **3AB (Event Lifecycle)** → **3B (integración entre agentes)**. Son **unidades independientes** con ramas, pruebas, revisión y autorización separadas.
 **Autoridades:** `CORE.md`, `AGENTS.md`, `DECISIONS.md`, `FUNCTIONAL_REQUIREMENTS.md` (FR-AUT/FR-ID/FR-CON), `ARCHITECTURE.md`, `IDENTITY_2C.md`, `ROADMAP.md`, `SOURCES.md`, `HANDOFF.md`.
 
@@ -92,4 +93,4 @@ Construir y demostrar el **módulo mínimo ejecutable de Foundation + Identity**
 
 No migrar datos reales, no tocar `tfxgsndeaebctdatueox`, no reabrir el backlog de 2B. No empezar 3B.
 
-**Estado de este archivo:** preparación documental autorizada por el propietario; **implementación todavía no iniciada ni autorizada**.
+**Estado actual:** ejecución de 3A autorizada el 2026-11-17; **implementación no iniciada por bloqueo de entorno local**. Autorización y disponibilidad son condiciones distintas. Continuidad en HANDOFF; no iniciar 3AB/3B.
