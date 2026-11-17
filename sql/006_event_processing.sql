@@ -97,10 +97,13 @@ BEGIN
   END IF;
 
   resolution:=identity.resolve(e.reference,e.scope_id,e.purpose,'unit');
-  -- An already opened proposal resumes only through the real 3A decision.
-  -- 3A validates owner attestation, scope, version, permissions and revocation.
+  -- Already opened proposals may resume through a real owner decision OR
+  -- a pre-existing autonomous B+ grant. Identity 3A checks provenance,
+  -- attestation, scope, version and revocation for both routes.
   IF resolution->>'result'='UNKNOWN_UNIT_OF_KNOWN_BUILDING'
-     AND e.proposal_id IS NOT NULL AND p_decision IS NOT NULL THEN
+     AND e.proposal_id IS NOT NULL AND
+       (p_decision IS NOT NULL OR
+        foundation_private.policy('identity','create_unit',e.scope_id,e.purpose) IS NOT NULL) THEN
     pr:=identity.get_proposal(e.proposal_id,e.scope_id,e.purpose);
     IF pr ? 'version' THEN
       identity_receipt:=identity.confirm_or_execute(e.proposal_id,e.scope_id,e.purpose,
