@@ -27,7 +27,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION event_runtime.complete(p_event uuid,p_scope uuid,p_purpose text,
-  p_claim_token uuid,p_request uuid) RETURNS jsonb
+  p_claim_token uuid,p_request uuid,p_decision uuid DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE
   e event_private.events; c work_fixture.contexts; proposal identity_private.proposals;
@@ -43,7 +43,7 @@ BEGIN
   IF p_event IS NULL OR p_claim_token IS NULL OR p_request IS NULL THEN
     RAISE EXCEPTION 'INVALID_COMPLETION' USING ERRCODE='22023';
   END IF;
-  args:=jsonb_build_array(p_event,p_scope,p_purpose,p_claim_token);
+  args:=jsonb_build_array(p_event,p_scope,p_purpose,p_claim_token,p_decision);
   prior:=event_private.replay('complete',p_request,args);
   IF prior IS NOT NULL THEN RETURN prior; END IF;
   SELECT * INTO e FROM event_private.events WHERE event_id=p_event
@@ -97,6 +97,24 @@ BEGIN
   END IF;
 
   resolution:=identity.resolve(e.reference,e.scope_id,e.purpose,'unit');
+  -- An already opened proposal resumes only through the real 3A decision.
+  -- 3A validates owner attestation, scope, version, permissions and revocation.
+  IF resolution->>'result'='UNKNOWN_UNIT_OF_KNOWN_BUILDING'
+     AND e.proposal_id IS NOT NULL AND p_decision IS NOT NULL THEN
+    pr:=identity.get_proposal(e.proposal_id,e.scope_id,e.purpose);
+    IF pr ? 'version' THEN
+      identity_receipt:=identity.confirm_or_execute(e.proposal_id,e.scope_id,e.purpose,
+        (pr->>'version')::integer,e.identity_execute_request_id,p_decision);
+      IF identity_receipt->>'result'='IDENTITY_APPLIED' THEN
+        resolution:=identity.resolve(e.reference,e.scope_id,e.purpose,'unit');
+      ELSIF identity_receipt->>'result'='IDENTITY_DENIED' THEN
+        PERFORM event_private.operational_issue(e.event_id,e.scope_id,e.purpose,
+          'IDENTITY_AUTHORITY_DENIED',e.attempts,'owner_review_authorization');
+        answer:=event_private.view_event(e.event_id);
+        RETURN event_private.remember('complete',p_request,p_scope,p_purpose,args,answer);
+      END IF;
+    END IF;
+  END IF;
   IF resolution->>'result'='UNKNOWN_UNIT_OF_KNOWN_BUILDING' THEN
     IF foundation_private.policy('identity','propose',e.scope_id,e.purpose) IS NULL THEN
       PERFORM event_private.operational_issue(e.event_id,e.scope_id,e.purpose,
@@ -140,7 +158,6 @@ BEGIN
     answer:=event_private.view_event(e.event_id);
     RETURN event_private.remember('complete',p_request,p_scope,p_purpose,args,answer);
   END IF;
-  identity_receipt:=NULL;
   IF NOT (c.units ? e.normalized) THEN
     -- New Work unit registration requires an already APPLIED Identity proposal
     -- explicitly linked to THIS event. Identity itself never updates Work.
@@ -167,7 +184,7 @@ BEGIN
       WHERE scope_id=e.scope_id AND version=c.version
       RETURNING * INTO c;
     IF NOT FOUND THEN RAISE EXCEPTION 'WORK_CONCURRENT_VERSION_CHANGED'; END IF;
-    identity_receipt:=proposal.receipt;
+    identity_receipt:=COALESCE(identity_receipt,proposal.receipt);
   END IF;
 
   -- Independent Work effect, distinct from Identity and event semantics.
@@ -267,10 +284,10 @@ END $$;
 
 RESET ROLE;
 REVOKE CREATE ON SCHEMA event_private,event_runtime FROM b4_exec;
-REVOKE ALL ON FUNCTION event_runtime.complete(uuid,uuid,text,uuid,uuid),
+REVOKE ALL ON FUNCTION event_runtime.complete(uuid,uuid,text,uuid,uuid,uuid),
  event_runtime.watchdog(uuid,text,integer,integer),
  event_runtime.reopen_incident(uuid,uuid,text,uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION event_runtime.complete(uuid,uuid,text,uuid,uuid),
+GRANT EXECUTE ON FUNCTION event_runtime.complete(uuid,uuid,text,uuid,uuid,uuid),
  event_runtime.watchdog(uuid,text,integer,integer),
  event_runtime.reopen_incident(uuid,uuid,text,uuid) TO b4_client;
 COMMIT;
