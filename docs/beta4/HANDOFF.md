@@ -1,8 +1,11 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-17, America/Chicago. **Estado:** Tramos 1/2A/2B/2C y briefs 3A/3AB integrados. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257` (incluye PR #9). **3A autorizado expresamente; preflight BLOCKED por Docker local no disponible; implementación no iniciada.** Rama de continuidad: `impl/tramo-3a-foundation-identity`. [Evidencia reproducible](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B no autorizados; sin consultas ni modificaciones a Beta 3/SSPM-OS en esta sesión.
+**Actualizado:** 2026-11-17, America/Chicago. **Estado:** Tramos 1/2A/2B/2C y briefs 3A/3AB integrados. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257` (incluye PR #9). **3A EN CURSO: preflight reanudado superado; M1 Foundation ejecutado y probado.** Rama de continuidad: `impl/tramo-3a-foundation-identity`. [Evidencia reproducible](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B no autorizados; sin consultas ni modificaciones a Beta 3/SSPM-OS en esta sesión.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED] Reanudación 2026-11-17: Docker local y servidor PostgreSQL 17.12 nuevo/aislado/desechable comprobados; contenedor eliminado. M1 Foundation y tres pruebas reales ejecutados. Estado incremental y comandos: [IMPLEMENTATION_3A](IMPLEMENTATION_3A.md). Las observaciones de bloqueo que siguen son históricas.
+
 
 - [DECIDED] El propietario autorizó solo 3A Foundation + Identity y PostgreSQL 17 local en contenedor aislado/desechable con datos sintéticos; incluye checkpoints, push a rama y PR sin merge. Si no se garantiza el entorno, detener implementación. La autorización ya existe: las referencias históricas a permisos pendientes no la revocan.
 - [VERIFIED] GitHub, fetch y ls-remote confirmaron main `c71f344fead360780b6a387a80d211aa5a15d257`. Copia localizada limpia y sin commits de ramas locales no publicados; ramas históricas conservadas. Nueva rama `impl/tramo-3a-foundation-identity` desde ese SHA. No había PR abiertas antes del checkpoint.
@@ -75,6 +78,9 @@
 - [VERIFIED] Tramos 1 y 2A integrados en `main`; ninguna PR pendiente para estos tramos. PR #2 cerrada como redundante, no fusionada.
 
 ## 3. Siguiente paso exacto
+
+**Actualización de reanudación:** continuar M2 Identity y M3 efectos locales en esta misma rama/PR #10; luego M4. El preflight anterior ya pasó y M1 está implementado; revisar IMPLEMENTATION_3A y el último checkpoint antes de repetir trabajo. Los pasos históricos siguientes conservan límites y procedimiento de recuperación.
+
 
 1. Inspeccionar estado/diff/commits locales y recuperar referencias remotas; retomar `impl/tramo-3a-foundation-identity` y su PR parcial. Verificar main actual y divergencias sin sobrescribir trabajo. Base de este checkpoint: `c71f344fead360780b6a387a80d211aa5a15d257`. No repetir 1/2A/2B/2C ni recrear la rama.
 2. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C → CODEX_3A_START → ROADMAP/SOURCES/HANDOFF y [evidencia de preflight](evidence/2026-11-17-tramo3a-preflight.md). Las instrucciones históricas de recuperación no autorizan acceder a Beta 3.
