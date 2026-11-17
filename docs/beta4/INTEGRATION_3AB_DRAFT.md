@@ -4,7 +4,7 @@
 
 ## Alcance implementado (código no ejecutado)
 
-- `sql/004_event_foundation.sql`: extiende Foundation con capacidades Work **específicas**, sin otorgarlas automáticamente: `event_read`, `event_ingest`, `event_process`, `event_apply`, `event_recover`. Crea eventos, envíos, solicitudes idempotentes, incidentes, efectos Work sintéticos y fallos inyectables. RLS forzada; clientes sin DML sobre las tablas privadas.
+- `sql/004_event_foundation.sql`: extiende Foundation con capacidades Work **específicas**, sin otorgarlas automáticamente: `event_read`, `event_ingest`, `event_process`, `event_apply`, `event_recover`, `unit_register`. Crea eventos, envíos, solicitudes idempotentes, incidentes, efectos Work sintéticos y fallos inyectables. RLS forzada; clientes sin DML sobre las tablas privadas.
 - `sql/005_event_intake.sql`: recepción transaccional `RECEIVED`, procedencia con fuente **declarada** (no verificada), deduplicación por `(scope_id, source_ref)`, lectura contextual y reclamación `PROCESSING` con lease.
 - `sql/006_event_processing.sql`: vinculación con `identity.resolve/propose/confirm_or_execute` de 3A; espera reanudable, aplicación simulada en Work, recibos separados, reintentos técnicos, incidentes, watchdog manual y reapertura autorizada.
 
@@ -31,7 +31,7 @@ Todas las llamadas requieren actor PostgreSQL autenticado por `session_user` y p
 2. Reclamarlo mediante token de lease con actor autenticado; un token caducado/ajeno no autoriza mutar.
 3. Resolver con Identity 3A. Una unidad desconocida bajo edificio confirmado abre **una propuesta compartida** con `source_event_id` propio y coloca el evento en `WAITING / AWAITING_CONFIRMATION`. No se crea identidad o trabajo por inferencia.
 4. Tras la decisión del propietario, el consumidor autorizado puede pasar el `decision_ref` al completar un reclamo nuevo. **Solo Identity 3A** decide si la confirmación es auténtica, vigente, de unidad exacta y ejecutable. El agente sigue necesitando permiso `identity/execute`.
-5. Una identidad resuelta permite usar el adaptador Work sintético. Si la unidad no está registrada, el adaptador exige una propuesta Identity `APPLIED` ligada al propio evento y versión Work compatible; nunca se sobrescribe una vinculación conflictiva.
+5. Una identidad resuelta permite usar el adaptador Work sintético. Si la unidad no está registrada, el adaptador exige además permiso Work `unit_register`, una propuesta Identity `APPLIED` ligada al propio evento y versión Work compatible; nunca se sobrescribe una vinculación conflictiva.
 6. Solo después se escribe un efecto Work sintético único y un recibo semántico `APPLIED`. El recibo de Identity, el de Work y el del evento son referencias **distintas**. `IDENTITY_APPLIED` no es `APPLIED` de evento.
 7. `invalid_synthetic` produce `REJECTED` con motivo fijo del contrato. Un fallo técnico produce `RETRYING` o `INCIDENT` con **resultado semántico NULL**, nunca rechazo inventado. `AWAITING_CONFIRMATION` solo se produce si existe propuesta de identidad real.
 8. Los eventos `PROCESSING` abandonados son detectables por watchdog manual con umbral parametrizable. No hay cron, scheduler ni workers automáticos de producción.
