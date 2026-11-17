@@ -1,6 +1,7 @@
-# CODEX — Tramo 3A: Foundation + Identity (PREPARADO; NO EJECUTAR)
+# CODEX — Tramo 3A: Foundation + Identity (IMPLEMENTADO; REVISIÓN PENDIENTE)
 
-**Fecha:** 2026-11-14 · **Estado:** [PREPARED] · **Autorización de ejecución:** PENDIENTE.
+**Preparado:** 2026-11-14 · **Actualizado:** 2026-11-17 · **Estado:** M1–M4 entregados para revisión en [PR #10](https://github.com/Seyllc/ariel-os-beta4/pull/10), misma rama, sin merge.
+**Autorización:** solo 3A local/sintético, vigente y reafirmada. Docker/PostgreSQL 17.12 comprobados; bloqueo original resuelto. Suite final: 23 PASS y 5 PARTIAL por eventos fuera de 3A, sin FAIL/BLOCKED. [Resultados](evidence/2026-11-17-tramo3a-results.md), [contrato v1](INTEGRATION_3A_V1.md), HANDOFF actualizado. **No reiniciar la implementación ni pasar a 3AB/3B; siguiente paso: revisión del propietario.** Las condiciones siguientes conservan el alcance aprobado.
 **Decisión del propietario:** dividir Tramo 3 en **3A (Foundation + Identity)** → **3AB (Event Lifecycle)** → **3B (integración entre agentes)**. Son **unidades independientes** con ramas, pruebas, revisión y autorización separadas.
 **Autoridades:** `CORE.md`, `AGENTS.md`, `DECISIONS.md`, `FUNCTIONAL_REQUIREMENTS.md` (FR-AUT/FR-ID/FR-CON), `ARCHITECTURE.md`, `IDENTITY_2C.md`, `ROADMAP.md`, `SOURCES.md`, `HANDOFF.md`.
 
@@ -92,4 +93,6 @@ Construir y demostrar el **módulo mínimo ejecutable de Foundation + Identity**
 
 No migrar datos reales, no tocar `tfxgsndeaebctdatueox`, no reabrir el backlog de 2B. No empezar 3B.
 
-**Estado de este archivo:** preparación documental autorizada por el propietario; **implementación todavía no iniciada ni autorizada**.
+**Estado actual:** 3A M1–M4 implementados y probados dentro del laboratorio sintético. Revisión/merge pendientes; no iniciar 3AB/3B.
+
+**Cierre documental controlado (instrucción del propietario, 2026-11-17):** no repetir implementación ni pruebas mientras el código probado permanezca intacto y la evidencia final sea suficiente. `explicit_attestation` sigue reservada a revisión externa; el oráculo comprueba referencias sintéticas, no existencia física. La separación B+/confirmación expresa sigue pendiente de revisión contractual. Publicar esta documentación no constituye aprobación técnica ni modifica los contratos/invariantes anteriores. [Investigación y evidencia](evidence/2026-11-17-tramo3a-results.md), [antecedentes preservados](HISTORY.md).

@@ -1,6 +1,6 @@
 # ROADMAP — Ariel OS Beta 4
 
-Estado general: **diseño preparado; implementación no iniciada.** Nada de Beta 3 debe ser modificado durante el desarrollo de Beta 4 sin autorización explícita por operación.
+Estado general al 2026-11-17: **3A M1–M4 implementados y probados en entorno sintético local; revisión/merge pendientes en PR #10.** [Resultados](evidence/2026-11-17-tramo3a-results.md). 3AB/3B no iniciados ni autorizados; no consultar Beta 3.
 
 ## Tramo 1 — Bootstrap y continuidad (INTEGRADO EN MAIN)
 
@@ -71,15 +71,31 @@ Tareas: arquitectura y contratos de Foundation/Identity/Runtime, **incluidos `FR
 - **Paso 0 Beta 3:** si procede, solo en 3AB y con autorización de lectura explícita, acotado/no bloqueante; 6-nov es corte exploratorio, no parche verificado.
 - [VERIFIED] Preparación meramente documental: **sin SQL, fixtures ejecutados, migraciones, infraestructura ni pruebas reales**. Ningún resultado T2C/T3AB puede marcarse PASS todavía.
 
-## Tramo 3 — Fundamentos ejecutables (IMPLEMENTACIÓN NO AUTORIZADA)
+## Tramo 3 — Fundamentos ejecutables (3A ENTREGADO PARA REVISIÓN)
 
-**3A — Foundation + Identity.** Contratos mínimos, SQL versionado, permisos/identidad y pruebas sintéticas en entorno aislado. Cierre requiere resultados funcionales verificados, contrato de salida consumible por 3AB, PR y revisión/merge del propietario.
+**Estado 2026-11-17:** autorización de 3A vigente, bloqueo de Docker resuelto mediante verificación propia. Misma rama `impl/tramo-3a-foundation-identity` y [PR #10](https://github.com/Seyllc/ariel-os-beta4/pull/10), sin merge. PostgreSQL 17.12 en contenedores nuevos, locales, sin red/puertos publicados ni persistencia; datos exclusivamente sintéticos y limpieza verificada.
 
-**3AB — Event Lifecycle sintético.** Depende de 3A **integrado y validado**. Evento durable, resultado semántico independiente, fallos/reintentos, watchdog, incidente operacional y pruebas sintéticas. PR independiente y autorización posterior.
+| Hito | Resultado |
+| --- | --- |
+| Preflight | Servidor/SQL, versión, aislamiento y eliminación verificados |
+| M1 Foundation | Actores autenticados, B+ contextual, revocación, auditoría y permisos probados |
+| M2 Identity | Referentes/alias, propuestas compartidas, resolución y opacidad probados |
+| M3 Efectos locales | Confirmación auténtica, revalidación Work, carreras, idempotencia y rollback probados |
+| M4 Suite / integración | 28 escenarios: 23 PASS, 5 PARTIAL, 0 FAIL/BLOCKED; contrato SQL v1 y evidencia publicados |
 
-**3B — Integración entre agentes.** Continúa después, no incluida en los dos paquetes.
+Código final probado: `ef1afb8c1e3f335e5b4e27f69ae0a7de5b10477f`, árbol limpio al iniciar aquella ejecución, antes del cierre documental con SHA distinto. [Matriz, investigación del NameError y comandos](evidence/2026-11-17-tramo3a-results.md), [reporte de ejecución](evidence/3a-final.json), [contrato consumible por 3AB](INTEGRATION_3A_V1.md). T2C-04/05/10/11/12 conservan cobertura **PARTIAL del contrato original** por eventos de 3AB; todas sus aserciones locales 3A pasaron. Seguridad crítica sin bloqueos conocidos dentro del laboratorio probado; no equivale a aprobación contractual.
 
-**Prohibido:** migraciones de producción, escritura en Beta 3, datos reales o inicio implícito del siguiente tramo.
+**Pendiente:** revisión del propietario y autorización de integración. Supabase Auth/JWT/Data API, agentes reales, fuentes reales, exposición pública y carga de producción NOT RUN. El oráculo de evidencia Work es sintético y read-only; ninguna identidad creada acredita por sí sola un alta operativa Work.
+
+**Reserva vigente:** `explicit_attestation` y la separación entre creación autónoma B+ y confirmación expresa del propietario siguen sujetas a revisión externa/contractual. El fixture compara referencias de prueba, no prueba existencia física. Este cierre no cambia decisiones ni comportamiento. Antecedentes reemplazados conservados en [HISTORY](HISTORY.md); no repetir preflight/implementación/pruebas por instrucciones históricas.
+
+**Referencia documental corregida por adición:** [revisión 2C §10](IDENTITY_2C.md#10-revisión-crítica-documental--2026-11-14). El enlace sin acentos del apartado histórico anterior se conserva; sus acuerdos y límites no cambian.
+
+**3AB — Event Lifecycle sintético:** NO INICIADO/NO AUTORIZADO. Requiere 3A revisado/integrado y autorización independiente. Captura durable, estados/resultados de evento, reintentos, watchdog, incidentes, T2C-16/17 y T3AB son responsabilidad posterior.
+
+**3B — Integración real entre agentes:** NO INICIADO/NO AUTORIZADO, T2C-18/19 NOT RUN.
+
+**Límites conservados:** cero Beta 3/SSPM-OS, datos reales, migraciones históricas, cloud, producción, push a main o merge. La evidencia previa de bloqueo permanece como antecedente, no estado vigente.
 
 ## Paquetes posteriores (orden según dependencias)
 

@@ -1,0 +1,162 @@
+{
+  "environment": {
+    "endpoint": "npipe:////./pipe/dockerDesktopLinuxEngine",
+    "image": "postgres@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac",
+    "docker": {
+      "Client": {
+        "Version": "29.9.3",
+        "ApiVersion": "1.56",
+        "DefaultAPIVersion": "1.56",
+        "GitCommit": "5457199",
+        "GoVersion": "go1.26.10",
+        "Os": "windows",
+        "Arch": "amd64",
+        "BuildTime": "Tue Nov  3 21:46:10 2026",
+        "Context": "desktop-linux"
+      },
+      "Server": {
+        "Platform": {
+          "Name": "Docker Desktop 4.99.0 (245822)"
+        },
+        "Version": "29.9.3",
+        "ApiVersion": "1.56",
+        "MinAPIVersion": "1.40",
+        "Os": "linux",
+        "Arch": "amd64",
+        "Components": [
+          {
+            "Name": "Engine",
+            "Version": "29.9.3",
+            "Details": {
+              "ApiVersion": "1.56",
+              "Arch": "amd64",
+              "BuildTime": "Tue Nov  3 21:41:42 2026",
+              "Experimental": "false",
+              "GitCommit": "70efc0e",
+              "GoVersion": "go1.26.10",
+              "KernelVersion": "6.6.114.1-microsoft-standard-WSL2",
+              "MinAPIVersion": "1.40",
+              "Module": "github.com/moby/moby/v2",
+              "ModuleVersion": "v2.0.0+unknown",
+              "Os": "linux"
+            }
+          },
+          {
+            "Name": "containerd",
+            "Version": "v2.4.2",
+            "Details": {
+              "GitCommit": "b7a25261e029d68978bbf290df0a62fc819b3c51"
+            }
+          },
+          {
+            "Name": "runc",
+            "Version": "1.5.2",
+            "Details": {
+              "GitCommit": "v1.5.2-0-g29dd3dc2"
+            }
+          },
+          {
+            "Name": "docker-init",
+            "Version": "0.19.0",
+            "Details": {
+              "GitCommit": "de40ad0"
+            }
+          }
+        ],
+        "GitCommit": "70efc0e",
+        "GoVersion": "go1.26.10",
+        "KernelVersion": "6.6.114.1-microsoft-standard-WSL2",
+        "BuildTime": "2026-11-03T21:41:42.000000000+00:00"
+      }
+    },
+    "git_commit": "6f87de99e2931d40f108d2d2001eb0b8cc3b9ebe",
+    "working_tree_dirty": true,
+    "migrations": {
+      "001_foundation.sql": "8d149eaf48ecb892093537fb92e38d4bc5d5b4afad068bcbacca3a9a0f8fa86f",
+      "002_identity.sql": "e38e9505cff73505918caced77245bdc852bc54dc254060454185bc2a00f9962"
+    },
+    "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "isolation": {
+      "network": "none",
+      "ports": [],
+      "mounts": [],
+      "pgdata": "tmpfs",
+      "auto_remove": true
+    },
+    "cleanup_verified": true
+  },
+  "tests": [
+    {
+      "id": "M1-context-revocation",
+      "status": "PASS",
+      "detail": "scope, purpose, domain and committed revocation enforced",
+      "seconds": 1.921
+    },
+    {
+      "id": "M1-authentication-boundary",
+      "status": "PASS",
+      "detail": "authenticated login cannot impersonate owner, elevate roles or inject actor metadata",
+      "seconds": 1.907
+    },
+    {
+      "id": "M1-validity",
+      "status": "PASS",
+      "detail": "expired and future policies do not authorize",
+      "seconds": 1.281
+    },
+    {
+      "id": "T2C-01",
+      "status": "PASS",
+      "detail": "one canonical ID, scoped provenance/version, Work fixture registration",
+      "seconds": 0.437
+    },
+    {
+      "id": "T2C-02",
+      "status": "PASS",
+      "detail": "two visible homonyms, no selected target",
+      "seconds": 0.438
+    },
+    {
+      "id": "T2C-03",
+      "status": "PASS",
+      "detail": "missing context creates no identity or proposal implicitly",
+      "seconds": 0.64
+    },
+    {
+      "id": "T2C-04",
+      "status": "PARTIAL",
+      "detail": "local OPEN proposal and synthetic source reference; durable Work event deferred to 3AB",
+      "seconds": 0.641
+    },
+    {
+      "id": "T2C-05",
+      "status": "PARTIAL",
+      "detail": "suffix pattern produces only local pending proposal; event semantics deferred to 3AB",
+      "seconds": 0.406
+    },
+    {
+      "id": "M2-shared-proposal",
+      "status": "PASS",
+      "detail": "two concurrent authenticated sessions, one proposal, two distinct synthetic links; effects tested in M3",
+      "seconds": 0.422
+    },
+    {
+      "id": "M2-request-idempotency",
+      "status": "PASS",
+      "detail": "same request replayed, conflicting payload rejected",
+      "seconds": 0.859
+    },
+    {
+      "id": "T2C-13",
+      "status": "PASS",
+      "detail": "hidden and absent scopes return identical neutral response, no hidden candidate",
+      "seconds": 0.844
+    },
+    {
+      "id": "T2C-14",
+      "status": "PASS",
+      "detail": "sensitive sentinel excluded from APIs/audit, Work adapter rejects writes",
+      "seconds": 1.891
+    }
+  ]
+}
