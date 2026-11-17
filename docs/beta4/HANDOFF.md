@@ -17,6 +17,7 @@
 
 ## 2. Qué quedó a medias
 
+- [DECIDED / NOT RUN] **B4-D13 aprobado posteriormente:** se separó en SQL y pruebas la creación autónoma con `explicit_attestation` verificada y la confirmación expresa de existencia del propietario, con procedencia `owner_reported`. **Esta versión modificada aún NO se ha probado en PostgreSQL**; los 23 PASS/5 PARTIAL del reporte final son exclusivamente de `ef1afb8`. Antes de integrar 3A, ejecutar de nuevo la suite en un contenedor PostgreSQL 17 sintético, registrar nuevo SHA de código probado y revisar resultados. Ver [decisión](DECISIONS.md) y [contrato SQL actualizado](INTEGRATION_3A_V1.md). No iniciar 3AB.
 - [PROPOSED] Pendiente **revisión del propietario y decisión de integración** de la PR #10. PostgreSQL roles/SCRAM, lock global, oráculo de evidencia y límite de 24 h para confirmaciones son elecciones físicas propuestas, no nuevas decisiones atribuidas al propietario.
 - [DECIDED] **Reserva de revisión externa:** `explicit_attestation` no es una política definitiva. El oráculo solo valida coincidencias de referencias sintéticas, no existencia física. La separación entre creación autónoma B+ y confirmación expresa del propietario sigue pendiente de revisión contractual. La autorización de publicar este cierre no es aprobación técnica; no se alteró comportamiento.
 - [UNKNOWN] No probado: Supabase Auth/JWT/Data API, agentes reales, exposición pública, rendimiento/carga, retención de datos reales ni reemplazo del adaptador sintético. El administrador PostgreSQL/Docker es confiable; no se promete defensa DoS frente a un cliente SQL malicioso. El lock global sacrifica paralelismo por simplicidad.
@@ -24,7 +25,7 @@
 
 ## 3. Siguiente paso exacto
 
-1. **Revisar la PR #10. No fusionar ni empezar 3AB automáticamente.** Si se piden correcciones a 3A, retomar la misma rama, comprobar status/diff/refs y preservar trabajo concurrente; no repetir bootstrap/tramos anteriores.
+1. **Revalidar la corrección B4-D13 con pruebas reales PostgreSQL 17; después revisar la PR #10. No fusionar ni empezar 3AB automáticamente.** Si se piden correcciones a 3A, retomar la misma rama, comprobar status/diff/refs y preservar trabajo concurrente; no repetir bootstrap/tramos anteriores.
 2. Leer CORE → AGENTS → DECISIONS → FUNCTIONAL_REQUIREMENTS → ARCHITECTURE → IDENTITY_2C → CODEX_3A_START → ROADMAP/SOURCES/HANDOFF; después INTEGRATION_3A_V1 y resultados finales. Las instrucciones históricas de recuperación de Beta 3 no conceden acceso en este tramo.
 3. Consultar primero la evidencia existente y comparar el código contra ef1afb8; no repetir pruebas si no cambió y la evidencia es suficiente. Si una revisión posterior autoriza una nueva ejecución, el comando reproducible está en [resultados](evidence/2026-11-17-tramo3a-results.md). No volver a ejecutar `work/close_docs.py`: su reemplazo de documentos ya fue auditado y los antecedentes preservados; permanece ignorado y no contiene trabajo pendiente necesario.
 4. Al autorizar posteriormente el merge, verificar main/PR/HEAD actuales y cambios concurrentes. **3AB necesita 3A revisado, probado e integrado en main y nueva autorización explícita**. Consumirá INTEGRATION_3A_V1; no convertir IDENTITY_APPLIED en APPLIED de evento ni confiar en una etiqueta de evidencia del cliente.
