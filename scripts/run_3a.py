@@ -1,6 +1,6 @@
 """Synthetic 3A tests. Standard library + local Docker. Never accepts an existing DB."""
 import argparse
-import concurrent.futures
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -14,10 +14,6 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = 'postgres@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac'
-S701 = '00000000-0000-4000-8000-000000000701'
-S706 = '00000000-0000-4000-8000-000000000706'
-OTHER = '00000000-0000-4000-8000-000000000802'
-HIDDEN = '00000000-0000-4000-8000-000000000999'
 
 
 def literal(value):
@@ -90,6 +86,10 @@ class Lab:
                    'docker':json.loads(self.cmd(['version','--format','{{json .}}']).stdout),
                    'git_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
                    'working_tree_dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()),
+                   'started_at_utc':datetime.now(timezone.utc).isoformat(),
+                   'python_version':sys.version.split()[0],
+                   'sources':{str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest()
+                       for folder in ['sql','scripts','tests'] for p in sorted((ROOT/folder).glob('*')) if p.suffix in ['.py','.sql']},
                    'migrations':{}}
         env=dict(os.environ,POSTGRES_PASSWORD=self.passwords['postgres'])
         self.cid=self.cmd(['run','--detach','--rm','--pull=never', '--name','ariel-b4-3a-'+uuid.uuid4().hex[:12],

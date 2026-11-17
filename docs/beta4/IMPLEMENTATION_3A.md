@@ -37,7 +37,9 @@ Suite completa M3 ejecutada correctamente tras la corrección: T2C-01–15 (04/0
 
 ## Pendientes
 
-M4 revisión final, evidencia con commit y contrato de consumo para 3AB. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
+La revisión M4 añadió oráculo de evidencia sintético read-only: declarar `explicit_attestation` en el cliente no basta; el servidor exige referencia, ámbito y referente coincidentes en ese fixture, sin permitir escrituras del agente. También evita escoger un homónimo arbitrario al proponer una revisión de alias. Se probaron fuentes falsas/ajenas/retiradas, replay después de revocación de lectura, confirmación concurrente idempotente y doble ejecución de la misma clave. Los edificios 701/706 comparten sitio para comprobar separación por edificio. La suite de revisión completó 28 escenarios sin fallos (23 PASS, 5 PARTIAL del contrato original).
+
+Contrato versionado: [INTEGRATION_3A_V1](INTEGRATION_3A_V1.md). Resta la ejecución final desde un commit limpio y publicar su evidencia/continuidad. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
 
 ## Fuentes técnicas consultadas
 

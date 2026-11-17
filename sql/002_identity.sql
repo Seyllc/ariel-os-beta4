@@ -14,6 +14,13 @@ CREATE TABLE work_fixture.contexts (
   active boolean NOT NULL DEFAULT true,
   units jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(units)='object')
 );
+-- Synthetic evidence oracle, seeded only by the test administrator. Not an event inbox.
+CREATE TABLE work_fixture.attestations (
+  source_ref uuid PRIMARY KEY,
+  scope_id uuid NOT NULL REFERENCES work_fixture.contexts,
+  reference_normalized text NOT NULL,
+  evidence_kind text NOT NULL CHECK(evidence_kind='explicit_attestation')
+);
 CREATE TABLE identity_private.entities (
   entity_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   scope_id uuid NOT NULL,
@@ -78,7 +85,7 @@ CREATE TABLE identity_private.alias_history (
   PRIMARY KEY(alias_id,version)
 );
 RESET ROLE;
-GRANT SELECT ON work_fixture.contexts TO b4_exec;
+GRANT SELECT ON work_fixture.contexts,work_fixture.attestations TO b4_exec;
 GRANT SELECT,INSERT,UPDATE ON ALL TABLES IN SCHEMA identity_private TO b4_exec;
 DO $$ DECLARE t text; BEGIN
   FOREACH t IN ARRAY ARRAY['entities','aliases','proposals','proposal_sources','requests','alias_history'] LOOP
@@ -90,6 +97,10 @@ END $$;
 ALTER TABLE work_fixture.contexts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE work_fixture.contexts FORCE ROW LEVEL SECURITY;
 CREATE POLICY contextual ON work_fixture.contexts TO b4_exec
+  USING (foundation_private.visible(scope_id));
+ALTER TABLE work_fixture.attestations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE work_fixture.attestations FORCE ROW LEVEL SECURITY;
+CREATE POLICY contextual ON work_fixture.attestations TO b4_exec
   USING (foundation_private.visible(scope_id));
 GRANT CREATE ON SCHEMA identity,identity_private,work_fixture TO b4_exec;
 SET ROLE b4_exec;
@@ -153,11 +164,14 @@ CREATE FUNCTION work_fixture.lock_change() RETURNS trigger
 LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
  PERFORM pg_advisory_xact_lock(347031);
- IF TG_OP='UPDATE' THEN NEW.version:=OLD.version+1; END IF;
+ IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+ IF TG_OP='UPDATE' AND TG_TABLE_NAME='contexts' THEN NEW.version:=OLD.version+1; END IF;
  RETURN NEW;
 END $$;
 RESET ROLE;
-CREATE TRIGGER lock_context_change BEFORE INSERT OR UPDATE ON work_fixture.contexts
+CREATE TRIGGER lock_context_change BEFORE INSERT OR UPDATE OR DELETE ON work_fixture.contexts
+ FOR EACH ROW EXECUTE FUNCTION work_fixture.lock_change();
+CREATE TRIGGER lock_attestation_change BEFORE INSERT OR UPDATE OR DELETE ON work_fixture.attestations
  FOR EACH ROW EXECUTE FUNCTION work_fixture.lock_change();
 SET ROLE b4_exec;
 

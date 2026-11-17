@@ -13,13 +13,18 @@ def new_id():
     return str(uuid.uuid4())
 
 
-def propose(db,ref,scope=S706,role='agent_a',evidence='explicit_attestation',request=None,source=None):
-    return db.call('identity.propose',ref,scope,PURPOSE,source or new_id(),evidence,request or new_id(),role=role)
+def propose(db,ref,scope=S706,role='agent_a',evidence='explicit_attestation',request=None,source=None,register=True):
+    source=source or new_id()
+    if evidence=='explicit_attestation' and register:
+        safe=ref.replace("'","''")
+        db.sql(f"INSERT INTO work_fixture.attestations VALUES('{source}','{scope}',identity_private.normalize('{safe}'),'explicit_attestation') ON CONFLICT DO NOTHING;")
+    return db.call('identity.propose',ref,scope,PURPOSE,source,evidence,request or new_id(),role=role)
 
 
 def fixture(db):
     for scope in [S701,S706,OTHER,HIDDEN]:
-        db.sql(f"INSERT INTO work_fixture.contexts(scope_id,site_id,building_id) VALUES('{scope}',gen_random_uuid(),gen_random_uuid());")
+        site='10000000-0000-4000-8000-000000000001' if scope in [S701,S706] else new_id()
+        db.sql(f"INSERT INTO work_fixture.contexts(scope_id,site_id,building_id) VALUES('{scope}','{site}',gen_random_uuid());")
     for scope,labels in [(S701,['701A','701B']), (S706,['706A','706D']), (OTHER,['706F']), (HIDDEN,['Sensitive-Sentinel'])]:
         for label in labels:
             eid=new_id()

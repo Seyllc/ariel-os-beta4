@@ -97,8 +97,11 @@ BEGIN
    RETURN identity_private.remember('execute',p_request,p_scope,args,
      jsonb_build_object('contract_version',1,'result','IDENTITY_DENIED','reason','PRECONDITION_CHANGED'));
  END IF;
- SELECT source_event_id INTO source_id FROM identity_private.proposal_sources
-   WHERE proposal_id=p_proposal AND evidence_kind='explicit_attestation' ORDER BY source_event_id LIMIT 1;
+ SELECT ps.source_event_id INTO source_id FROM identity_private.proposal_sources ps
+   JOIN work_fixture.attestations ev ON ev.source_ref=ps.source_event_id AND ev.scope_id=ps.scope_id
+     AND ev.reference_normalized=p.normalized AND ev.evidence_kind=ps.evidence_kind
+   WHERE ps.proposal_id=p_proposal AND ps.evidence_kind='explicit_attestation'
+   ORDER BY ps.source_event_id LIMIT 1;
  IF source_id IS NULL THEN RETURN jsonb_build_object('contract_version',1,'result','IDENTITY_PENDING','reason','INSUFFICIENT_EVIDENCE'); END IF;
  IF p_decision IS NOT NULL THEN
    SELECT * INTO d FROM foundation_private.identity_decisions WHERE decision_id=p_decision
@@ -147,7 +150,7 @@ CREATE FUNCTION identity.correct_alias(p_alias uuid,p_scope uuid,p_purpose text,
  p_expected_version integer,p_source uuid,p_request uuid) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE a identity_private.aliases; c work_fixture.contexts; args jsonb; response jsonb; norm text;
- target uuid; pid uuid; key jsonb; auth_policy uuid; policy_ver integer;
+ target uuid; targets uuid[]; pid uuid; key jsonb; auth_policy uuid; policy_ver integer;
 BEGIN
  PERFORM foundation_private.enter();
  auth_policy:=foundation_private.policy('identity','correct_alias',p_scope,p_purpose);
@@ -163,8 +166,9 @@ BEGIN
  SELECT * INTO c FROM work_fixture.contexts WHERE scope_id=p_scope AND active;
  IF NOT FOUND THEN RETURN identity_private.neutral(); END IF;
  norm:=identity_private.normalize(p_spelling);
- SELECT entity_id INTO target FROM identity_private.aliases WHERE scope_id=p_scope AND normalized=norm AND entity_id<>a.entity_id LIMIT 1;
- IF target IS NOT NULL OR (norm<>a.normalized AND (c.units->>norm IS DISTINCT FROM a.entity_id::text)) THEN
+ SELECT array_agg(DISTINCT entity_id) INTO targets FROM identity_private.aliases WHERE scope_id=p_scope AND normalized=norm AND entity_id<>a.entity_id;
+ target:=CASE WHEN cardinality(targets)=1 THEN targets[1] ELSE NULL END;
+ IF COALESCE(cardinality(targets),0)>0 OR (norm<>a.normalized AND (c.units->>norm IS DISTINCT FROM a.entity_id::text)) THEN
    IF foundation_private.policy('identity','propose',p_scope,p_purpose) IS NULL THEN RETURN identity_private.neutral(); END IF;
    key:=jsonb_build_array(1,'identity',p_scope,p_purpose,'review_reference',norm,c.version,a.entity_id,target);
    INSERT INTO identity_private.proposals(proposal_key,scope_id,purpose,intent,reference,normalized,work_version,from_entity,to_entity)

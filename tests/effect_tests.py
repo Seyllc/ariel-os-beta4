@@ -53,6 +53,9 @@ def run(db):
     db.test('T2C-06',autonomous)
 
     def outside_scope():
+        a=db.call('work_fixture.read_context',S701,PURPOSE)
+        b=db.call('work_fixture.read_context',S706,PURPOSE)
+        assert a['site_id']==b['site_id'] and a['building_id']!=b['building_id']
         p=propose(db,'706-no-authority',S706)
         assert execute(db,p)['result']=='IDENTITY_PENDING'
         assert count(db,'706-no-authority',S706)==0
@@ -236,3 +239,59 @@ def run(db):
         db.sql('DROP FUNCTION identity.rls_probe(); DROP FUNCTION identity.rls_write_probe();')
         return 'private ACLs, no PUBLIC EXECUTE/BYPASSRLS, forced RLS filters hidden rows and rejects cross-scope UPDATE WITH CHECK'
     db.test('SEC-privileges-RLS',permissions_and_rls)
+
+    def evidence_authority():
+        forged=propose(db,'701-fabricated-evidence',S701,register=False)
+        assert execute(db,forged)['reason']=='INSUFFICIENT_EVIDENCE'
+        assert count(db,'701-fabricated-evidence')==0
+        other_source=db.sql("SELECT source_ref FROM work_fixture.attestations WHERE reference_normalized='701-autonomous';")
+        wrong=propose(db,'701-wrong-evidence-target',S701,source=other_source,register=False)
+        assert execute(db,wrong)['reason']=='INSUFFICIENT_EVIDENCE'
+        valid_source=new_id()
+        p=propose(db,'701-withdrawn-evidence',S701,source=valid_source)
+        db.sql(f"DELETE FROM work_fixture.attestations WHERE source_ref='{valid_source}';")
+        assert execute(db,p)['reason']=='INSUFFICIENT_EVIDENCE'
+        db.denied("INSERT INTO work_fixture.attestations VALUES(gen_random_uuid(),"
+                  f"'{S701}','701-fabricated-evidence','explicit_attestation');")
+        assert db.sql("SELECT has_table_privilege('b4_exec','work_fixture.attestations','INSERT,UPDATE,DELETE,TRUNCATE');")=='f'
+        return 'client evidence classification is insufficient: synthetic oracle must bind source, scope and reference; no client writes'
+    db.test('SEC-evidence-provenance',evidence_authority)
+
+    def read_revocation():
+        p,req,original=state['applied']
+        policy=db.sql(f"SELECT policy_id FROM foundation_private.capabilities c JOIN foundation_private.actors a USING(actor_id) WHERE a.db_role='agent_a' AND operation='read' AND scope_id='{S706}' AND NOT revoked;")
+        db.call('foundation.revoke_capability',policy,role='owner')
+        assert execute(db,p,request=req,decision=p['decision_ref'])['result']=='UNAVAILABLE_OR_RESTRICTED'
+        assert db.call('identity.get_proposal',p['proposal_id'],S706,PURPOSE)['result']=='UNAVAILABLE_OR_RESTRICTED'
+        assert execute(db,p,role='agent_b',decision=p['decision_ref'])==original
+        db.grant('read',S706)
+        return 'cached receipt and shared proposal cannot bypass current read permission; independently authorized actor still has access'
+    db.test('SEC-replay-after-read-revocation',read_revocation)
+
+    def confirm_idempotency():
+        p=propose(db,'706-confirm-once',S706)
+        req=new_id()
+        expiry=db.sql("SELECT (clock_timestamp()+interval '1 hour')::text;")
+        stmt=f"SELECT foundation.confirm_identity('{p['proposal_id']}','{S706}','{PURPOSE}',1,'{req}',true,'{expiry}');"
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            a=pool.submit(db.sql,stmt,'owner')
+            b=pool.submit(db.sql,stmt,'owner')
+            ra,rb=json.loads(a.result()),json.loads(b.result())
+        assert ra==rb and ra['state']=='AUTHORIZED'
+        assert db.sql(f"SELECT count(*) FROM foundation_private.identity_decisions WHERE proposal_id='{p['proposal_id']}';")=='1'
+        assert confirm(db,p)['reason']=='STALE_OR_UNSUPPORTED'
+        assert execute(db,ra,decision=ra['decision_ref'])['result']=='IDENTITY_APPLIED'
+        return 'concurrent owner confirmation retries yield one decision; stale independent confirmation cannot decide twice'
+    db.test('SEC-confirmation-idempotency',confirm_idempotency)
+
+    def same_request_concurrent():
+        p=propose(db,'701-same-request',S701)
+        req=new_id()
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            a=pool.submit(execute,db,p,'agent_a',req)
+            b=pool.submit(execute,db,p,'agent_a',req)
+            ra,rb=a.result(),b.result()
+        assert ra==rb and count(db,'701-same-request')==1
+        assert db.sql(f"SELECT count(*) FROM identity_private.requests WHERE request_id='{req}';")=='1'
+        return 'two concurrent executions of identical actor/request produce one committed mutation and one request receipt'
+    db.test('SEC-same-request-concurrency',same_request_concurrent)
