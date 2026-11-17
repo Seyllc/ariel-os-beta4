@@ -48,7 +48,8 @@ identity.get_proposal(proposal uuid, scope uuid, purpose text) -> jsonb
 
 foundation.confirm_identity(proposal uuid, scope uuid, purpose text,
     expected_version integer, request uuid, approve boolean,
-    expires timestamptz) -> jsonb                      [solo propietario]
+    expires timestamptz, attested_reference text DEFAULT NULL) -> jsonb
+                                                         [solo propietario]
 foundation.revoke_decision(decision uuid) -> jsonb      [solo propietario]
 identity.confirm_or_execute(proposal uuid, scope uuid, purpose text,
     expected_version integer, request uuid,
@@ -79,17 +80,19 @@ Propuestas: `OPEN → AUTHORIZED → APPLIED`, `OPEN → APPLIED` bajo B+ vigent
 
 `get_proposal` devuelve estado/versión actual. `propose` devuelve recibo de la llamada: replay puede conservar el estado que tenía cuando se aceptó, por lo que no reemplaza get_proposal. `source_event_refs` solo expone los vínculos aportados por el actor actual, aunque la propuesta sea compartida. No hay API de catálogo general, lectura de fuentes sensibles o auditoría indiscriminada.
 
-## 5. Confirmación, evidencia y revalidación
+## 5. Confirmación, evidencia y revalidación — B4-D13
 
-`confirm_identity` solo acepta la sesión autenticada del propietario. Registra una decisión de alcance exacto, cambia a AUTHORIZED/REJECTED e incrementa versión; no crea entidad. Su expiración debe estar en el futuro y dentro de 24 horas. Ese límite es una elección física propuesta para el laboratorio. Un retry debe conservar **todos** los argumentos, incluida la fecha absoluta de expiración.
+**Dos rutas de evidencia (aprobadas por el propietario).** Permiso para actuar, evidencia de existencia y existencia operativa en Work son afirmaciones distintas. La suite histórica del commit `ef1afb8` **no prueba esta revisión posterior**.
 
-Para ejecutar con aprobación, presentar el `decision_ref` devuelto y la nueva versión de propuesta. El servidor valida que la decisión exista en Foundation, corresponda a la misma propuesta/versión/ámbito/finalidad, esté aprobada, no revocada y no caducada. Presentar un UUID o afirmar `owner=true` no acredita aprobación. Sin decision_ref, solo una política B+ específica permite el efecto; falta de autorización mantiene pendiente.
+**Confirmación humana:** `foundation.confirm_identity` continúa exigiendo la sesión PostgreSQL autenticada del propietario y una decisión exacta para proposal_id, scope, purpose y expected_version. El octavo argumento opcional `attested_reference` debe contener el referente que el propietario **afirma expresamente que existe**. Se comprueba su coincidencia normalizada con la propuesta; se conserva el texto original en Foundation. Una aprobación `approve=true` sin ese dato devuelve `IDENTITY_PENDING / EXPLICIT_OWNER_ATTESTATION_REQUIRED` sin registrar decisión terminal, para permitir una confirmación posterior. Una referencia distinta se rechaza. Una denegación `approve=false` no debe incluir testimonio de existencia. La duración máxima de 24 horas sigue siendo una elección física de laboratorio, no una política de producción aprobada.
 
-**La clasificación de evidencia del cliente no basta.** Para crear una identidad se exige una fuente de tipo `explicit_attestation` vinculada a la propuesta **y** una coincidencia en el oráculo sintético `work_fixture.attestations` por source_ref, scope y referente normalizado. Solo el administrador del fixture lo carga; agentes y ejecutor tienen únicamente SELECT. Referencias falsas, correspondientes a otro objetivo o retiradas no autorizan efectos, aun con política B+.
+**Ejecución humana (`decision_ref`):** la función comprueba una decisión real, aprobada, no revocada ni caducada, referida a la misma propuesta/versión/ámbito/finalidad. La afirmación de existencia de esa decisión debe coincidir con el referente de la propuesta; la fuente de evidencia es el propio `decision_id`, con `evidence_kind=owner_reported` y `evidence_ref=decision_id` en el recibo. Esto es **un hecho reportado por el propietario**, nunca existencia física verificada. La decisión no puede otorgar poderes B+ al ejecutor.
 
-Este oráculo contiene solo referencias UUID y precondiciones sintéticas; no captura eventos, payloads ni fuentes reales. No verifica el mundo físico. 3AB deberá integrar, bajo su propia autoridad/contrato, evidencia de sus entradas sintéticas capturadas: no copiar una etiqueta libre del cliente para fingir procedencia. Reemplazar este adaptador por uno real queda fuera de 3A.
+**Ejecución autónoma B+ (sin `decision_ref`):** exige `identity/create_unit` válido, además de read/execute/context_read para el mismo actor/scope/purpose. Una `explicit_attestation` de la propuesta debe coincidir en el oráculo sintético de solo lectura `work_fixture.attestations` por source_ref, scope y referente normalizado. Agentes y ejecutor no tienen escritura en ese oráculo. El cliente no puede convertir una etiqueta libre en evidencia. El recibo conserva `evidence_kind=explicit_attestation` y `evidence_ref=source_ref`.
 
-Una creación de Identity no escribe Work ni certifica que una unidad física exista. `work_registered` solo vale como observación de la versión Work incluida y compara el ID, no solo el alias. El consumidor debe consultar su propia autoridad Work antes de cualquier efecto de dominio.
+**Invariantes de ambas rutas:** permiso de ejecución y lectura vigente, identidad y Work versionados, no ambigüedad/duplicados, transacción, concurrencia, revocación, revalidación e idempotencia. `AUTHORIZED` no es `APPLIED`; `IDENTITY_APPLIED` no equivale a aplicación de un evento Work. La entidad local conserva `source_ref`, y el recibo distingue su tipo de fuente. No se escriben registros operativos Work.
+
+**Compatibilidad:** se conserva la versión SQL de respuestas `contract_version=1`, con octavo argumento opcional para clientes de siete argumentos. Pero `approve=true` sin afirmación humana ya no genera decisión ejecutable: es un cambio intencional del comportamiento y **requiere ejecutar las pruebas de regresión antes del merge**. No se ha probado Supabase Auth/JWT/Data API, ni un adaptador de evidencia real. El fixture solo verifica referencias sintéticas, no el mundo físico.
 
 ## 6. Idempotencia y concurrencia demostradas
 
