@@ -1,5 +1,9 @@
 # CODEX — Tramo 3AB: ciclo mínimo de vida del evento (PREPARADO; NO EJECUTAR)
 
+
+> **Actualización posterior a PR #10 (2026-11-17):** el propietario **autorizó desarrollar y publicar únicamente el código sintético de 3AB** en rama/PR aparte. 3A fue fusionado en `c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50` por autorización expresa, **aunque B4-D13 sigue sin pruebas ejecutadas**. Los bloqueos de ejecución del brief histórico siguen vigentes **para aplicar SQL, probar, desplegar o fusionar**, no impiden preparar código sin ejecutarlo. Véase [contrato borrador de 3AB](INTEGRATION_3AB_DRAFT.md). Todos los T3AB/T2C de 3AB permanecen **NOT RUN**.
+
+
 **Fecha:** 2026-11-14 · **Estado:** [PREPARED] · **Autorización:** PENDIENTE.
 **Dependencia:** Tramo **3A — Foundation + Identity**, verificado con pruebas ejecutadas, revisado e integrado a `main` por decisión explícita del propietario.
 **Documentos rectores:** `CORE.md`, `AGENTS.md`, `DECISIONS.md`, `FUNCTIONAL_REQUIREMENTS.md` (especialmente FR-ING/FR-ID/FR-AUT/FR-CON), `ARCHITECTURE.md`, `IDENTITY_2C.md`, `CODEX_3A_START.md`, `ROADMAP.md`, `SOURCES.md`, `HANDOFF.md`.
