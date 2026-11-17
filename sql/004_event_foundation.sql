@@ -27,12 +27,12 @@ ALTER TABLE foundation_private.capabilities
 ALTER TABLE foundation_private.capabilities
   ADD CONSTRAINT b4_3ab_operations
     CHECK (operation IN ('read','propose','execute','create_unit','correct_alias',
-      'context_read','event_read','event_ingest','event_process','event_apply','event_recover')),
+      'context_read','event_read','event_ingest','event_process','event_apply','event_recover','unit_register')),
   ADD CONSTRAINT b4_3ab_domain_operations
     CHECK ((domain='identity' AND operation IN
        ('read','propose','execute','create_unit','correct_alias'))
       OR (domain='work' AND operation IN
-       ('context_read','event_read','event_ingest','event_process','event_apply','event_recover')));
+       ('context_read','event_read','event_ingest','event_process','event_apply','event_recover','unit_register')));
 
 CREATE SCHEMA event_private AUTHORIZATION b4_store;
 CREATE SCHEMA event_runtime AUTHORIZATION b4_store;
@@ -77,9 +77,11 @@ CREATE TABLE event_private.events (
   CHECK ((technical_state='DONE') = COALESCE(semantic_result IN ('APPLIED','REJECTED'),false)),
   CHECK (technical_state NOT IN ('RETRYING','INCIDENT','RECEIVED','PROCESSING')
     OR semantic_result IS NULL),
-  CHECK (technical_state<>'WAITING' OR semantic_result='AWAITING_CONFIRMATION'),
-  CHECK (technical_state<>'PROCESSING' OR
-    (claim_token IS NOT NULL AND claimed_by IS NOT NULL AND lease_expires_at IS NOT NULL))
+  CHECK ((technical_state='WAITING') = COALESCE(semantic_result='AWAITING_CONFIRMATION',false)),
+  CHECK ((technical_state='PROCESSING' AND claim_token IS NOT NULL AND
+           claimed_by IS NOT NULL AND lease_expires_at IS NOT NULL)
+       OR (technical_state<>'PROCESSING' AND claim_token IS NULL AND
+           claimed_by IS NULL AND lease_expires_at IS NULL))
 );
 CREATE INDEX event_pending ON event_private.events
   (scope_id,purpose,technical_state,lease_expires_at,next_retry_at);
