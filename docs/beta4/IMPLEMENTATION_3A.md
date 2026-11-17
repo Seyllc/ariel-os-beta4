@@ -27,9 +27,17 @@ El adaptador `work_fixture.read_context` solo lee estructura sintética de otra 
 
 Comando: `python scripts/run_3a.py --stage m2 --report docs/beta4/evidence/3a-m2.json`. Pruebas ejecutadas: T2C-01/02/03/13/14, propuesta concurrente compartida y replay/conflicto de request; T2C-04/05 **PARTIAL**, solo estado local y referencias sintéticas. Se corrigió una ambigüedad entre variable PL/pgSQL y alias de tabla detectada por la primera ejecución T2C-01; la prueba se volvió a ejecutar. No atribuir a M2 los efectos ni las carreras de revocación pendientes de M3.
 
+## M3 Efectos locales y seguridad
+
+`sql/003_identity_effects.sql`: Foundation registra confirmaciones auténticas del propietario y permite revocarlas. Identity conserva AUTHORIZED sin crear entidad; la ejecución revalida permisos actuales, decisión/política y versión Work. Recibos IDENTITY_APPLIED son locales; Work no se modifica. Dedupe y receipt/request/alias/entidad se confirman en una transacción. Correcciones ortográficas conservan ID/historia; cambio hacia otro referente abre una propuesta de revisión que este MVP no puede ejecutar.
+
+La primera suite M3 detectó un fallo del laboratorio: initdb había permitido `trust` para loopback, así que una contraseña incorrecta no era rechazada. Se eliminó el contenedor, se corrigió el runner con `--auth-host=scram-sha-256 --auth-local=scram-sha-256` y se añadió una aserción sobre **todas** las reglas HBA, además del login negativo. Los reportes históricos M1/M2 no acreditan validación de contraseña; la suite completa posterior reemplaza esa evidencia de autenticación. No se amplió ningún privilegio para corregirlo.
+
+Suite completa M3 ejecutada correctamente tras la corrección: T2C-01–15 (04/05/10/11/12 PARTIAL por eventos de 3AB), tres comprobaciones Foundation, dos adicionales M2 y cuatro de seguridad. Las carreras se ejecutan con sesiones PostgreSQL simultáneas y se observa el lock concedido/en espera usando pg_locks/pg_stat_activity: revocación primero impide el nuevo efecto; efecto primero confirma antes de revocación; una confirmación no permite ejecutar después de revocar la capacidad de ejecución. El fallo de alias inyectado revierte entidad/receipt/request; al retirarlo, el mismo request aplica una sola vez. Sin workers ni ciclo de eventos.
+
 ## Pendientes
 
-M3 efectos/carreras y M4 suite/contrato de consumo para 3AB. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
+M4 revisión final, evidencia con commit y contrato de consumo para 3AB. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
 
 ## Fuentes técnicas consultadas
 

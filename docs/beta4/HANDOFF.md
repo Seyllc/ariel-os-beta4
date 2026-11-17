@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado:** 2026-11-17, America/Chicago. **Estado:** Tramos 1/2A/2B/2C y briefs 3A/3AB integrados. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257` (incluye PR #9). **3A EN CURSO: preflight, M1 Foundation y M2 Identity ejecutados y probados en su alcance.** Rama de continuidad: `impl/tramo-3a-foundation-identity`. [Evidencia reproducible](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B no autorizados; sin consultas ni modificaciones a Beta 3/SSPM-OS en esta sesión.
+**Actualizado:** 2026-11-17, America/Chicago. **Estado:** Tramos 1/2A/2B/2C y briefs 3A/3AB integrados. Main verificado `c71f344fead360780b6a387a80d211aa5a15d257` (incluye PR #9). **3A EN CURSO: M1–M3 ejecutados y probados; pendiente M4 y revisión final.** Rama de continuidad: `impl/tramo-3a-foundation-identity`. [Evidencia reproducible](evidence/2026-11-17-tramo3a-preflight.md). 3AB/3B no autorizados; sin consultas ni modificaciones a Beta 3/SSPM-OS en esta sesión.
 
 ## 1. Qué quedó hecho y verificado
 
@@ -79,7 +79,7 @@
 
 ## 3. Siguiente paso exacto
 
-**Actualización de reanudación:** continuar M3 efectos locales en esta misma rama/PR #10; luego M4. El preflight anterior ya pasó y M1 está implementado; revisar IMPLEMENTATION_3A y el último checkpoint antes de repetir trabajo. Los pasos históricos siguientes conservan límites y procedimiento de recuperación.
+**Actualización de reanudación:** completar M4 en esta misma rama/PR #10: revisión, evidencia final y contrato 3AB. M3 ya pasó la suite tras corregir la autenticación SCRAM del laboratorio. El preflight anterior ya pasó y M1 está implementado; revisar IMPLEMENTATION_3A y el último checkpoint antes de repetir trabajo. Los pasos históricos siguientes conservan límites y procedimiento de recuperación.
 
 
 1. Inspeccionar estado/diff/commits locales y recuperar referencias remotas; retomar `impl/tramo-3a-foundation-identity` y su PR parcial. Verificar main actual y divergencias sin sobrescribir trabajo. Base de este checkpoint: `c71f344fead360780b6a387a80d211aa5a15d257`. No repetir 1/2A/2B/2C ni recrear la rama.

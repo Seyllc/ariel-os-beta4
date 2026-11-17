@@ -95,7 +95,8 @@ class Lab:
         self.cid=self.cmd(['run','--detach','--rm','--pull=never', '--name','ariel-b4-3a-'+uuid.uuid4().hex[:12],
             '--label','ariel.scope=tramo3a','--network','none',
             '--tmpfs','/var/lib/postgresql/data:rw,noexec,nosuid,size=256m',
-            '-e','POSTGRES_PASSWORD','-e','POSTGRES_DB=ariel_3a',IMAGE],env=env).stdout.strip()
+            '-e','POSTGRES_PASSWORD','-e','POSTGRES_DB=ariel_3a',
+            '-e','POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256',IMAGE],env=env).stdout.strip()
         try:
             for _ in range(60):
                 r=self.cmd(['exec',self.cid,'pg_isready','-U','postgres','-d','ariel_3a'],check=False)
@@ -109,6 +110,9 @@ class Lab:
                 raise RuntimeError('PostgreSQL did not become ready')
             assert 170000 <= int(self.sql("SHOW server_version_num;")) < 180000
             self.meta['postgres']=self.sql('SELECT version();')
+            auth=json.loads(self.sql("SELECT json_agg(DISTINCT auth_method) FROM pg_hba_file_rules;"))
+            assert auth==['scram-sha-256'], 'Every HBA rule must require SCRAM authentication'
+            self.meta['authentication_methods']=auth
             inspect=json.loads(self.cmd(['inspect',self.cid]).stdout)[0]
             assert inspect['HostConfig']['NetworkMode']=='none'
             assert not inspect['HostConfig']['PortBindings'] and not inspect['Mounts']

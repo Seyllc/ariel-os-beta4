@@ -16,6 +16,12 @@ def run(db):
     db.test('M1-context-revocation',authorization)
 
     def spoof():
+        original=db.passwords['agent_a']
+        try:
+            db.passwords['agent_a']='wrong-synthetic-password'
+            assert db.sql('SELECT 1;','agent_a',check=False).returncode!=0
+        finally:
+            db.passwords['agent_a']=original
         db.denied("SET ROLE owner;")
         db.denied("SET SESSION AUTHORIZATION owner;")
         db.denied("SET ROLE b4_exec;")
