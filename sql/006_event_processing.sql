@@ -181,6 +181,13 @@ BEGIN
       answer:=event_private.view_event(e.event_id);
       RETURN event_private.remember('complete',p_request,p_scope,p_purpose,args,answer);
     END IF;
+    -- Identity approval does not confer Work structural authority.
+    IF foundation_private.policy('work','unit_register',e.scope_id,e.purpose) IS NULL THEN
+      PERFORM event_private.operational_issue(e.event_id,e.scope_id,e.purpose,
+        'WORK_UNIT_REGISTRATION_NOT_AUTHORIZED',e.attempts,'owner_review_work_capability');
+      answer:=event_private.view_event(e.event_id);
+      RETURN event_private.remember('complete',p_request,p_scope,p_purpose,args,answer);
+    END IF;
     -- Simulated Work-only registration; the existing fixture trigger versions it.
     UPDATE work_fixture.contexts SET units=jsonb_set(units,ARRAY[e.normalized],
       to_jsonb(canonical::text),true)
