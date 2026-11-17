@@ -74,7 +74,7 @@ CREATE TABLE event_private.events (
   received_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   touched_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   UNIQUE(scope_id,source_ref),
-  CHECK ((technical_state='DONE') = (semantic_result IN ('APPLIED','REJECTED'))),
+  CHECK ((technical_state='DONE') = COALESCE(semantic_result IN ('APPLIED','REJECTED'),false)),
   CHECK (technical_state NOT IN ('RETRYING','INCIDENT','RECEIVED','PROCESSING')
     OR semantic_result IS NULL),
   CHECK (technical_state<>'WAITING' OR semantic_result='AWAITING_CONFIRMATION'),
