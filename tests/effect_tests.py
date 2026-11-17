@@ -9,10 +9,14 @@ def execute(db,p,role='agent_a',request=None,decision=None):
                    p['version'],request or new_id(),decision,role=role)
 
 
-def confirm(db,p,approve=True,request=None):
+def confirm(db,p,approve=True,request=None,attest=True):
+    # The owner must affirm the precise proposal reference; approve alone is not evidence.
+    reference=(db.sql(f"SELECT reference FROM identity_private.proposals "
+                      f"WHERE proposal_id='{p['proposal_id']}';") if approve and attest else None)
+    claim='NULL' if reference is None else "'" + reference.replace("'", "''") + "'"
     return json.loads(db.sql("SELECT foundation.confirm_identity("
         f"'{p['proposal_id']}','{p['scope_id']}','{PURPOSE}',{p['version']},'{request or new_id()}',"
-        f"{str(approve).lower()},clock_timestamp()+interval '1 hour');",'owner'))
+        f"{str(approve).lower()},clock_timestamp()+interval '1 hour',{claim});",'owner'))
 
 
 def count(db,ref,scope=S701):
@@ -105,6 +109,7 @@ def run(db):
         assert approved['state']=='AUTHORIZED' and count(db,'706-authentic',S706)==0
         r=execute(db,approved,decision=approved['decision_ref'])
         assert r['result']=='IDENTITY_APPLIED' and r['authority_kind']=='owner_decision'
+        assert r['evidence_kind']=='owner_reported' and r['evidence_ref']==approved['decision_ref']
         other=propose(db,'706-wrong-decision',S706)
         assert execute(db,other,decision=approved['decision_ref'])['reason']=='INVALID_DECISION'
         assert count(db,'706-wrong-decision',S706)==0
@@ -195,7 +200,7 @@ def run(db):
         p=propose(db,'706-confirm-revoke',S706)
         policy=db.sql(f"SELECT policy_id FROM foundation_private.capabilities c JOIN foundation_private.actors a USING(actor_id) WHERE a.db_role='agent_a' AND operation='execute' AND scope_id='{S706}' AND NOT revoked;")
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
-            cf=pool.submit(db.sql,f"BEGIN; SELECT foundation.confirm_identity('{p['proposal_id']}','{S706}','{PURPOSE}',1,'{new_id()}',true,clock_timestamp()+interval '1 hour'); SELECT pg_sleep(3); COMMIT;",'owner',app='confirm-holds')
+            cf=pool.submit(db.sql,f"BEGIN; SELECT foundation.confirm_identity('{p['proposal_id']}','{S706}','{PURPOSE}',1,'{new_id()}',true,clock_timestamp()+interval '1 hour','706-confirm-revoke'); SELECT pg_sleep(3); COMMIT;",'owner',app='confirm-holds')
             wait_activity(db,'confirm-holds')
             rv=pool.submit(db.sql,f"SELECT foundation.revoke_capability('{policy}');",'owner',app='revoke-execution')
             wait_activity(db,'revoke-execution',True)
@@ -272,7 +277,7 @@ def run(db):
         p=propose(db,'706-confirm-once',S706)
         req=new_id()
         expiry=db.sql("SELECT (clock_timestamp()+interval '1 hour')::text;")
-        stmt=f"SELECT foundation.confirm_identity('{p['proposal_id']}','{S706}','{PURPOSE}',1,'{req}',true,'{expiry}');"
+        stmt=f"SELECT foundation.confirm_identity('{p['proposal_id']}','{S706}','{PURPOSE}',1,'{req}',true,'{expiry}','706-confirm-once');"
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             a=pool.submit(db.sql,stmt,'owner')
             b=pool.submit(db.sql,stmt,'owner')
@@ -295,3 +300,43 @@ def run(db):
         assert db.sql(f"SELECT count(*) FROM identity_private.requests WHERE request_id='{req}';")=='1'
         return 'two concurrent executions of identical actor/request produce one committed mutation and one request receipt'
     db.test('SEC-same-request-concurrency',same_request_concurrent)
+
+    def owner_explicit_attestation():
+        # This reference has no synthetic oracle attestation.
+        p=propose(db,'706-owner-reported-unit',S706,evidence='unspecified',register=False)
+        assert db.sql("SELECT count(*) FROM work_fixture.attestations "
+                      "WHERE reference_normalized='706-owner-reported-unit';")=='0'
+        generic=json.loads(db.sql("SELECT foundation.confirm_identity("
+            f"'{p['proposal_id']}','{S706}','{PURPOSE}',{p['version']},'{new_id()}',"
+            "true,clock_timestamp()+interval '1 hour');",'owner'))
+        assert generic['result']=='IDENTITY_PENDING'
+        assert generic['reason']=='EXPLICIT_OWNER_ATTESTATION_REQUIRED'
+        assert db.call('identity.get_proposal',p['proposal_id'],S706,PURPOSE)['state']=='OPEN'
+        assert db.sql(f"SELECT count(*) FROM foundation_private.identity_decisions "
+                      f"WHERE proposal_id='{p['proposal_id']}';")=='0'
+        db.denied("SELECT foundation.confirm_identity("
+            f"'{p['proposal_id']}','{S706}','{PURPOSE}',{p['version']},'{new_id()}',"
+            "true,clock_timestamp()+interval '1 hour','706-wrong-reference');",role='owner')
+        db.denied("SELECT foundation.confirm_identity("
+            f"'{p['proposal_id']}','{S706}','{PURPOSE}',{p['version']},'{new_id()}',"
+            "true,clock_timestamp()+interval '1 hour','706-owner-reported-unit');",role='agent_a')
+        approved=confirm(db,p)
+        wrong_scope=db.call('identity.confirm_or_execute',p['proposal_id'],S701,PURPOSE,
+                            approved['version'],new_id(),approved['decision_ref'])
+        assert wrong_scope['result']=='UNAVAILABLE_OR_RESTRICTED'
+        r=execute(db,approved,decision=approved['decision_ref'])
+        assert r['result']=='IDENTITY_APPLIED' and r['authority_kind']=='owner_decision'
+        assert r['evidence_kind']=='owner_reported' and r['evidence_ref']==approved['decision_ref']
+        assert db.sql(f"SELECT source_ref FROM identity_private.entities "
+                      f"WHERE entity_id='{r['entity_id']}';")==approved['decision_ref']
+        assert not r['work_registered'] and count(db,'706-owner-reported-unit',S706)==1
+        assert db.sql(f"SELECT owner_attested_reference FROM foundation_private.identity_decisions "
+                      f"WHERE decision_id='{approved['decision_ref']}';")=='706-owner-reported-unit'
+        assert execute(db,approved,decision=approved['decision_ref'])==r
+        assert count(db,'706-owner-reported-unit',S706)==1
+        revoked=confirm(db,propose(db,'706-revoked-owner-claim',S706,evidence='unspecified',register=False))
+        db.call('foundation.revoke_decision',revoked['decision_ref'],role='owner')
+        assert execute(db,revoked,decision=revoked['decision_ref'])['reason']=='INVALID_DECISION'
+        assert count(db,'706-revoked-owner-claim',S706)==0
+        return 'authenticated owner claim creates once without B+ oracle; generic, wrong target and forged claim blocked'
+    db.test('SEC-owner-explicit-attestation',owner_explicit_attestation)
