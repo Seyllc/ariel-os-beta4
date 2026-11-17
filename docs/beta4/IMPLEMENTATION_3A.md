@@ -19,9 +19,17 @@ Elección deliberadamente simple: un lock transaccional serializa APIs y revocac
 
 Reproducción: `python scripts/run_3a.py --stage m1 --report work/m1-report.json`. El runner verifica endpoint local, crea siempre una base/contenedor nuevos, usa credenciales efímeras, conecta por loopback dentro del contenedor sin publicar puertos y limpia incluso tras fallos. No acepta una URL de una base existente. Resultados: `M1-context-revocation`, `M1-authentication-boundary`, `M1-validity` ejecutados correctamente; no acreditan todavía la matriz Identity ni carreras entre confirmación y efecto.
 
+## M2 Identity
+
+`sql/002_identity.sql`: referentes y alias contextualizados, resolución con homónimos, ausencia/insuficiencia y opacidad; propuestas compartidas con clave de intención que incluye ámbito, finalidad y versión Work, sin incluir evento ni request; vínculos sintéticos separados e idempotencia de llamada por actor/operación/request. Una clave reutilizada con otro payload se rechaza. Los alias no son globalmente únicos. Tablas privadas con RLS forzada y controles de propósito/operación en las funciones.
+
+El adaptador `work_fixture.read_context` solo lee estructura sintética de otra autoridad. Las APIs Identity no tienen permisos de escritura sobre ella. El fixture administrativo incrementa versión y toma el mismo lock para simular cambios de precondición. Resolver una entidad no significa que Work la haya registrado; `work_registered` compara el ID canónico referenciado por Work, no solo el texto del alias.
+
+Comando: `python scripts/run_3a.py --stage m2 --report docs/beta4/evidence/3a-m2.json`. Pruebas ejecutadas: T2C-01/02/03/13/14, propuesta concurrente compartida y replay/conflicto de request; T2C-04/05 **PARTIAL**, solo estado local y referencias sintéticas. Se corrigió una ambigüedad entre variable PL/pgSQL y alias de tabla detectada por la primera ejecución T2C-01; la prueba se volvió a ejecutar. No atribuir a M2 los efectos ni las carreras de revocación pendientes de M3.
+
 ## Pendientes
 
-M2 Identity, M3 efectos/carreras y M4 suite/contrato de consumo para 3AB. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
+M3 efectos/carreras y M4 suite/contrato de consumo para 3AB. Supabase Auth/JWT/Data API y uso por agentes reales siguen NOT RUN. No implementar evento, watchdog, ingesta ni Work real.
 
 ## Fuentes técnicas consultadas
 
