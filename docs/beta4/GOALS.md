@@ -5,7 +5,7 @@
 >
 > **Prueba de producto P1 [NOT RUN]:** cinco actos (captura por el canal real desde Android, recuperación interagente, ambigüedad legítima, corrección append-only y denegación segura), diez preguntas de referencia preescritas con dos ambiguas y un evento Personal sintético para demostrar generalidad. Fixtures 821C/706A Bracewood y 313 Magnolia, **sin datos reales**.
 >
-> **Ruta de entrega:** F0 entorno seguro y reproducible; F1 captura real; F2 Identity; F3 Work mínimo corregible; F4 MCP/P1; F5 datos reales/cutover **solo con autorización nueva**. El PDF original propone proyecto Supabase nuevo, pero no queda aprobado ni creado por registrar el objetivo. No se modifican Beta 3, Supabase ni el código SQL existente.
+> **Ruta de entrega:** F0 entorno seguro y reproducible; F1 captura real; F2 Identity; F3 Work mínimo corregible; F4 MCP/P1; F5 datos reales/cutover **solo con autorización nueva**. **El propietario aprobó posteriormente un proyecto Supabase propio y dedicado para Beta 4 (P-E2E-01)**, separado de Beta 3; todavía no se ha creado ni autorizado gasto o despliegue. No se modifican Beta 3, Supabase ni el código SQL existente.
 >
 > **Estado confirmado:** PR #10 (3A) ya fusionada en main; corrección B4-D13 **NOT RUN**. PR #11 (3AB) abierta en draft con SQL sintético **NOT RUN**. El documento físico Supabase propone un diseño distinto y no debe confundirse con código ya validado.
 
