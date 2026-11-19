@@ -1,0 +1,54 @@
+name: "F1 · Identity + Work synthetic PG17"
+on:
+  pull_request:
+    paths:
+      - "experiments/f1/**"
+      - "tests/f1/**"
+      - ".github/workflows/f1-vertical-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  f1-vertical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: f1_synthetic_only
+          POSTGRES_DB: ariel_beta4_f1_pilot
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_beta4_f1_pilot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run synthetic F0 and F1 end-to-end assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          docker run --rm --network host \
+            -e PGPASSWORD=f1_synthetic_only \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_beta4_f1_pilot -v ON_ERROR_STOP=1 \
+              -f experiments/f0/foundation.sql \
+              -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
+              -f experiments/f1/identity_work_pilot.sql \
+              -f tests/f1/vertical_pilot_smoke.sql \
+            2>&1 | tee test-artifacts/f1-vertical-pg17.log
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f1-vertical-pg17-log
+          path: test-artifacts/
+          if-no-files-found: warn
