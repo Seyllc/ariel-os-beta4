@@ -21,3 +21,23 @@ Grant inserts in this test are performed by the PostgreSQL fixture administrator
 **Deployment:** NOTHING deployed to project `lgobfwjdtdnbwcarnlil`. These are experiments, not CLI migrations. Beta 3 untouched. Owner's `🟢` authorized continued controlled F0 laboratory development, not hosted deployment or automatic PR merge.
 
 References: [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys), [RLS guide](https://supabase.com/docs/guides/database/postgres/row-level-security), [Auth guidance](https://supabase.com/docs/guides/auth).
+
+## 19-Nov continuation: protected auth canon and Android ingress gate
+
+**Verified new lab revision:** On branch `feat/f0-agent-authorization-20261119`, commit `a0a321d12d12314397c3195607cd230e7567a1bc`, both GitHub CI workflows completed successfully:
+- [Scoped agent authorization PG17 #44628478045](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44628478045): `completed/success`.
+- [Foundation PG17 #44628477544](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44628477544): `completed/success`.
+
+**Change:** Seven new canonical authorization, grant, revocation and access-audit tables now reject statement-level `TRUNCATE` (including `CASCADE`), not just row UPDATE/DELETE. A post-install security test runs *after* all authorization objects exist; it checks effective function/table/sequence permissions for simulated `anon`, `authenticated`, `service_role`, untrusted and gateway roles, and verifies only the gated capture RPC is executable by the gateway.
+
+**Precisely limited assertion:** These tests validate the current synthetic schema under the PostgreSQL 17 GitHub runner. They do **not** fix global default `PUBLIC EXECUTE` grants for future functions; a protected migration owner and post-migration ACL check are still required before Supabase deployment. They do not prove Supabase Auth, network origin, concurrency-safe revocation, or protection from a privileged database administrator disabling triggers.
+
+### ChatGPT Android ingress feasibility — must pass BEFORE committing to custom MCP transport
+
+OpenAI's current help article [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) explicitly says custom MCP server connections are **web only, not mobile**, with full custom MCP access scoped to eligible Business / Enterprise / Edu workspaces. This is a product-channel restriction, *not* a defect that can be fixed by SQL. Do **not** claim native ChatGPT Android can call a freshly built custom MCP gateway.
+
+**F1 transport acceptance gate:** demonstrate, with synthetic data only and no hosted SQL deployment, that the exact authorized ChatGPT Android account/session can invoke a supported connector/plugin path capable of a safe write. An existing connected Supabase plugin in ChatGPT is not evidence that arbitrary custom MCP servers work on Android. If the native path is unavailable, record the owner-approved change of channel (e.g. ChatGPT web or a separate Android companion client) before building a production gateway, rather than silently changing the product's experience.
+
+**Repository visibility notice:** GitHub metadata presently reports `Seyllc/ariel-os-beta4` as `public`, in conflict with older documents describing it as private. No visibility change was authorized or attempted; never add tokens, credentials, real tenants, or private records to this repository.
+
+**Permissions:** no merge, Supabase hosted migration, Beta 3 write, secrets or real data was authorized by the green light. These remain separately gated.
