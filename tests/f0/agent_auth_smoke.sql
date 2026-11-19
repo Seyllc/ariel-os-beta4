@@ -300,3 +300,83 @@ begin
   raise notice 'F0 AUTH PASS: verified scoped agent, no impersonation, denied 4 invalid pathways, grant/credential/agent revocation, immutable audit, RLS, privilege boundary';
 end;
 $final_check$;
+
+
+-- Final whole-schema guard. Run AFTER agent_authorization.sql, unlike the
+-- earlier H3 guard, so no new auth function/table can accidentally regain
+-- PUBLIC / anon / authenticated / BYPASSRLS service_role privileges.
+-- Also proves the seven new canonical tables cannot be TRUNCATEd, including
+-- CASCADE; immutable row triggers alone do not cover this operation.
+do $post_auth_security$
+declare
+  v_t text;
+  v_role text;
+  v_before bigint;
+  v_after bigint;
+  v_obj record;
+  v_gateway_endpoint oid :=
+    'foundation.capture_event_authorized(text,text,text,text,jsonb,timestamp with time zone)'::regprocedure::oid;
+begin
+  foreach v_t in array array[
+    'agent','agent_credential','agent_grant','agent_revocation',
+    'credential_revocation','grant_revocation','access_audit'
+  ] loop
+    execute format('select count(*) from foundation.%I',v_t) into v_before;
+    if v_before < 1 then
+      raise exception 'F0 POST-AUTH FAIL: no synthetic history to protect in %',v_t;
+    end if;
+    begin
+      execute format('truncate foundation.%I cascade',v_t);
+      raise exception 'F0 POST-AUTH FAIL: TRUNCATE CASCADE succeeded on %',v_t;
+    exception when sqlstate '55000' then
+      null; -- canonical mutation guard fired
+    end;
+    execute format('select count(*) from foundation.%I',v_t) into v_after;
+    if v_after <> v_before then
+      raise exception 'F0 POST-AUTH FAIL: % history changed (% to %)',v_t,v_before,v_after;
+    end if;
+  end loop;
+
+  foreach v_role in array array['anon','authenticated','service_role','f0_untrusted'] loop
+    if has_schema_privilege(v_role,'foundation','USAGE')
+       or has_schema_privilege(v_role,'foundation','CREATE') then
+      raise exception 'F0 POST-AUTH FAIL: % has schema access',v_role;
+    end if;
+  end loop;
+
+  for v_obj in
+    select p.oid,p.proname from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='foundation'
+  loop
+    foreach v_role in array array['anon','authenticated','service_role','f0_untrusted'] loop
+      if has_function_privilege(v_role,v_obj.oid,'EXECUTE') then
+        raise exception 'F0 POST-AUTH FAIL: % can execute foundation.%',v_role,v_obj.proname;
+      end if;
+    end loop;
+    if has_function_privilege('f0_gateway',v_obj.oid,'EXECUTE')
+       <> (v_obj.oid = v_gateway_endpoint) then
+      raise exception 'F0 POST-AUTH FAIL: gateway EXECUTE grant incorrect for foundation.%',v_obj.proname;
+    end if;
+  end loop;
+
+  for v_obj in
+    select c.oid,c.relname,c.relkind from pg_catalog.pg_class c
+    join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='foundation' and c.relkind in ('r','p','v','m','f','S')
+  loop
+    foreach v_role in array array['anon','authenticated','service_role','f0_untrusted','f0_gateway'] loop
+      if v_obj.relkind='S' then
+        if has_sequence_privilege(v_role,v_obj.oid,'USAGE, SELECT, UPDATE') then
+          raise exception 'F0 POST-AUTH FAIL: % can access sequence %',v_role,v_obj.relname;
+        end if;
+      elsif has_table_privilege(v_role,v_obj.oid,
+               'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER') then
+        raise exception 'F0 POST-AUTH FAIL: % can access relation %',v_role,v_obj.relname;
+      end if;
+    end loop;
+  end loop;
+
+  raise notice 'F0 POST-AUTH PASS: 7 canonical auth tables reject TRUNCATE CASCADE; effective ACLs restricted after all functions/tables';
+end;
+$post_auth_security$;
