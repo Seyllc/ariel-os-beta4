@@ -8,7 +8,7 @@
 
 **Estado de implementación verificable:** PR #10 **fusionada en main** (3A Foundation+Identity, commit c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50). Su suite histórica 23 PASS/5 PARTIAL acredita solo ef1afb8; los cambios posteriores B4-D13 **NOT RUN**. PR #11: 3AB sintético, abierta **en borrador y sin merge**, SQL 004–006 **NOT RUN**. No hay E2E demostrado ni Beta 4 desplegada en Supabase.
 
-**Decisiones pendientes:** el PDF del 19-nov-2026 propone proyecto Supabase nuevo, modelo append-only, gateway MCP y siete RPC; eso **no equivale a autorización** para crear cloud, usar datos reales, reemplazar SQL 3A/3AB o limpiar SSPM OS/Beta 3. Se conservan el historial, CORE v1.0 y DECISIONS B4-D01–D13. Para resolver diferencias, véase [E2E_SUPABASE_TARGET](docs/beta4/E2E_SUPABASE_TARGET.md).
+**Decisión aprobada P-E2E-01 (2026-11-19):** Beta 4 tendrá un **proyecto Supabase nuevo y dedicado**, independiente del actual SSPM OS/Beta 3. **Todavía no se ha creado ni autorizado costo/despliegue.** Quedan abiertas las decisiones sobre datos reales, modelo append-only, gateway MCP/RLS y portabilidad de SQL 3A/3AB; no está autorizada ninguna limpieza de Beta 3. Se conservan el historial, CORE v1.0 y DECISIONS B4-D01–D13. Para resolver diferencias, véase [E2E_SUPABASE_TARGET](docs/beta4/E2E_SUPABASE_TARGET.md).
 
 
 ## Punto de entrada para agentes de desarrollo
