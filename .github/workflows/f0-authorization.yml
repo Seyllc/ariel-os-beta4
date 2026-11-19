@@ -43,6 +43,7 @@ jobs:
               -d ariel_f0_auth_synthetic -v ON_ERROR_STOP=1 \
               -f experiments/f0/foundation.sql \
               -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
               -f experiments/f0/agent_authorization.sql \
               -f tests/f0/agent_auth_smoke.sql \
             2>&1 | tee test-artifacts/f0-authorization-pg17.log
