@@ -1,6 +1,6 @@
 # F0 Auth — Scoped agent authorization (synthetic-only)
 
-**State:** PostgreSQL 17 lab package; not yet tested until CI. This PR is stacked on [PR #13](https://github.com/Seyllc/ariel-os-beta4/pull/13). It implements a focused Foundation step toward architecture `P-E2E-03b = C` (hybrid Auth) and `P-E2E-04 = B` (fresh implementation).
+**State:** PostgreSQL 17 lab package **PASS sintético en CI**, [run 44592490591](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44592490591), código SHA `4eee4e9e1d9ca5e372e5a17db439d6355565bb3d`. **No es prueba de Supabase real**. This PR is stacked on [PR #13](https://github.com/Seyllc/ariel-os-beta4/pull/13). It implements a focused Foundation step toward architecture `P-E2E-03b = C` (hybrid Auth) and `P-E2E-04 = B` (fresh implementation).
 
 ## Included
 - `foundation.agent`, credentials (SHA-256 only), grants by agent/domain/operation/purpose/source-kind, immutable revocations and `access_audit`.
@@ -10,7 +10,7 @@
 - Scope is source-kind ONLY for this F0 lab; other domains and context scopes require a separately reviewed contract. A malicious client can lie about source-kind, so **the future gateway MUST bind an authenticated channel/provider to that value**.
 - Credential/revocation lookups run on each request and are revalidated after prior grant/credential/agent revocation. Strict simultaneous revocation races under transaction isolation are **NOT YET TESTED**. No claims of instant global revocation are made.
 
-## Synthetic test coverage
+## Synthetic test coverage — [PG17 CI PASS 2026-11-19]
 `tests/f0/agent_auth_smoke.sql` checks that a scoped token captures, replays idempotently, and cannot be changed into a different actor by forging `claimed_agent_id` in JSON. It rejects wrong scope, expired token, ungranted authenticated agent and invalid token; confirms durable denial audit; prevents unauthorized raw table access, direct capture, grant self-issuance, audit deletion; verifies grant, credential and agent revocations affect later operations.
 
 ### Important: owner half of hybrid Auth is NOT yet implemented
