@@ -38,15 +38,15 @@ Los archivos `tests/f0/foundation_smoke.sql` y `.github/workflows/f0-foundation.
 
 **Ejecución CI:** al abrir PR hacia main, GitHub Actions ejecutará SQL en servicio `postgres:17` y guardará salida `f0-foundation-pg17.log`. **No declarar PASS antes de ver la salida del runner**. Sin conexiones a Supabase ni secretos. Se debe verificar que la ejecución realmente ocurrió; si no, marcar NOT RUN.
 
-## Endurecimiento tras revisión (2026-11-19) — [PROPOSED, NOT RUN en CI]
+## Endurecimiento tras revisión (2026-11-19) — [PG17 CI PASS en alcance sintético]
 
 Tres hallazgos de la revisión de la PR #13, con parche y aserciones en `tests/f0/foundation_hardening.sql`:
 
 1. **TRUNCATE.** Los triggers por fila no se disparan con `TRUNCATE`, que vaciaba la historia canónica y el diario de transiciones. Se añaden triggers `BEFORE TRUNCATE` por sentencia en las tres tablas (también cubren `CASCADE` y `TRUNCATE` multitabla). Límite residual: un superusuario o dueño puede deshabilitar triggers o usar `session_replication_role = replica`; eso lo cubre el diseño de roles y la auditoría, no este prototipo.
 2. **Alcance de la referencia de fuente.** La unicidad pasa de `(source_kind, source_ref)` a `(verified_agent_id, source_kind, source_ref)`. Con la clave global, un agente B podía saber que A usó una referencia (por `DUPLICATE` y su `event_id`, o por el error de conflicto) y reservarla. **Decisión asociada:** dos agentes que registran la misma fuente real producen dos eventos; la deduplicación entre agentes es semántica y pertenece al Runtime (B4-D08). Alternativa si se prefiere unicidad global: un recibo por agente que apunte al evento canónico, sin exponer su id.
-3. **Roles estilo Supabase.** Se crean `anon`, `authenticated` y `service_role` (`BYPASSRLS`) en el laboratorio y se comprueba que no tienen ningún privilegio sobre esquema, tablas, secuencias ni funciones presentes o futuras de `foundation`, ni ACL a `PUBLIC`. Se asevera además, a propósito, que un rol `BYPASSRLS` lee en cuanto recibe `GRANT`: la barrera contra él son los permisos, no RLS.
+3. **Roles estilo Supabase.** Se crean `anon`, `authenticated` y `service_role` (`BYPASSRLS`) en el laboratorio y se comprueba que no tienen permisos sobre los **objetos existentes en el momento de la prueba**, ni ACL a `PUBLIC`. Se demuestra que BYPASSRLS puede leer si recibe `GRANT`. **No** se prueba automáticamente la seguridad de funciones futuras: la revocación `ALTER DEFAULT PRIVILEGES IN SCHEMA ... REVOKE` no neutraliza el `EXECUTE` global por defecto del propietario. Definir propietario de migraciones y defaults seguros antes de desplegar funciones nuevas; no cambiar defaults globales de `postgres` incidentalmente.
 
-Verificación local (PostgreSQL 16, desechable): el conjunto completo pasa; la prueba falla contra el SQL original (H1) y al revertir cada parche por separado (H1 sin triggers, H2 sin alcance por agente). PostgreSQL 17 en CI: **NOT RUN** hasta ver la salida del runner.
+Verificación local (PostgreSQL 16, desechable): el conjunto completo pasa; la prueba falla contra el SQL original (H1) y al revertir cada parche por separado (H1 sin triggers, H2 sin alcance por agente). PostgreSQL 17 en CI **PASS acotado**: [run 44592490591](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44592490591) sobre SHA `4eee4e9e1d9ca5e372e5a17db439d6355565bb3d`, smoke Foundation + endurecimiento + autorización sintética.
 
 ## Próximos gates
 
