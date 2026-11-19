@@ -19,7 +19,7 @@ Recorrido P1:
 
 ## 2. Diseño lógico propuesto del PDF
 
-**Destino aprobado [DECIDED — P-E2E-01, 2026-11-19]:** proyecto Supabase **nuevo y dedicado**, independiente de SSPM OS / Beta 3. Decisión expresa del propietario. **No** constituye permiso de aprovisionamiento, aceptación de costo, elección de región/organización, despliegue o uso de datos reales. Base simple PostgreSQL, sin grafo dedicado ni sistemas distribuidos de inicio. Tres autoridades de datos con un gateway controlado:
+**Destino decidido y provisionado [DECIDED / VERIFIED — P-E2E-01, 2026-11-19]:** proyecto Supabase **nuevo y dedicado** `Ariel OS Beta 4` (ref `lgobfwjdtdnbwcarnlil`), organización **Seyll**, región **Ohio / us-east-2**, PostgreSQL **17.12**. Se creó tras consentimiento expreso del propietario y cotización **$0 USD/mes**, separado de `SSPM OS` / Beta 3. **La autorización posterior de creación no equivale a permiso para desplegar SQL, usar datos reales, ampliar costos o alterar Beta 3.** Arquitectura base PostgreSQL sin grafo dedicado, con tres autoridades y gateway controlado:
 
 - **Foundation:** evento original, evidencia, transición técnica y resultado semántico, incidentes, bandeja de preguntas, agentes, credenciales, grants, auditoría y corridas de interpretación.
 - **Identity:** entidades estables, alias con alcance y vigencia, menciones por evento, candidatos, propuestas y correcciones. B4-D13 sigue vigente: vía B+ requiere concesión específica más atestación independiente, o vía propietaria requiere declaración explícita sobre unidad exacta y conserva owner_reported (no inspección física).
@@ -89,7 +89,7 @@ Referencias oficiales para la decisión posterior:
 
 ### Archivo Beta 3 y decisión de plataforma
 
-**Destino resuelto:** el propietario eligió un proyecto Supabase propio y dedicado para Beta 4. SSPM OS/Beta 3 permanece independiente e intacto. El archivo, respaldo, eventual limpieza o retiro de Beta 3 son decisiones posteriores y no condicionan la creación de un proyecto Beta 4 separado. No se autorizó provisión con costo, uso de datos reales ni limpieza de Beta 3.
+**Destino resuelto y creado:** el propietario eligió y autorizó provisionar el proyecto Supabase propio `lgobfwjdtdnbwcarnlil` para Beta 4 en `Seyll/us-east-2`, con costo cotizado $0/mes. SSPM OS/Beta 3 permanece separado e intacto. El archivo, respaldo, eventual limpieza o retiro de Beta 3 son decisiones posteriores. No se autorizó ejecutar migraciones cloud, cargar datos reales ni limpiar Beta 3.
 
 Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración/dependencias, export/backup íntegro, comprobación de restauración, plan de rollback y aprobación final. Una copia de la base **no** incluye objetos binarios de Supabase Storage.
 
@@ -97,10 +97,10 @@ Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración
 
 | ID | Tema | Estado |
 | --- | --- | --- |
-| P-E2E-01 | Proyecto Supabase **nuevo y dedicado**, separado de SSPM OS/Beta 3 | **DECIDED 2026-11-19**; organización, región, plan y costo por confirmar antes de crearlo |
+| P-E2E-01 | Proyecto Supabase **nuevo y dedicado**, separado de SSPM OS/Beta 3 | **CREADO / ACTIVE_HEALTHY** `lgobfwjdtdnbwcarnlil` en Seyll, Ohio `us-east-2`, PG17.12, costo cotizado $0/mes |
 | P-E2E-02 | Datos: **opción B**, sintéticos hasta aprobar P1; después piloto real Work limitado y autorizado | **DECIDED** el enfoque; alcance exacto y permiso para datos reales siguen pendientes |
 | P-E2E-03 | Persistencia **B**: canon inmutable + técnico mutable/auditable; autenticación **C**: Auth propietario + gateway de agentes + Foundation | **DECIDED** los principios; contratos/credenciales/RLS/worker y pruebas técnicas pendientes |
 | P-E2E-04 | **Opción B: reescribir íntegramente la implementación SQL/infraestructura de 3A y 3AB** para Supabase | **DECIDED**; preservar CORE/B4-D01–D13 y antecedentes, no reutilizar directamente código SQL 001–006 |
 | P-E2E-05 | Corregir deriva documental posterior a la fusión de 3A | **DOCUMENTARY FIX** |
 
-**Importante:** P-E2E-01–04 tienen decisiones arquitectónicas **DECIDED** por autorización explícita del propietario (destino dedicado; datos B; persistencia B; autenticación C; reescritura B). **No** autoriza crear Supabase ni aceptar costos, fijar región, ejecutar SQL en cloud, importar datos reales, fusionar PR, alterar Beta 3 ni declarar pruebas completadas. Diseño físico detallado, seguridad y P1 siguen **NOT RUN**.
+**Importante:** P-E2E-01–04 permanecen aprobadas (destino dedicado; datos B; persistencia B; autenticación C; reescritura B). La autorización específica **posterior** de crear Supabase ya fue ejecutada: proyecto `lgobfwjdtdnbwcarnlil`. Esto **no** autoriza ejecutar SQL cloud, migrar datos reales, fusionar PR ni alterar Beta 3. La PR #13 contiene un prototipo F0 de Foundation con **PASS sintético** en PostgreSQL 17, no una migración. Diseño completo, seguridad del gateway y P1 siguen **NOT RUN**.
