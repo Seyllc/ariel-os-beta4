@@ -1,0 +1,106 @@
+# Beta 4 — Objetivo E2E y diseño Supabase candidato (P1)
+
+**19-nov-2026 · [PROPOSED — DOCUMENTAL ONLY].** Fuente: PDF del propietario, *Ariel OS Beta 4 — Diseño base en Supabase (desde cero)* (15 páginas, 19-nov-2026). Este archivo registra la propuesta para revisión, **no** aprueba automáticamente sus decisiones abiertas. Autoridad: CORE v1.0, DECISIONS B4-D01–D13 y FUNCTIONAL_REQUIREMENTS. Sin cambios SQL, despliegues, acceso a datos reales ni modificaciones en Beta 3.
+
+## 1. Objetivo operativo prioritario
+
+**Obtener una primera Beta 4 utilizable mediante un pipeline E2E comprobable, no mediante la terminación de todos los dominios.** Work es el caso real primero; Foundation, Identity y la interfaz deben ser independientes del vocabulario Work.
+
+Recorrido P1:
+1. Un agente autorizado, desde ChatGPT en Android (voz/foto cuando el canal lo soporte), registra información cruda, **durable, inmutable e idempotente**, incluso sin propiedad, equipo o persona conocida. Si falla la persistencia, no se devuelve un recibo falso.
+2. Foundation almacena procedencia, autor autenticado por servidor, fuente, contenido/hash, tiempo conocido y evidencia; Identity registra menciones resueltas, candidatas o no resueltas sin inventar existencia.
+3. Runtime procesa después, separa propuestas por dominio y comprueba permisos antes de los efectos. El estado técnico es diferente del resultado semántico APPLIED / REJECTED / AWAITING_CONFIRMATION; fallos técnicos quedan pendientes con incidente y recuperación, no como rechazos ficticios.
+4. Work mínimo conserva afirmaciones, soporte, contradicción y relaciones operativas con procedencia. Los trabajos/actividades son eventos; no precisan identidad canónica de trabajo para la captura.
+5. Otro agente sin historial privado recupera el contexto autorizado. Si dos referentes encajan, se presenta ambigüedad con razones visibles y se pregunta en vez de escoger.
+6. Una corrección registra nueva evidencia, conserva historia y revalida dependencias Work; consultas as_of permiten reconstrucción.
+7. Un agente sin permiso obtiene respuesta neutra sin payload, existencia restringida ni datos laterales, con auditoría técnica protegida.
+
+**P1:** cinco actos: captura real, recuperación cruzada, ambigüedad, corrección y acceso denegado. Fixtures solo sintéticos: 821C Bracewood (dos calentadores candidatos), 706A Bracewood (humedad/drywall/pintura), 313 Magnolia (estufa diagnosticada y reemplazada). Diez preguntas de respuesta conocida antes de ejecutar, dos deliberadamente ambiguas; cero pérdidas/duplicados; historial actual/anterior correcto; generalidad con **un** evento sintético de Personal sin modificar Foundation/Identity. **NOT RUN.** No cargar datos reales de tenants.
+
+## 2. Diseño lógico propuesto del PDF
+
+**Destino candidato:** proyecto Supabase nuevo, independiente del SSPM OS / Beta 3 existente. Es una **decisión abierta** (P-E2E-01), no permiso de creación ni aceptación de un costo. Base simple PostgreSQL, sin grafo dedicado ni sistemas distribuidos de inicio. Tres autoridades de datos con un gateway controlado:
+
+- **Foundation:** evento original, evidencia, transición técnica y resultado semántico, incidentes, bandeja de preguntas, agentes, credenciales, grants, auditoría y corridas de interpretación.
+- **Identity:** entidades estables, alias con alcance y vigencia, menciones por evento, candidatos, propuestas y correcciones. B4-D13 sigue vigente: vía B+ requiere concesión específica más atestación independiente, o vía propietaria requiere declaración explícita sobre unidad exacta y conserva owner_reported (no inspección física).
+- **Work:** claims, claim_support (supports/contradicts), relations derivadas del evento y corrections. Predicados controlados; referencias operativas se vinculan a identidades sin duplicar FKs jerárquicas ni crear grafos paralelos.
+- **api:** fachada técnica, no nueva autoridad canónica; gateway MCP/Edge y Runtime llaman únicamente a RPC autorizadas. Los archivos viven en Storage privado con referencia durable y hash en Foundation; una URL firmada no es almacenamiento perpetuo.
+
+### Invariantes a preservar
+
+- **Capturar primero y resolver después**: nunca bloquear una recepción válida por identidad incompleta. No introducir restricciones de foreign key que obliguen a resolver propiedad para persistir evento.
+- **Procedencia/tipo epistémico**: reportado, observado, patrón, hipótesis y decisión explícita permanecen distintos; inferencia no concede permiso ni se convierte en hecho.
+- **Corrección temporal**: occurred_at (ocurrencia afirmada) y recorded_at (registro observado), as_of y nueva versión vinculada sin borrar evidencia original. Identity no modifica Work automáticamente.
+- **Bandeja híbrida**: confirmación inmediata si bloquea la interacción; otras pendientes compartidas, deduplicadas y reanudables; silencio no autoriza.
+- **Concurrencia**: idempotencia y revisión de precondiciones en cada efecto. FOR UPDATE SKIP LOCKED/leases son opciones físicas a probar, no propiedades automáticas de SQL.
+
+**Conflicto físico explícito:** el PDF exige «nada se actualiza, todo append-only». El código 3AB de PR #11 realiza UPDATE en estados operacionales. Deberemos decidir si las colas/proyecciones técnicas son excepciones autorizadas o rediseñar el ciclo entero como registros de transición inmutables. **No afirmar conformidad actual.**
+
+**Riesgo de identidad:** la clave única de una entidad confirmada debe distinguirse de los alias no únicos entre homónimos. La sugerencia del PDF de sustituir el lock global por llave natural + ON CONFLICT necesita definir con exactitud esa clave, scopes, reintentos, merges y correcciones. Sin decisión ni pruebas, no se cambia el lock de 3A.
+
+**Riesgo de recepción:** la clave sugerida (source_kind, source_ref, content_hash) requiere regla para reenvíos de una fuente con contenido editado. Misma fuente no debe crear silenciosamente dos eventos canónicos incompatibles.
+
+## 3. Interfaz pública candidata — siete operaciones
+
+| Función | Responsabilidad |
+| --- | --- |
+| capture_event | Recibo durable con fuente/evidencia, idempotencia; no requiere identidad reconocida |
+| resolve_context | resolved / ambiguous / none, solo candidatos permitidos |
+| get_context | Resumen progresivo, depth y as_of; leer por event_id aun cuando no exista entity_id resuelta |
+| propose_claim | Afirmación epistémica y soporte, validada por autoridad de dominio |
+| apply_correction | Retractar, reemplazar, reatribuir, fusionar o revalidar con autor y trazabilidad |
+| list_open_questions | Bandeja compartida filtrada por capacidades y alcance |
+| answer_question | Decisión auténtica del propietario, aplicada una sola vez y revalidada |
+
+Envoltura propuesta {status, data, trace_id}, con status de transporte ok/ambiguous/needs_confirmation/denied/error. **No confundir** esto con el recibo RECEIVED ni con estados semánticos del evento. Las APIs internas de worker, inspección de incidentes y replay no quedan prohibidas por el número de siete funciones orientadas a agentes.
+
+## 4. Seguridad de Supabase: no copiar sin revisión
+
+- El PDF propone token por agente almacenado como hash, grants vigentes y gateway MCP/Edge. **[PROPOSED]**: servidor deriva identidad y controla revocación cada vez; los payloads del cliente nunca crean permisos; ámbitos restringidos no se exponen en errores, trazas, contadores o respuestas.
+- El PDF propone llamadas SQL SECURITY DEFINER bajo service_role. **Peligro conocido:** las claves secret/service_role de Supabase **bypassean RLS**; FORCE RLS en tablas no neutraliza esa capacidad privilegiada. La autorización dentro de los RPC, la seguridad del gateway, privilegios SQL, search_path y auditoría sin fugas requieren revisión particular. No exponer claves secret/service_role a Android/ChatGPT/cliente ni a Git.
+- Mantener esquemas privados fuera de Data API automática; permiso EXECUTE mínimo y explícito; considerar deshabilitar Data API si el gateway es la única entrada. Evaluar las opciones actuales de Supabase para claves de servidor, Auth y Edge Functions **antes** de fijar el modelo de credenciales.
+- Un endpoint MCP público requiere modelo de amenazas, rotación, rate limits, aislamiento de archivos y pruebas de usuario/agente sin privilegios. **NOT RUN.**
+
+Referencias oficiales para la decisión posterior:
+- https://supabase.com/docs/guides/database/secure-data
+- https://supabase.com/docs/guides/functions/auth
+- https://supabase.com/docs/guides/api/securing-your-api
+- https://supabase.com/docs/guides/platform/backups
+
+## 5. Estado comprobado y relación con las implementaciones
+
+- **3A:** PR #10 fusionada en main (SHA c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50). Las 28 pruebas históricas (23 PASS/5 PARTIAL) solo acreditan ef1afb8; la implementación posterior B4-D13 sigue **NOT RUN**.
+- **3AB:** PR #11 abierta **DRAFT**, rama impl/tramo-3ab-event-lifecycle-20261117, migraciones SQL 004–006 en laboratorio sintético **NOT RUN**. El esquema, auth por session_user y estado mutable no son el destino Supabase ni se portan sin revisión.
+- **Supabase:** inspección de 19-nov-2026: un proyecto accesible SSPM OS, ninguna rama Supabase y sin despliegue independiente reconocido de Beta 4; dentro hay documentos de arquitectura Beta 4 y runtime Beta 2/Beta 3 existente. **No se tocó**.
+- Los principios de CORE y las decisiones B4-D01–D13 siguen vigentes. El PDF es propuesta física y nueva priorización; no reescribe esos registros.
+
+## 6. Roadmap hacia P1, por puertas verificables
+
+| Fase | Propuesta de trabajo | Gate |
+| --- | --- | --- |
+| F0 — Cimientos | Destino y costo aprobados, ambiente aislado, migraciones versionadas, PG17/CI con fixtures | SQL reproducible, sin Beta 3 ni datos reales |
+| F1 — Captura segura | Gateway mínimo, agentes/grants, evento crudo, Storage privado, recibos, watchdog | **Prueba desde ChatGPT Android** + reintento sin duplicar + captura sin propiedad |
+| F2 — Identity | Menciones, candidatos, dos rutas B4-D13, bandeja reanudable | Ambiguo nunca crea ni aplica; confirmación auténtica revalida |
+| F3 — Work mínimo | Claims, soporte, relaciones y correcciones, as_of | Historial corregible; cero efectos de identidad mal atribuida |
+| F4 — Interfaz/P1 | MCP, siete operaciones, segundo agente, fixtures y preguntas | Cinco actos P1 y prueba de generalidad, salida archivada |
+| F5 — Corte opcional | Respaldo/archivo, piloto de datos reales, eventual retiro de Beta 3 | Requiere nueva autorización y restauración demostrada |
+
+**Bloqueador de producto, no decorativo:** verificar tempranamente que el ChatGPT de Android realmente puede llamar al gateway seguro elegido. No definir el transporte por preferencia hasta probar compatibilidad.
+
+### Archivo Beta 3 y decisión de plataforma
+
+Meta futura reportada por el propietario: archivar Beta 3, limpiar su proyecto de Supabase y utilizar Beta 4. El PDF propone en cambio un **proyecto nuevo y dedicado** y no tocar Beta 3. Ambas rutas quedan **abiertas**; ninguna instrucción autoriza destruir Beta 3, migrar datos reales ni provisionar un proyecto de pago.
+
+Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración/dependencias, export/backup íntegro, comprobación de restauración, plan de rollback y aprobación final. Una copia de la base **no** incluye objetos binarios de Supabase Storage.
+
+## 7. Registro explícito de decisiones abiertas
+
+| ID | Tema | Estado |
+| --- | --- | --- |
+| P-E2E-01 | Proyecto Supabase nuevo vs reutilizar SSPM OS tras archivado, presupuesto y región | **OPEN** |
+| P-E2E-02 | Alcance/fecha para snapshot de propiedades y uso de datos reales | **OPEN** |
+| P-E2E-03 | Arquitectura física (append-only estricto, gateway, tokens/RLS, contratos, worker) | **OPEN** |
+| P-E2E-04 | Portar o reescribir 3A/3AB para Supabase (conservar pruebas/semántica) | **OPEN** |
+| P-E2E-05 | Corregir deriva documental posterior a la fusión de 3A | **DOCUMENTARY FIX** |
+
+**Importante:** escribir estas metas y proponer su diseño está autorizado por la petición actual; **no** constituye aprobación física de P-E2E-01–04, merge, gasto, despliegue, cambios en Beta 3 ni ejecución de pruebas. Los resultados P1 y el camino Supabase permanecen **NOT RUN**.
