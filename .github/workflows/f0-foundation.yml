@@ -45,6 +45,7 @@ jobs:
               -d ariel_f0_synthetic -v ON_ERROR_STOP=1 \
               -f experiments/f0/foundation.sql \
               -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
             2>&1 | tee test-artifacts/f0-foundation-pg17.log
 
       - name: Retain test output even on failure
