@@ -1,6 +1,6 @@
 # Beta 4 — Objetivo E2E y diseño Supabase candidato (P1)
 
-**19-nov-2026 · [PROPOSED — DOCUMENTAL ONLY].** Fuente: PDF del propietario, *Ariel OS Beta 4 — Diseño base en Supabase (desde cero)* (15 páginas, 19-nov-2026). Este archivo registra la propuesta para revisión, **no** aprueba automáticamente sus decisiones abiertas. Autoridad: CORE v1.0, DECISIONS B4-D01–D13 y FUNCTIONAL_REQUIREMENTS. Sin cambios SQL, despliegues, acceso a datos reales ni modificaciones en Beta 3.
+**19-nov-2026 · [DECIDED — decisiones P-E2E-01–04; diseño detallado aún PROPOSED].** Fuente: PDF del propietario, *Ariel OS Beta 4 — Diseño base en Supabase (desde cero)* (15 páginas, 19-nov-2026). Este archivo consolida el objetivo P1 y las elecciones arquitectónicas aprobadas expresamente por el propietario. La elección del camino no aprueba automáticamente su implementación técnica, despliegue ni costo. Autoridad: CORE v1.0, DECISIONS B4-D01–D13 y FUNCTIONAL_REQUIREMENTS. Sin cambios SQL, despliegues, acceso a datos reales ni modificaciones en Beta 3.
 
 ## 1. Objetivo operativo prioritario
 
@@ -34,7 +34,7 @@ Recorrido P1:
 - **Bandeja híbrida**: confirmación inmediata si bloquea la interacción; otras pendientes compartidas, deduplicadas y reanudables; silencio no autoriza.
 - **Concurrencia**: idempotencia y revisión de precondiciones en cada efecto. FOR UPDATE SKIP LOCKED/leases son opciones físicas a probar, no propiedades automáticas de SQL.
 
-**Conflicto físico explícito:** el PDF exige «nada se actualiza, todo append-only». El código 3AB de PR #11 realiza UPDATE en estados operacionales. Deberemos decidir si las colas/proyecciones técnicas son excepciones autorizadas o rediseñar el ciclo entero como registros de transición inmutables. **No afirmar conformidad actual.**
+**Persistencia [DECIDED — P-E2E-03a, opción B]:** hechos canónicos, eventos crudos, evidencias, afirmaciones, decisiones y correcciones mantienen historia inmutable. **Las colas, leases y proyecciones técnicas reconstruibles sí pueden hacer UPDATE**, siempre que las transiciones relevantes queden registradas en una secuencia de auditoría inmutable, con contexto, autor y tiempo. Esta es una excepción física explícita a la regla estricta del PDF; **no autoriza cambiar hechos**. El SQL existente de PR #11 no demuestra cumplirla y será reemplazado.
 
 **Riesgo de identidad:** la clave única de una entidad confirmada debe distinguirse de los alias no únicos entre homónimos. La sugerencia del PDF de sustituir el lock global por llave natural + ON CONFLICT necesita definir con exactitud esa clave, scopes, reintentos, merges y correcciones. Sin decisión ni pruebas, no se cambia el lock de 3A.
 
@@ -56,7 +56,7 @@ Envoltura propuesta {status, data, trace_id}, con status de transporte ok/ambigu
 
 ## 4. Seguridad de Supabase: no copiar sin revisión
 
-- El PDF propone token por agente almacenado como hash, grants vigentes y gateway MCP/Edge. **[PROPOSED]**: servidor deriva identidad y controla revocación cada vez; los payloads del cliente nunca crean permisos; ámbitos restringidos no se exponen en errores, trazas, contadores o respuestas.
+- **Autenticación [DECIDED — P-E2E-03b, opción C]: modelo híbrido.** Supabase Auth establece la identidad del propietario; gateway autentica **cada agente** mediante credenciales individuales; Foundation comprueba capacidades **vigentes** por agente/dominio/operación/finalidad/ámbito antes de cada efecto. La concesión/revocación sigue siendo una decisión del propietario y no proviene de etiquetas o argumentos cliente. Formato técnico de credenciales y transporte siguen pendientes de diseño y validación.
 - El PDF propone llamadas SQL SECURITY DEFINER bajo service_role. **Peligro conocido:** las claves secret/service_role de Supabase **bypassean RLS**; FORCE RLS en tablas no neutraliza esa capacidad privilegiada. La autorización dentro de los RPC, la seguridad del gateway, privilegios SQL, search_path y auditoría sin fugas requieren revisión particular. No exponer claves secret/service_role a Android/ChatGPT/cliente ni a Git.
 - Mantener esquemas privados fuera de Data API automática; permiso EXECUTE mínimo y explícito; considerar deshabilitar Data API si el gateway es la única entrada. Evaluar las opciones actuales de Supabase para claves de servidor, Auth y Edge Functions **antes** de fijar el modelo de credenciales.
 - Un endpoint MCP público requiere modelo de amenazas, rotación, rate limits, aislamiento de archivos y pruebas de usuario/agente sin privilegios. **NOT RUN.**
@@ -70,7 +70,7 @@ Referencias oficiales para la decisión posterior:
 ## 5. Estado comprobado y relación con las implementaciones
 
 - **3A:** PR #10 fusionada en main (SHA c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50). Las 28 pruebas históricas (23 PASS/5 PARTIAL) solo acreditan ef1afb8; la implementación posterior B4-D13 sigue **NOT RUN**.
-- **3AB:** PR #11 abierta **DRAFT**, rama impl/tramo-3ab-event-lifecycle-20261117, migraciones SQL 004–006 en laboratorio sintético **NOT RUN**. El esquema, auth por session_user y estado mutable no son el destino Supabase ni se portan sin revisión.
+- **3AB:** PR #11 abierta **DRAFT**, rama impl/tramo-3ab-event-lifecycle-20261117, migraciones SQL 004–006 en laboratorio sintético **NOT RUN**. **P-E2E-04 [DECIDED, opción B]: reescribir desde cero el código físico 3A/3AB para Supabase**; conservar decisiones CORE/B4-D01–D13 y escenarios como requisitos y antecedentes, **no portar SQL/roles/locks** del laboratorio ni fusionar PR #11 automáticamente.
 - **Supabase:** inspección de 19-nov-2026: un proyecto accesible SSPM OS, ninguna rama Supabase y sin despliegue independiente reconocido de Beta 4; dentro hay documentos de arquitectura Beta 4 y runtime Beta 2/Beta 3 existente. **No se tocó**.
 - Los principios de CORE y las decisiones B4-D01–D13 siguen vigentes. El PDF es propuesta física y nueva priorización; no reescribe esos registros.
 
@@ -78,12 +78,12 @@ Referencias oficiales para la decisión posterior:
 
 | Fase | Propuesta de trabajo | Gate |
 | --- | --- | --- |
-| F0 — Cimientos | Destino y costo aprobados, ambiente aislado, migraciones versionadas, PG17/CI con fixtures | SQL reproducible, sin Beta 3 ni datos reales |
+| F0 — Cimientos | Destino **dedicado aprobado**; provisión/plan/región/costo aún requieren permiso; diseño SQL **nuevo desde cero**, ambiente aislado, migraciones versionadas y PG17/CI con fixtures | SQL reproducible, sin Beta 3 ni datos reales |
 | F1 — Captura segura | Gateway mínimo, agentes/grants, evento crudo, Storage privado, recibos, watchdog | **Prueba desde ChatGPT Android** + reintento sin duplicar + captura sin propiedad |
 | F2 — Identity | Menciones, candidatos, dos rutas B4-D13, bandeja reanudable | Ambiguo nunca crea ni aplica; confirmación auténtica revalida |
 | F3 — Work mínimo | Claims, soporte, relaciones y correcciones, as_of | Historial corregible; cero efectos de identidad mal atribuida |
 | F4 — Interfaz/P1 | MCP, siete operaciones, segundo agente, fixtures y preguntas | Cinco actos P1 y prueba de generalidad, salida archivada |
-| F5 — Corte opcional | Respaldo/archivo, piloto de datos reales, eventual retiro de Beta 3 | Requiere nueva autorización y restauración demostrada |
+| F5 — Piloto y corte opcionales | **P-E2E-02 [DECIDED, B]:** tras pasar P1, piloto real Work **limitado**, solo tras autorización operativa explícita. Respaldo/archivo y eventual retiro Beta 3 son fases independientes | No importar datos reales ni cortar/limpiar Beta 3 automáticamente; autorización, respaldo y restauración demostrada |
 
 **Bloqueador de producto, no decorativo:** verificar tempranamente que el ChatGPT de Android realmente puede llamar al gateway seguro elegido. No definir el transporte por preferencia hasta probar compatibilidad.
 
@@ -93,14 +93,14 @@ Referencias oficiales para la decisión posterior:
 
 Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración/dependencias, export/backup íntegro, comprobación de restauración, plan de rollback y aprobación final. Una copia de la base **no** incluye objetos binarios de Supabase Storage.
 
-## 7. Decisión de destino aprobada y decisiones aún abiertas
+## 7. Decisiones arquitectónicas aprobadas y parámetros todavía pendientes
 
 | ID | Tema | Estado |
 | --- | --- | --- |
 | P-E2E-01 | Proyecto Supabase **nuevo y dedicado**, separado de SSPM OS/Beta 3 | **DECIDED 2026-11-19**; organización, región, plan y costo por confirmar antes de crearlo |
-| P-E2E-02 | Alcance/fecha para snapshot de propiedades y uso de datos reales | **OPEN** |
-| P-E2E-03 | Arquitectura física (append-only estricto, gateway, tokens/RLS, contratos, worker) | **OPEN** |
-| P-E2E-04 | Portar o reescribir 3A/3AB para Supabase (conservar pruebas/semántica) | **OPEN** |
+| P-E2E-02 | Datos: **opción B**, sintéticos hasta aprobar P1; después piloto real Work limitado y autorizado | **DECIDED** el enfoque; alcance exacto y permiso para datos reales siguen pendientes |
+| P-E2E-03 | Persistencia **B**: canon inmutable + técnico mutable/auditable; autenticación **C**: Auth propietario + gateway de agentes + Foundation | **DECIDED** los principios; contratos/credenciales/RLS/worker y pruebas técnicas pendientes |
+| P-E2E-04 | **Opción B: reescribir íntegramente la implementación SQL/infraestructura de 3A y 3AB** para Supabase | **DECIDED**; preservar CORE/B4-D01–D13 y antecedentes, no reutilizar directamente código SQL 001–006 |
 | P-E2E-05 | Corregir deriva documental posterior a la fusión de 3A | **DOCUMENTARY FIX** |
 
-**Importante:** P-E2E-01 queda **DECIDED solo respecto al proyecto dedicado** por confirmación explícita posterior del propietario. P-E2E-02–04 siguen OPEN. No hay autorización de merge, gasto, provisión, despliegue, cambios en Beta 3 ni ejecución de pruebas. P1 y el camino Supabase permanecen **NOT RUN**. Los resultados P1 y el camino Supabase permanecen **NOT RUN**.
+**Importante:** P-E2E-01–04 tienen decisiones arquitectónicas **DECIDED** por autorización explícita del propietario (destino dedicado; datos B; persistencia B; autenticación C; reescritura B). **No** autoriza crear Supabase ni aceptar costos, fijar región, ejecutar SQL en cloud, importar datos reales, fusionar PR, alterar Beta 3 ni declarar pruebas completadas. Diseño físico detallado, seguridad y P1 siguen **NOT RUN**.
