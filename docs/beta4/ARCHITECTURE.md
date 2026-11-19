@@ -1,5 +1,9 @@
 # ARCHITECTURE — Autoridades, identidad y límites del Runtime
 
+
+> **Enfoque operativo propuesto (2026-11-19):** consultar [Beta 4 — E2E Supabase target / P1](E2E_SUPABASE_TARGET.md) para el destino físico candidato, tres autoridades Foundation/Identity/Work, gateway MCP, esquema api, captura sin identidad, registros de corrección, siete funciones y fases F0–F5. **No es sustitución aprobada de esta matriz conceptual** ni de CORE/DECISIONS. El código 3A/3AB construido para PG17 es laboratorio sintético y exige análisis de portabilidad, especialmente auth, RLS, estados mutables y carga en Supabase. Las cuatro decisiones P-E2E-01–04 permanecen abiertas.
+
+
 **Versión de trabajo:** 2A / cierre documental 2026-11-13. **Estado:** propuesta de arquitectura lógica para revisión; ningún contrato está implementado.
 **Base documental:** `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Alcance: [GOALS](GOALS.md). Procedencia: [SOURCES](SOURCES.md#fuentes-de-tramo-2a-2026-11-13).
 
