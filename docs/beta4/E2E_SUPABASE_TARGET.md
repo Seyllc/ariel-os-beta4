@@ -19,7 +19,7 @@ Recorrido P1:
 
 ## 2. Diseño lógico propuesto del PDF
 
-**Destino candidato:** proyecto Supabase nuevo, independiente del SSPM OS / Beta 3 existente. Es una **decisión abierta** (P-E2E-01), no permiso de creación ni aceptación de un costo. Base simple PostgreSQL, sin grafo dedicado ni sistemas distribuidos de inicio. Tres autoridades de datos con un gateway controlado:
+**Destino aprobado [DECIDED — P-E2E-01, 2026-11-19]:** proyecto Supabase **nuevo y dedicado**, independiente de SSPM OS / Beta 3. Decisión expresa del propietario. **No** constituye permiso de aprovisionamiento, aceptación de costo, elección de región/organización, despliegue o uso de datos reales. Base simple PostgreSQL, sin grafo dedicado ni sistemas distribuidos de inicio. Tres autoridades de datos con un gateway controlado:
 
 - **Foundation:** evento original, evidencia, transición técnica y resultado semántico, incidentes, bandeja de preguntas, agentes, credenciales, grants, auditoría y corridas de interpretación.
 - **Identity:** entidades estables, alias con alcance y vigencia, menciones por evento, candidatos, propuestas y correcciones. B4-D13 sigue vigente: vía B+ requiere concesión específica más atestación independiente, o vía propietaria requiere declaración explícita sobre unidad exacta y conserva owner_reported (no inspección física).
@@ -89,18 +89,18 @@ Referencias oficiales para la decisión posterior:
 
 ### Archivo Beta 3 y decisión de plataforma
 
-Meta futura reportada por el propietario: archivar Beta 3, limpiar su proyecto de Supabase y utilizar Beta 4. El PDF propone en cambio un **proyecto nuevo y dedicado** y no tocar Beta 3. Ambas rutas quedan **abiertas**; ninguna instrucción autoriza destruir Beta 3, migrar datos reales ni provisionar un proyecto de pago.
+**Destino resuelto:** el propietario eligió un proyecto Supabase propio y dedicado para Beta 4. SSPM OS/Beta 3 permanece independiente e intacto. El archivo, respaldo, eventual limpieza o retiro de Beta 3 son decisiones posteriores y no condicionan la creación de un proyecto Beta 4 separado. No se autorizó provisión con costo, uso de datos reales ni limpieza de Beta 3.
 
 Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración/dependencias, export/backup íntegro, comprobación de restauración, plan de rollback y aprobación final. Una copia de la base **no** incluye objetos binarios de Supabase Storage.
 
-## 7. Registro explícito de decisiones abiertas
+## 7. Decisión de destino aprobada y decisiones aún abiertas
 
 | ID | Tema | Estado |
 | --- | --- | --- |
-| P-E2E-01 | Proyecto Supabase nuevo vs reutilizar SSPM OS tras archivado, presupuesto y región | **OPEN** |
+| P-E2E-01 | Proyecto Supabase **nuevo y dedicado**, separado de SSPM OS/Beta 3 | **DECIDED 2026-11-19**; organización, región, plan y costo por confirmar antes de crearlo |
 | P-E2E-02 | Alcance/fecha para snapshot de propiedades y uso de datos reales | **OPEN** |
 | P-E2E-03 | Arquitectura física (append-only estricto, gateway, tokens/RLS, contratos, worker) | **OPEN** |
 | P-E2E-04 | Portar o reescribir 3A/3AB para Supabase (conservar pruebas/semántica) | **OPEN** |
 | P-E2E-05 | Corregir deriva documental posterior a la fusión de 3A | **DOCUMENTARY FIX** |
 
-**Importante:** escribir estas metas y proponer su diseño está autorizado por la petición actual; **no** constituye aprobación física de P-E2E-01–04, merge, gasto, despliegue, cambios en Beta 3 ni ejecución de pruebas. Los resultados P1 y el camino Supabase permanecen **NOT RUN**.
+**Importante:** P-E2E-01 queda **DECIDED solo respecto al proyecto dedicado** por confirmación explícita posterior del propietario. P-E2E-02–04 siguen OPEN. No hay autorización de merge, gasto, provisión, despliegue, cambios en Beta 3 ni ejecución de pruebas. P1 y el camino Supabase permanecen **NOT RUN**. Los resultados P1 y el camino Supabase permanecen **NOT RUN**.
