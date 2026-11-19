@@ -1,5 +1,15 @@
 # GOALS — Ariel OS Beta 4
 
+
+> **Objetivo operativo actualizado, 2026-11-19 — [PROPOSED]:** priorizar una Beta 4 mínima **E2E utilizable** con Work como primer dominio, sin depender de él en el núcleo. El nuevo [diseño objetivo P1](E2E_SUPABASE_TARGET.md) establece captura-first, recuperación entre agentes, identidad ambigua, corrección con historial, auditoría y aislamiento. Esta sección es posterior al cierre histórico de 2A que se conserva íntegro más abajo; las autorizaciones limitadas de 2A **no** describen el alcance actual del proyecto.
+>
+> **Prueba de producto P1 [NOT RUN]:** cinco actos (captura por el canal real desde Android, recuperación interagente, ambigüedad legítima, corrección append-only y denegación segura), diez preguntas de referencia preescritas con dos ambiguas y un evento Personal sintético para demostrar generalidad. Fixtures 821C/706A Bracewood y 313 Magnolia, **sin datos reales**.
+>
+> **Ruta de entrega:** F0 entorno seguro y reproducible; F1 captura real; F2 Identity; F3 Work mínimo corregible; F4 MCP/P1; F5 datos reales/cutover **solo con autorización nueva**. El PDF original propone proyecto Supabase nuevo, pero no queda aprobado ni creado por registrar el objetivo. No se modifican Beta 3, Supabase ni el código SQL existente.
+>
+> **Estado confirmado:** PR #10 (3A) ya fusionada en main; corrección B4-D13 **NOT RUN**. PR #11 (3AB) abierta en draft con SQL sintético **NOT RUN**. El documento físico Supabase propone un diseño distinto y no debe confundirse con código ya validado.
+
+
 **Edición:** Tramo 2A, cierre documental 2026-11-13. Diseño documental; sin implementación.
 **Autoridad:** [CORE v1.0](CORE.md), [decisiones aprobadas](DECISIONS.md) y [requisitos funcionales](FUNCTIONAL_REQUIREMENTS.md). Estado y continuidad: [ROADMAP](ROADMAP.md) / [HANDOFF](HANDOFF.md).
 
