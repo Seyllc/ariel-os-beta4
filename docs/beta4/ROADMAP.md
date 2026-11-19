@@ -5,7 +5,7 @@
 
 **Estado Git verificado:** 3A **integrada en main** vía PR #10, merge c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50; B4-D13 **NOT RUN** (la suite antigua 23 PASS/5 PARTIAL solo acredita ef1afb8). 3AB SQL 004–006 publicado como borrador **PR #11 abierta y sin merge, NOT RUN**. No existe aún un pipeline E2E probado ni despliegue Beta 4 en Supabase. Las secciones inferiores de este roadmap describen **el historial de las etapas**, no reemplazan este estado actualizado.
 
-**Decisiones abiertas antes de desplegar:** destino cloud y costo, datos reales/piloto, diseño físico append-only+autenticación+gateway, y destino del código del laboratorio 3A/3AB. No confundir publicación de una propuesta con aprobación de arquitectura.
+**Destino [DECIDED — P-E2E-01]:** Beta 4 tendrá un proyecto Supabase **nuevo, dedicado y separado de SSPM OS/Beta 3**. Aún no se autoriza crearlo ni asumir costo; verificar organización, región, plan/precio y obtener aprobación de provisión. **Siguen abiertas** P-E2E-02 datos reales/piloto, P-E2E-03 diseño físico append-only+autenticación+gateway y P-E2E-04 reutilización o portabilidad de 3A/3AB. No confundir destino decidido con despliegue aprobado.
 
 
 Estado general al 2026-11-17: **3A M1–M4 implementados y probados en entorno sintético local; revisión/merge pendientes en PR #10.** [Resultados](evidence/2026-11-17-tramo3a-results.md). 3AB/3B no iniciados ni autorizados; no consultar Beta 3.
