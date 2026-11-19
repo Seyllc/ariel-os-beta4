@@ -92,6 +92,14 @@ begin
        for each row execute function foundation.deny_canonical_mutation()',
        'immutable_'||t,t
     );
+    -- Authentication records, grants, revocations and denial audits are
+    -- canonical history. Row-level immutability does NOT protect TRUNCATE.
+    -- Install statement triggers for direct and CASCADE TRUNCATE as well.
+    execute format(
+      'create trigger %I before truncate on foundation.%I
+       for each statement execute function foundation.deny_canonical_mutation()',
+       'no_truncate_'||t,t
+    );
     execute format(
       'alter table foundation.%I enable row level security', t
     );
