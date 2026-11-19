@@ -1,5 +1,13 @@
 # ROADMAP — Ariel OS Beta 4
 
+
+**Actualización prioritaria 2026-11-19 — [PROPOSED]:** el objetivo de producto es la **prueba P1 end-to-end** descrita en [E2E_SUPABASE_TARGET](E2E_SUPABASE_TARGET.md), no completar todos los dominios. Camino candidato F0 entorno aislado → F1 captura real desde Android → F2 Identity → F3 Work mínimo corregible → F4 MCP/prueba P1 → F5 piloto/corte **con nueva autorización**. La migración, borrado o reutilización de Supabase Beta 3 **no están autorizados**.
+
+**Estado Git verificado:** 3A **integrada en main** vía PR #10, merge c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50; B4-D13 **NOT RUN** (la suite antigua 23 PASS/5 PARTIAL solo acredita ef1afb8). 3AB SQL 004–006 publicado como borrador **PR #11 abierta y sin merge, NOT RUN**. No existe aún un pipeline E2E probado ni despliegue Beta 4 en Supabase. Las secciones inferiores de este roadmap describen **el historial de las etapas**, no reemplazan este estado actualizado.
+
+**Decisiones abiertas antes de desplegar:** destino cloud y costo, datos reales/piloto, diseño físico append-only+autenticación+gateway, y destino del código del laboratorio 3A/3AB. No confundir publicación de una propuesta con aprobación de arquitectura.
+
+
 Estado general al 2026-11-17: **3A M1–M4 implementados y probados en entorno sintético local; revisión/merge pendientes en PR #10.** [Resultados](evidence/2026-11-17-tramo3a-results.md). 3AB/3B no iniciados ni autorizados; no consultar Beta 3.
 
 ## Tramo 1 — Bootstrap y continuidad (INTEGRADO EN MAIN)
