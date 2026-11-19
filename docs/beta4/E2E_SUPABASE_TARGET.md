@@ -24,7 +24,7 @@ Recorrido P1:
 - **Foundation:** evento original, evidencia, transición técnica y resultado semántico, incidentes, bandeja de preguntas, agentes, credenciales, grants, auditoría y corridas de interpretación.
 - **Identity:** entidades estables, alias con alcance y vigencia, menciones por evento, candidatos, propuestas y correcciones. B4-D13 sigue vigente: vía B+ requiere concesión específica más atestación independiente, o vía propietaria requiere declaración explícita sobre unidad exacta y conserva owner_reported (no inspección física).
 - **Work:** claims, claim_support (supports/contradicts), relations derivadas del evento y corrections. Predicados controlados; referencias operativas se vinculan a identidades sin duplicar FKs jerárquicas ni crear grafos paralelos.
-- **api:** fachada técnica, no nueva autoridad canónica; gateway MCP/Edge y Runtime llaman únicamente a RPC autorizadas. Los archivos viven en Storage privado con referencia durable y hash en Foundation; una URL firmada no es almacenamiento perpetuo.
+- **api:** fachada técnica, no nueva autoridad canónica. **ChatGPT usa la conexión existente del plugin Supabase**, no un servidor MCP personalizado; el plano de autorización de agentes y Runtime se diseña aparte y debe invocar únicamente operaciones autorizadas. Los archivos viven en Storage privado con referencia durable y hash en Foundation; una URL firmada no es almacenamiento perpetuo.
 
 ### Invariantes a preservar
 
@@ -59,7 +59,7 @@ Envoltura propuesta {status, data, trace_id}, con status de transporte ok/ambigu
 - **Autenticación [DECIDED — P-E2E-03b, opción C]: modelo híbrido.** Supabase Auth establece la identidad del propietario; gateway autentica **cada agente** mediante credenciales individuales; Foundation comprueba capacidades **vigentes** por agente/dominio/operación/finalidad/ámbito antes de cada efecto. La concesión/revocación sigue siendo una decisión del propietario y no proviene de etiquetas o argumentos cliente. Formato técnico de credenciales y transporte siguen pendientes de diseño y validación.
 - El PDF propone llamadas SQL SECURITY DEFINER bajo service_role. **Peligro conocido:** las claves secret/service_role de Supabase **bypassean RLS**; FORCE RLS en tablas no neutraliza esa capacidad privilegiada. La autorización dentro de los RPC, la seguridad del gateway, privilegios SQL, search_path y auditoría sin fugas requieren revisión particular. No exponer claves secret/service_role a Android/ChatGPT/cliente ni a Git.
 - Mantener esquemas privados fuera de Data API automática; permiso EXECUTE mínimo y explícito; considerar deshabilitar Data API si el gateway es la única entrada. Evaluar las opciones actuales de Supabase para claves de servidor, Auth y Edge Functions **antes** de fijar el modelo de credenciales.
-- Un endpoint MCP público requiere modelo de amenazas, rotación, rate limits, aislamiento de archivos y pruebas de usuario/agente sin privilegios. **NOT RUN.**
+- **Canal ChatGPT decidido (19-nov): plugin Supabase existente, no MCP personalizado.** La conexión ya permite consultar el proyecto Beta 4; eso **no** acredita un endpoint de captura seguro ni atribución de agente. No construir ni exigir un servidor MCP propio. Los controles de acceso y trazabilidad para el uso administrativo del plugin siguen pendientes de pruebas.
 
 Referencias oficiales para la decisión posterior:
 - https://supabase.com/docs/guides/database/secure-data
@@ -79,13 +79,13 @@ Referencias oficiales para la decisión posterior:
 | Fase | Propuesta de trabajo | Gate |
 | --- | --- | --- |
 | F0 — Cimientos | Destino **dedicado aprobado**; provisión/plan/región/costo aún requieren permiso; diseño SQL **nuevo desde cero**, ambiente aislado, migraciones versionadas y PG17/CI con fixtures | SQL reproducible, sin Beta 3 ni datos reales |
-| F1 — Captura segura | Gateway mínimo, agentes/grants, evento crudo, Storage privado, recibos, watchdog | **Prueba desde ChatGPT Android** + reintento sin duplicar + captura sin propiedad |
+| F1 — Captura segura | Conexión existente plugin Supabase → RPC autorizada, agentes/grants, evento crudo, Storage privado, recibos, watchdog; sin MCP personalizado | **Prueba desde ChatGPT con plugin** + reintento sin duplicar + captura sin propiedad; validar el uso en Android |
 | F2 — Identity | Menciones, candidatos, dos rutas B4-D13, bandeja reanudable | Ambiguo nunca crea ni aplica; confirmación auténtica revalida |
 | F3 — Work mínimo | Claims, soporte, relaciones y correcciones, as_of | Historial corregible; cero efectos de identidad mal atribuida |
-| F4 — Interfaz/P1 | MCP, siete operaciones, segundo agente, fixtures y preguntas | Cinco actos P1 y prueba de generalidad, salida archivada |
+| F4 — Interfaz/P1 | Operaciones autorizadas accesibles a través del plugin Supabase, segundo agente, fixtures y preguntas; sin MCP personalizado | Cinco actos P1 y prueba de generalidad, salida archivada |
 | F5 — Piloto y corte opcionales | **P-E2E-02 [DECIDED, B]:** tras pasar P1, piloto real Work **limitado**, solo tras autorización operativa explícita. Respaldo/archivo y eventual retiro Beta 3 son fases independientes | No importar datos reales ni cortar/limpiar Beta 3 automáticamente; autorización, respaldo y restauración demostrada |
 
-**Bloqueador de producto, no decorativo:** verificar tempranamente que el ChatGPT de Android realmente puede llamar al gateway seguro elegido. No definir el transporte por preferencia hasta probar compatibilidad.
+**Canal corregido por el propietario (19-nov-2026):** el transporte de ChatGPT será la **conexión existente del plugin de Supabase**, no un MCP personalizado. El acceso read-only al proyecto desde ChatGPT está comprobado. Antes de declarar F1, verificar escritura sintética autorizada, atribución/aislamiento de agentes y experiencia efectiva desde Android; no confundir el acceso administrativo del plugin con un gateway mínimo-privilegio. Esta elección de canal no autoriza un deploy cloud.
 
 ### Archivo Beta 3 y decisión de plataforma
 
@@ -104,3 +104,7 @@ Antes de limpiar: inventario de DB, Storage, Edge Functions, Auth/configuración
 | P-E2E-05 | Corregir deriva documental posterior a la fusión de 3A | **DOCUMENTARY FIX** |
 
 **Importante:** P-E2E-01–04 permanecen aprobadas (destino dedicado; datos B; persistencia B; autenticación C; reescritura B). La autorización específica **posterior** de crear Supabase ya fue ejecutada: proyecto `lgobfwjdtdnbwcarnlil`. Esto **no** autoriza ejecutar SQL cloud, migrar datos reales, fusionar PR ni alterar Beta 3. La PR #13 contiene un prototipo F0 de Foundation con **PASS sintético** en PostgreSQL 17, no una migración. Diseño completo, seguridad del gateway y P1 siguen **NOT RUN**.
+
+### Aclaración de transporte del propietario — 19-nov-2026 [DECIDED]
+
+ChatGPT se conecta a Beta 4 mediante el plugin Supabase ya instalado y autenticado, **sin servidor MCP personalizado**. No convertir la ausencia de soporte para custom MCP en Android en un bloqueador de este canal. Conservar el modelo híbrido de autorización P-E2E-03b, pero reconocer que el plugin ofrece operaciones SQL administrativas y **no transmite necesariamente una identidad de agente confiable a Foundation**. No asumir privilegios mínimos, atribución criptográfica ni un canal seguro de escritura hasta verificarlos; no introducir secretos en prompts ni desplegar SQL sin la autorización operativa correspondiente. Esta aclaración sustituye referencias anteriores a MCP personalizado para el canal ChatGPT, sin alterar decisiones sobre agentes externos futuros.
