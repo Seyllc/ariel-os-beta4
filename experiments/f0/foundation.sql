@@ -32,9 +32,14 @@ create table foundation.event (
         nullif(btrim(raw_text), '') is not null
         or raw_payload <> '{}'::jsonb
     ),
-    -- The same source identifier with edited content is a conflict,
-    -- never a silent second event. A later source revision needs a new ref.
-    constraint event_source_once unique (source_kind, source_ref)
+    -- Within ONE authenticated agent, the same source identifier with edited
+    -- content is a conflict, never a silent second event. A later source
+    -- revision needs a new ref. The scope is per agent on purpose: a global
+    -- key would let agent B learn (via DUPLICATE or a conflict error) that
+    -- agent A registered a reference, and would let B squat A's references.
+    -- Cross-agent duplicates of the same real-world source are a semantic
+    -- deduplication problem for the Runtime (B4-D08), not for capture.
+    constraint event_source_once unique (verified_agent_id, source_kind, source_ref)
 );
 
 create table foundation.event_processing (
@@ -79,6 +84,23 @@ create trigger event_immutable
 create trigger transition_immutable
     before update or delete on foundation.event_transition
     for each row execute function foundation.deny_canonical_mutation();
+
+-- Row triggers do not fire on TRUNCATE, which would silently wipe the
+-- canonical history. Statement triggers also fire for CASCADE and for
+-- multi-table TRUNCATE. Residual limit: a superuser/owner can still disable
+-- triggers or set session_replication_role = replica; that is outside this
+-- prototype's threat model and must be covered by role design and auditing.
+create trigger event_no_truncate
+    before truncate on foundation.event
+    for each statement execute function foundation.deny_canonical_mutation();
+
+create trigger transition_no_truncate
+    before truncate on foundation.event_transition
+    for each statement execute function foundation.deny_canonical_mutation();
+
+create trigger processing_no_truncate
+    before truncate on foundation.event_processing
+    for each statement execute function foundation.deny_canonical_mutation();
 
 create function foundation.stamp_processing_update()
 returns trigger
@@ -191,7 +213,7 @@ begin
     values
         (p_source_kind, p_source_ref, p_raw_text, p_raw_payload, v_hash,
          p_occurred_at, p_verified_agent_id)
-    on conflict (source_kind, source_ref) do nothing
+    on conflict (verified_agent_id, source_kind, source_ref) do nothing
     returning id into v_new_id;
 
     if v_new_id is not null then
@@ -201,7 +223,9 @@ begin
 
     select e.id, e.content_sha256 into v_existing_id, v_existing_hash
     from foundation.event e
-    where e.source_kind = p_source_kind and e.source_ref = p_source_ref;
+    where e.verified_agent_id = p_verified_agent_id
+      and e.source_kind = p_source_kind
+      and e.source_ref = p_source_ref;
 
     if v_existing_id is null then
         raise exception 'Concurrent event capture needs retry'
