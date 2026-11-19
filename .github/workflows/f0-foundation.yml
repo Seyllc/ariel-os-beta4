@@ -1,0 +1,56 @@
+name: "F0 · Foundation synthetic PG17"
+
+on:
+  pull_request:
+    paths:
+      - "experiments/f0/**"
+      - "tests/f0/**"
+      - ".github/workflows/f0-foundation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres17:
+    name: F0 isolated SQL assertions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      pg17:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: f0_only_disposable
+          POSTGRES_DB: ariel_f0_synthetic
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_f0_synthetic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Execute foundation SQL and synthetic assertions in disposable PG17
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          docker run --rm --network host \
+            -e PGPASSWORD=f0_only_disposable \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_f0_synthetic -v ON_ERROR_STOP=1 \
+              -f experiments/f0/foundation.sql \
+              -f tests/f0/foundation_smoke.sql \
+            2>&1 | tee test-artifacts/f0-foundation-pg17.log
+
+      - name: Retain test output even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f0-foundation-pg17
+          path: test-artifacts/
+          if-no-files-found: warn
