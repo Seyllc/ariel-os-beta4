@@ -221,7 +221,7 @@ begin
 end;
 $body$;
 
-create function intake.pilot_recovery_run(p_limit integer default 10)
+create function intake.pilot_recovery_run(p_limit integer default 10, p_event_id uuid default null)
 returns table(
   ticket_id uuid,
   recovery_kind text,
@@ -250,6 +250,7 @@ begin
  for v in
    select t.* from intake.pilot_recovery_ticket t
    where t.status='RETRYABLE'
+     and (p_event_id is null or t.source_event_id=p_event_id)
      and t.attempts<t.max_attempts
      and t.next_attempt_at<=clock_timestamp()
    order by t.created_at,t.id limit p_limit
@@ -409,7 +410,7 @@ revoke all on function intake.pilot_foundation_ready(uuid)
   from public,anon,authenticated,service_role;
 revoke all on function intake.pilot_recovery_discover(integer)
   from public,anon,authenticated,service_role;
-revoke all on function intake.pilot_recovery_run(integer)
+revoke all on function intake.pilot_recovery_run(integer,uuid)
   from public,anon,authenticated,service_role;
 revoke all on function intake.pilot_recovery_status(uuid)
   from public,anon,authenticated,service_role;
