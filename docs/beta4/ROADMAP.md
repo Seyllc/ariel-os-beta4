@@ -1,5 +1,7 @@
 # ROADMAP — Ariel OS Beta 4
 
+> **CAMBIO DE ALCANCE [DECIDED — 2026-11-20]:** Ariel OS se desarrolla para **una persona y un entorno compartido**. Queda **fuera de los requisitos actuales** construir proyectos/bases/roles/conectores separados para Work, Office, Finance, Personal, Health o Therapy. Se conserva la responsabilidad lógica de cada dominio y la protección de datos frente a terceros; no contaminar facturas o trabajos con información personal/sensible por defecto. El aislamiento podrá añadirse **más adelante si hace falta**, sin bloquear la ingesta multidominio ni los próximos hitos. [Contrato actual](SINGLE_OWNER_DOMAIN_SCOPE.md). Las referencias antiguas a aislamiento son historia o a entornos de **prueba desechables** (que siguen siendo pertinentes), no un requisito de silos productivos. Ninguna autorización nueva para datos reales ni para modificar Beta 3 se deduce de este cambio.
+
 
 **Actualización prioritaria 2026-11-19 — [OBJETIVO EN CURSO; ARQUITECTURA B/B/C/B DECIDED]:** el objetivo de producto es la **prueba P1 end-to-end** descrita en [E2E_SUPABASE_TARGET](E2E_SUPABASE_TARGET.md), no completar todos los dominios. Camino candidato F0 entorno aislado → F1 captura real desde Android → F2 Identity → F3 Work mínimo corregible → F4 MCP/prueba P1 → F5 piloto/corte **con nueva autorización**. La migración, borrado o reutilización de Supabase Beta 3 **no están autorizados**.
 
