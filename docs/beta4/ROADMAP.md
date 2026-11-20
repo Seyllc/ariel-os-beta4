@@ -113,7 +113,8 @@ Código final probado: `ef1afb8c1e3f335e5b4e27f69ae0a7de5b10477f`, árbol limpio
 - **P4-CONFIRM — Bandeja híbrida:** preguntas bloqueantes en línea, pendientes compartidos, deduplicación y reanudación.
 - **P4-RUNTIME — Universal Agent Continuity:** ChatGPT, Claude, Codex y otros clientes; `FR-ROUTE` multidominio y `FR-RETRIEVAL` progresivo R0–R4; procedencia, control de agentes, privacidad y concurrencia.
 - **P4-REL — Relations/Operational Retrieval:** patrón de reparaciones entre propiedades, sin grafo paralelo.
-- **P4-WORK/PROJECTS/ADMIN/etc. — Dominios:** cada módulo con autoridad canónica y contratos explícitos.
+- **P4-WORK/PROJECTS/OFFICE/etc. — Dominios:** cada módulo con autoridad canónica y contratos explícitos.
+- **P4-OFFICE — Office (antes Admin):** facturación e invoices, cotizaciones, emisión documental y seguimiento administrativo; vínculo a trabajos Work y a pagos verificados por Finance. [Contrato de dominio](OFFICE_DOMAIN.md). Todavía no implementado en el piloto F0–F5.
 - **P4-GPS — GPS, Time & Travel:** ubicación, tiempo, traslados y facturabilidad con consentimiento y privacidad; no antes de cerrar diseño de seguridad.
 - **P4-CUTOVER — Validación y migración de datos:** **fuera de alcance actual**, no autorizado; no ejecutar sin nueva decisión explícita.
 
