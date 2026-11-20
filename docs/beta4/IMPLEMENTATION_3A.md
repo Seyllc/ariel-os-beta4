@@ -1,5 +1,9 @@
 # Implementación 3A — registro incremental
 
+
+> **Corrección de estado, 2026-11-19 [VERIFIED GitHub]:** PR #10 fue **fusionada en main** el 17-nov-2026 (commit c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50). Las referencias históricas inferiores a «pendiente de merge» corresponden al momento previo, no al estado actual. B4-D13 quedó aprobada funcionalmente como dos rutas, incluida confirmación owner_reported; su código añadido tras ef1afb8 **no se probó en PostgreSQL**. Los 23 PASS / 5 PARTIAL históricos solo cubren ef1afb8, no B4-D13 ni 3AB. Este documento sigue siendo historia de implementación local, **no certificación Supabase**. El diseño físico candidato E2E está en [E2E_SUPABASE_TARGET](E2E_SUPABASE_TARGET.md).
+
+
 **Estado:** M1–M4 entregados para revisión; PR #10, misma rama `impl/tramo-3a-foundation-identity`.
 Las elecciones físicas de este documento son propuestas de implementación para revisión; no nuevas decisiones atribuidas al propietario. Solo PostgreSQL local sintético. No 3AB/3B.
 
