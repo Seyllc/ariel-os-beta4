@@ -89,7 +89,7 @@ begin
   end if;
   insert into intake.pilot_work_domain_route(event_id)
     values(v_result.event_id)
-    on conflict(event_id) do nothing;
+    on conflict on constraint pilot_work_domain_route_pkey do nothing;
   if not exists(select 1 from intake.pilot_work_domain_route r
       where r.event_id=v_result.event_id and r.domain='work') then
     raise exception 'Domain-route readback failed' using errcode='P0001';
