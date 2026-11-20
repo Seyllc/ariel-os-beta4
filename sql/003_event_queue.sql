@@ -139,7 +139,7 @@ begin
 end;
 $body$;
 
--- PostgreSQL invokes the F0 enqueue trigger before auto_process
+-- PostgreSQL invokes the F0 enqueue trigger before z_auto_process
 -- (AFTER INSERT triggers of the same kind run alphabetically). The event
 -- already has its projection when the automatic dispatcher starts.
 create function foundation.after_event_insert()
@@ -154,7 +154,7 @@ begin
 end;
 $body$;
 
-create trigger auto_process
+create trigger z_auto_process
   after insert on foundation.event
   for each row execute function foundation.after_event_insert();
 
