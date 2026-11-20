@@ -72,7 +72,13 @@ begin
  select id into v_site from identity.pilot_entity
   where kind='site' and label='Synthetic Yard North';
  v_new_unit:=identity.pilot_register('unit','DEMO-NEW-Z',v_site);
- if foundation.pilot_process_event(v_ambiguous)<>'DONE'
+ v_status:=foundation.pilot_process_event(v_ambiguous);
+ raise notice 'F2 DEBUG retry: status=% v_site=% newunit=% claim_rows=% unit_lookup=%',
+    v_status,v_site,v_new_unit,
+    (select count(*) from work.pilot_claim where source_event_id=v_ambiguous),
+    (select count(*) from identity.pilot_entity
+     where kind='unit' and parent_id=v_site and normalized_label='demo-new-z');
+ if v_status<>'DONE'
     or not exists(select 1 from work.pilot_claim
                   where source_event_id=v_ambiguous and unit_id=v_new_unit) then
    raise exception 'F2 FAIL: identity retry not completed'; end if;
