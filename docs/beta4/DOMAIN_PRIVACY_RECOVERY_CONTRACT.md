@@ -1,24 +1,26 @@
 # Contrato Beta 4 — Privacidad por dominio y recuperación de fallos
 
-**Estado:** piloto sintético implementado, no se habilitan datos reales.
+> **[DECIDED — 2026-11-20] Alcance actualizado:** Ariel OS tendrá **un único propietario**. La **separación física de datos, credenciales, instancias y permisos por dominio NO es requisito actual**. Los dominios pueden coexistir y colaborar en un solo sistema; cualquier aislamiento posterior es opcional y se incorporará si existe una necesidad concreta. [Decisión canónica](SINGLE_OWNER_DOMAIN_SCOPE.md).
 
-## Regla de autoridad y privacidad
+**Estado de implementación:** el piloto sintético actual incluye una puerta que admite solo Work; **esa limitación experimental NO es el diseño final de privacidad** ni impide que el producto futuro procese mensajes multidominio. No se ha habilitado uso real.
 
-| Origen clasificado | Entrada Work del piloto | Destino correcto | ¿Se escribe contenido en Foundation de Beta 4? |
-|---|---|---|---|
-| Work (solo fixture sintético) | Admitido con clasificación explícita | Work | Sí, únicamente cuando el origen está etiquetado `synthetic_work_only` y el texto comienza `SYNTHETIC: WORK:` |
-| Office | Denegado | Office (almacén autorizado pendiente) | No |
-| Finance | Denegado | Finance (almacén autorizado pendiente) | No |
-| Personal | Denegado | Personal (almacén privado correspondiente) | No |
-| Health | Denegado | Health (almacén privado correspondiente) | No |
-| Therapy | Denegado | Therapy (almacén privado correspondiente) | No |
-| Mixto o ambiguo | Denegado; exige segmentación | Cada dominio bajo una autorización propia | No |
+## Autoridad lógica sin silos obligatorios
 
-La función privada `intake.pilot_route_domain` implementa **solo la frontera de entrada sintética de Work**: recibe un segmento explícito, nunca etiqueta automáticamente contenido sensible ni copia contenido negado a Foundation. `EXTERNAL_DOMAIN_REQUIRED` no equivale a que otro almacén haya recibido exitosamente la información. `SPLIT_OR_CLASSIFICATION_REQUIRED` exige división controlada; jamás copiar la conversación completa a Work para extraer después.
+- Work, Office, Finance, Personal, Health y Therapy distinguen **qué hechos poseen y qué operaciones pueden modificar**. No significan seis bases, seis cuentas, ni seis conexiones.
+- Un mensaje que contenga una reparación y una referencia a una factura podrá producir dos registros lógicos en **Work** y **Office** dentro de la misma instancia, sin duplicar la conversación ni exigir autorizaciones por dominio adicionales para el mismo propietario.
+- La información personal, clínica o terapéutica puede existir en el mismo almacenamiento compartido, **pero no debe convertirse automáticamente en un hecho de trabajo, incluirse en un invoice ni divulgarse en una comunicación de Work** sin pertinencia y decisión del propietario. Mantener fuente y propósito es una garantía semántica, no un silo.
+- Proteger la cuenta y sus credenciales frente a terceros, evitar exposición pública o accidental y conservar evidencias y cambios. **No exigir identificación individual de agentes.**
+- Conservar contratos y etiquetas de dominio para permitir **aislamiento optativo futuro**, no como requisito previo ni como infraestructura que haya que implementar ahora.
 
-**Prohibición:** material de Therapy, Health o Personal no puede entrar en Work por proximidad en la conversación, incluso si contiene referencias a reparaciones. Para autorizar un dato entre dominios se necesita una proyección deliberada de mínimo contenido, con fuente, destinatario, finalidad, permiso y verificación de que no filtra información sensible; tal mecanismo **no está desarrollado** en Beta 4.
+## Comportamiento vigente del adaptador sintético Work (no del producto final)
 
-No es seguridad productiva por dominio: una conexión administradora con permisos amplios todavía puede llamar a rutas heredadas de Foundation. Un usuario con acceso al administrador puede eludir esta política; se necesitan conexiones de mínimos privilegios, esquemas/almacenes separados por dominio, RLS/ACL efectivas y pruebas de denegación para todas las rutas expuestas. **El identificador individual del agente de IA no es condición de acceso**: la autorización recae en el propietario y la conexión autorizada.
+| Entrada declarada | Resultado del adaptador experimental | Lectura correcta |
+|---|---|---|
+| Solo Work sintético explícito | Captura en Foundation | Es el único contrato de ingreso Work probado ahora |
+| Office, Finance, Personal, Health o Therapy | `EXTERNAL_DOMAIN_REQUIRED / NOT_CAPTURED` | Esta ruta **no** implementa aún esos dominios; no exige almacén físico independiente |
+| Mixto o ambiguo | `SPLIT_OR_CLASSIFICATION_REQUIRED / NOT_CAPTURED` | El adaptador no sabe segmentar; el producto final **sí deberá** procesar múltiples dominios bajo una sola conversación cuando esté autorizado |
+
+`intake.pilot_route_domain` permanece **sin cambios de SQL por esta revisión documental**, cerrado a datos no sintéticos. Su bloqueo es una condición para preservar la validez del piloto, no una obligación permanente de mantener compartimentos incomunicados.
 
 ## Regla de recuperación
 
@@ -35,4 +37,4 @@ No es seguridad productiva por dominio: una conexión administradora con permiso
 
 [Pruebas y evidencia alojada](evidence/2026-11-20-domain-privacy-and-recovery-hosted.md).
 
-**Condiciones para admitir datos reales:** diseñar puerta autenticada de propietario, conectar almacenes de cada dominio, separar registros físicos y permisos, documentar proyecciones mínimas entre dominios, subir y comprobar archivos, recuperar fallos con monitor/reintentos observables y realizar auditoría de divulgación cross-domain. Hasta cumplirlo, sigue vigente el **NO GO para datos reales**.
+**Condiciones vigentes para admitir datos reales:** conectar una entrada de datos autorizada para el propietario, proteger la cuenta y el almacenamiento frente a accesos externos, asegurar archivos reales (subida y verificación), probar Identity/Work y el recorrido multidominio con procedencia y resultados verificables, y disponer de recuperación observable. **No exigir separar físicamente o autorizar por separado cada dominio** como gate. La autorización de prueba con datos reales sigue pendiente por las demás brechas existentes; no convertir el piloto cambiando un indicador `synthetic`.
