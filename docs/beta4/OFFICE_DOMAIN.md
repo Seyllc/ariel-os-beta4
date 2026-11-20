@@ -1,5 +1,7 @@
 # Office — dominio administrativo de Ariel OS Beta 4
 
+> **Alcance unipropietario decidido el 2026-11-20:** Office, Work y Finance pueden vivir **en la misma base de datos y con un contexto compartido**; sus fronteras indican **qué dominio conserva la verdad de cada operación**, no requisitos de almacenamiento aislado ni autorización independiente por dominio. Mantener eventual aislamiento como evolución **opcional**, no deuda técnica obligatoria. [Decisión de alcance](SINGLE_OWNER_DOMAIN_SCOPE.md).
+
 **Decisión del propietario: 2026-11-20.** El nombre canónico del dominio que se conocía como **Admin / Administración** pasa a ser **Office**.
 
 > Esta es una decisión de nomenclatura y responsabilidad. No afirma que Office esté implementado en Beta 4 ni ordena migrar datos reales de Beta 3.
