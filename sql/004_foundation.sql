@@ -12,6 +12,15 @@
 -- Scope of F0: durable raw event, replay/conflict handling, technical projection
 -- with immutable transition journal. No agent authentication/MCP/Work effect yet.
 
+-- Empty PostgreSQL 17 CI compatibility: Supabase supplies these roles in hosted environments.
+do $roles$
+begin
+  if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
+  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
+  if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if;
+end;
+$roles$;
+
 begin;
 
 create schema foundation;
