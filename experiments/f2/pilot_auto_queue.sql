@@ -124,6 +124,8 @@ begin
      where event_id=p_event_id;
     return v_result;
   exception when others then
+    raise notice 'F2 synthetic pilot incident for event %: SQLSTATE %: %',
+      p_event_id, SQLSTATE, SQLERRM;
     -- A failed interpretation must not roll back the raw event captured by
     -- Foundation. Technical incidents remain visible for investigation.
     update foundation.event_processing
