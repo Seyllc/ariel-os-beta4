@@ -6,6 +6,8 @@
 **Ámbito:** Todo el proyecto Ariel OS; esta edición se formaliza durante Beta 4  
 **Estado:** Primer documento rector formal de todo Ariel OS, aprobado por el propietario el 11 de noviembre de 2026. Su formalización durante Beta 4 no restringe el alcance de la visión. No implica implementación, migración ni modificación de Beta 3.
 
+> **ENMIENDA POSTERIOR DEL PROPIETARIO (2026-11-20, PRECEDENCIA SOBRE §7):** Ariel OS será un **sistema personal de un único propietario**. La segregación física o de acceso por dominio descrita en §7 **deja de ser una condición mínima inmediata**: Work, Office, Finance, Personal, Health y Therapy pueden coexistir en una sola instancia y compartir contexto cuando sea pertinente. Mantener autoridades semánticas, procedencia, protección frente a terceros y la regla de no introducir material sensible en hechos o documentos operativos por simple proximidad. La futura capacidad de aplicar aislamiento sigue **permitida**, pero es opcional y **no se implementa ahora**. No confundir esta revisión con autorización de datos reales ni con eliminar seguridad básica. El texto original se conserva como visión histórica anterior a esta decisión expresa. [Alcance actualizado](SINGLE_OWNER_DOMAIN_SCOPE.md).
+
 > **Definición breve**  
 > Ariel OS es un sistema personal que construye y mantiene una representación digital, evolutiva y corregible del mundo de su propietario, y actúa como puente contextual bidireccional entre ese mundo y los agentes y herramientas digitales autorizados.
 >
