@@ -1,5 +1,9 @@
 # ARCHITECTURE — Autoridades, identidad y límites del Runtime
 
+
+> **Actualización posterior al diseño 2A (2026-11-19):** [Beta 4 — E2E Supabase target / P1](E2E_SUPABASE_TARGET.md) consolida la prioridad E2E y las elecciones aprobadas **P-E2E-01–04**: proyecto Supabase nuevo/dedicado; datos **B** (sintéticos hasta P1 y piloto limitado sujeto a aprobación); persistencia **B** (canon inmutable y estado técnico mutable/auditable); autenticación **C** (Supabase Auth propietario, gateway individual por agente, Foundation valida); reescritura **B** de toda la implementación física 3A/3AB, preservando CORE/B4-D01–D13 como requisitos, **sin portar SQL**. La matriz 2A histórica sigue vigente en su nivel conceptual. El gateway, los RPC, el modelo de estados, RLS y los mecanismos de seguridad requieren diseño y pruebas; el código del laboratorio anterior no es un deployment Supabase.
+
+
 **Versión de trabajo:** 2A / cierre documental 2026-11-13. **Estado:** propuesta de arquitectura lógica para revisión; ningún contrato está implementado.
 **Base documental:** `c7ec9c2cfa04da4e04f30ab343ac7191bd011147`. Alcance: [GOALS](GOALS.md). Procedencia: [SOURCES](SOURCES.md#fuentes-de-tramo-2a-2026-11-13).
 

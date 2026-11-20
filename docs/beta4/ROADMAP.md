@@ -1,5 +1,13 @@
 # ROADMAP — Ariel OS Beta 4
 
+
+**Actualización prioritaria 2026-11-19 — [OBJETIVO EN CURSO; ARQUITECTURA B/B/C/B DECIDED]:** el objetivo de producto es la **prueba P1 end-to-end** descrita en [E2E_SUPABASE_TARGET](E2E_SUPABASE_TARGET.md), no completar todos los dominios. Camino candidato F0 entorno aislado → F1 captura real desde Android → F2 Identity → F3 Work mínimo corregible → F4 MCP/prueba P1 → F5 piloto/corte **con nueva autorización**. La migración, borrado o reutilización de Supabase Beta 3 **no están autorizados**.
+
+**Estado Git verificado:** 3A **integrada en main** vía PR #10, merge c9d162a3e1eb63e0a8d4f8ee7910722850d9ed50; B4-D13 **NOT RUN** (la suite antigua 23 PASS/5 PARTIAL solo acredita ef1afb8). 3AB SQL 004–006 publicado como borrador **PR #11 abierta y sin merge, NOT RUN**. No existe aún un pipeline E2E probado ni despliegue Beta 4 en Supabase. Las secciones inferiores de este roadmap describen **el historial de las etapas**, no reemplazan este estado actualizado.
+
+**Decisiones [DECIDED — P-E2E-01–04, 2026-11-19]:** proyecto Supabase propio **ya creado** (`lgobfwjdtdnbwcarnlil`, Seyll / Ohio `us-east-2`, PG17.12, cotización $0/mes tras autorización expresa); datos **B** (sintéticos hasta P1 y piloto Work limitado con nueva autorización); persistencia **B** (canon inmutable, técnico mutable/auditable); autenticación **C** (Auth propietario + gateway por agente + Foundation); implementación **B** (reescribir desde cero 3A/3AB, sin portar SQL 001–006). **F0 iniciado:** PR #13 con prototipo Foundation y pruebas sintéticas PG17; [run 44581842950](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44581842950) **PASS** sobre SHA `1c3a2f7321ea6a849bbecf5339dc007927e8bc7a`. P1, despliegue de SQL, gateway y datos reales siguen sin ejecutar/autorizar.
+
+
 Estado general al 2026-11-17: **3A M1–M4 implementados y probados en entorno sintético local; revisión/merge pendientes en PR #10.** [Resultados](evidence/2026-11-17-tramo3a-results.md). 3AB/3B no iniciados ni autorizados; no consultar Beta 3.
 
 ## Tramo 1 — Bootstrap y continuidad (INTEGRADO EN MAIN)
