@@ -5,6 +5,10 @@ on:
       - "sql/**"
       - "tests/**"
       - "docs/beta4/ACCEPTANCE_THREE_LOCATIONS.md"
+      - "docs/beta4/HANDOFF.md"
+      - "docs/beta4/ROADMAP.md"
+      - "docs/beta4/HISTORY.md"
+      - "docs/beta4/DECISIONS.md"
       - ".github/workflows/canonical-clean-build.yml"
   workflow_dispatch:
 permissions:

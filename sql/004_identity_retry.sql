@@ -1,4 +1,4 @@
--- Canonical clean-build migration 007 / Ariel OS Beta 4.
+-- Canonical clean-build migration 004 / Ariel OS Beta 4.
 -- Synthetic acceptance only until owner authorizes real data.
 -- Rebuilt from verified experimental lineage; no production data copied.
 -- Ariel OS Beta 4 — F2 targeted improvement ONLY:

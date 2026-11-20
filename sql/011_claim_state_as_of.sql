@@ -1,4 +1,4 @@
--- Migration 014: deterministic, read-only as-of reconstruction of a Work
+-- Canonical clean-build migration 011 / Ariel OS Beta 4.
 -- claim from immutable review evidence. Does not alter historical claims.
 create function work.claim_state_at(
   p_root_claim_id uuid,

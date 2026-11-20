@@ -1,9 +1,9 @@
--- Canonical clean-build migration 005 / Ariel OS Beta 4.
+-- Canonical clean-build migration 002 / Ariel OS Beta 4.
 -- Synthetic acceptance only until owner authorizes real data.
 -- Rebuilt from verified experimental lineage; no production data copied.
 -- Ariel OS Beta 4 — F1 pilot: Identity + Work MINIMUM VERTICAL SLICE
 -- Connected ChatGPT Supabase plugin, synthetic fixtures only.
--- Depends on deployed Foundation migration beta4_f0_foundation_capture_pilot.
+-- Depends on canonical sql/001_foundation.sql.
 -- Does NOT install agent-auth lab, a worker, semantic APPLIED receipts,
 -- or canonical production Identity/Work. Do not copy real tenant data.
 

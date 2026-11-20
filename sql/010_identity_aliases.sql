@@ -1,4 +1,4 @@
--- Migration 013: explicit, scoped Identity aliases for ambiguous equipment mentions.
+-- Canonical clean-build migration 010 / Ariel OS Beta 4.
 -- Generic identity relationship, not a maintenance-specific canonical job.
 -- Aliases and event sources are immutable; no alias is inferred by similarity.
 create table identity.entity_alias (
