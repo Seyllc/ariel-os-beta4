@@ -89,7 +89,7 @@ Los componentes deben poder evolucionar o sustituirse sin destruir la semántica
 
 Una misma intervención puede contener varios hechos, necesidades, emociones, referencias y solicitudes. El Runtime debe poder descomponerla en unidades con procedencia común, detectar los dominios pertinentes y aplicar a cada unidad su contrato.
 
-**Ejemplo:** «Terminé la reparación de 706A, todavía no me pagan y me frustra que se acumulen los pendientes» puede requerir trabajo completado en Work, estado de cobro en la autoridad administrativa/financiera correspondiente y quizá contexto emocional en Therapy. Esto **no** autoriza automáticamente una escritura terapéutica ni una conclusión sobre patrones emocionales.
+**Ejemplo:** «Terminé la reparación de 706A, todavía no me pagan y me frustra que se acumulen los pendientes» puede requerir trabajo completado en Work, factura y seguimiento administrativo en Office, y pagos acreditados exclusivamente en Finance y quizá contexto emocional en Therapy. Esto **no** autoriza automáticamente una escritura terapéutica ni una conclusión sobre patrones emocionales.
 
 **Separación obligatoria de decisiones:** reconocer relevancia → recuperar contexto → interpretar según contrato → decidir si persistir → comprobar permisos → ejecutar o solicitar confirmación. Son etapas distintas.
 
