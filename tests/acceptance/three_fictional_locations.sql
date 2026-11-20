@@ -8,7 +8,7 @@ declare
  heater_east uuid;heater_west uuid;wall_id uuid;stove_id uuid;
  source_heater uuid;source_wall uuid;source_stove uuid;source_replace uuid;
  source_correct uuid;source_dispute uuid;source_badclose uuid;source_goodclose uuid;
- root_id uuid;correction_claim uuid;corr_id uuid;pending_id uuid;
+ root_id uuid;correction_claim uuid;corr_id uuid;heater_pending_id uuid;
  interp_id uuid;replay_id uuid;v_status text;v_receipt text;v_agent text;
  v_num bigint;v_ref uuid;v_before timestamptz;v_corrected timestamptz;
  v_raw text:='SYNTHETIC FICTION: A technician says a heater valve was replaced in a demo unit.';
@@ -85,9 +85,9 @@ begin
    '{"domain":"work","summary":"Exact synthetic heater valve report, later corrected","facts":{"site":"Fictional Juniper Court","unit":"LAB-A","equipment":"Heater East","category":"plumbing","action":"replace_valve"},"pending":["verify_water_temperature"]}'::jsonb
  );
  select id into root_id from work.claim where source_event_id=source_heater;
- select id into pending_id from work.pending
+ select id into heater_pending_id from work.pending
  where source_event_id=source_heater and pending_key='verify_water_temperature';
- if root_id is null or pending_id is null
+ if root_id is null or heater_pending_id is null
  or (select equipment_id from work.claim where id=root_id)<>heater_east
  or (select source_interpretation_id from work.claim where id=root_id)<>interp_id
  or (select technical_state from foundation.event_processing
