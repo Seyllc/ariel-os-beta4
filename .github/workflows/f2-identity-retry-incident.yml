@@ -1,0 +1,56 @@
+name: "F2 · Identity retry and incident diagnostics PG17"
+on:
+  pull_request:
+    paths:
+      - "experiments/f2/pilot_retry_identity_incident.sql"
+      - "tests/f2/identity_retry_incident_smoke.sql"
+      - ".github/workflows/f2-identity-retry-incident.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  f2-identity-retry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: f2_retry_synthetic_only
+          POSTGRES_DB: ariel_f2_retry_synthetic
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_f2_retry_synthetic"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run F0 F1 F2 and targeted F2 retry/incident regression assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          docker run --rm --network host \
+            -e PGPASSWORD=f2_retry_synthetic_only \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_f2_retry_synthetic -v ON_ERROR_STOP=1 \
+              -f experiments/f0/foundation.sql \
+              -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
+              -f experiments/f1/identity_work_pilot.sql \
+              -f tests/f1/vertical_pilot_smoke.sql \
+              -f experiments/f2/pilot_auto_queue.sql \
+              -f tests/f2/auto_queue_smoke.sql \
+              -f experiments/f2/pilot_retry_identity_incident.sql \
+              -f tests/f2/identity_retry_incident_smoke.sql \
+            2>&1 | tee test-artifacts/f2-retry-incident-pg17.log
+      - name: Preserve regression log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f2-identity-retry-incident-pg17
+          path: test-artifacts/
+          if-no-files-found: warn
