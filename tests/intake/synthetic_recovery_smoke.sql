@@ -155,3 +155,57 @@ begin
  raise notice 'RECOVERY TERMINAL PASS: stale correction 23505 and scope rejection 22023 require review, never blind retries; private access';
 end;
 $recovery_terminal$;
+
+
+-- Existing F3 Identity trigger can independently solve the event before
+-- this manual recovery runner is called. Its completed work must still
+-- be acknowledged once in our ledger, without attempting a second repair.
+do $recovery_external_resolution$
+declare v_site uuid;v_event uuid;v_status text;v_ticket uuid;
+begin
+ v_site:=identity.pilot_register('site','Externally Resolved Demo');
+ select e.event_id into v_event from foundation.capture_event_internal(
+   'b4-recovery-fixture','synthetic-recovery-external-001',
+   'SYNTHETIC: WORK: inspect mock motor in a unit awaiting registration.',
+   '{"synthetic":true}'::jsonb,null,
+   '00000000-0000-4000-8000-00000000fa01'::uuid
+ ) e;
+ perform foundation.pilot_submit_interpretation(
+    v_event,'external-recovery-v1','Synthetic provider',
+    '{"domain":"work","summary":"Mock motor inspection","facts":{"site":"Externally Resolved Demo","unit":"EX-55","action":"inspect_motor"}}'::jsonb
+ );
+ if (select technical_state from foundation.event_processing
+     where event_id=v_event)<>'WAITING_IDENTITY' then
+    raise exception 'RECOVERY EXTERNAL FAIL: fixture not WAITING_IDENTITY';
+ end if;
+ perform intake.pilot_recovery_discover(100);
+ select t.ticket_id into v_ticket from intake.pilot_recovery_status(v_event) t
+  where t.recovery_kind='FOUNDATION'
+   and t.recovery_status='WAITING_DEPENDENCY';
+ if v_ticket is null then raise exception 'RECOVERY EXTERNAL FAIL: missing case';end if;
+ -- Trigger is enabled in this fixture. F3 resolves immediately here.
+ perform identity.pilot_register('unit','EX-55',v_site);
+ if (select technical_state from foundation.event_processing
+     where event_id=v_event)<>'DONE' then
+   raise exception 'RECOVERY EXTERNAL FAIL: original F3 Identity trigger did not resolve';
+ end if;
+ perform intake.pilot_recovery_discover(100);
+ if not exists(
+   select 1 from intake.pilot_recovery_status(v_event) r
+   where r.ticket_id=v_ticket and r.recovery_status='RECOVERED' and r.attempts=0
+ ) or not exists(
+   select 1 from intake.pilot_recovery_attempt a
+   where a.ticket_id=v_ticket and a.attempt_number=0
+       and a.operation_result='EXTERNALLY_RESOLVED'
+ ) or (select count(*) from work.pilot_claim c where c.source_event_id=v_event)<>1
+ then
+    raise exception 'RECOVERY EXTERNAL FAIL: externally resolved event not reconciled once';
+ end if;
+ perform intake.pilot_recovery_discover(100);
+ if (select count(*) from intake.pilot_recovery_attempt a
+      where a.ticket_id=v_ticket)<>1 then
+    raise exception 'RECOVERY EXTERNAL FAIL: duplicate zero-attempt ledger';
+ end if;
+ raise notice 'RECOVERY EXTERNAL PASS: F3-triggered resolution acknowledged exactly once without manual replay';
+end;
+$recovery_external_resolution$;
