@@ -47,7 +47,7 @@ begin
        where x.recovery_status='RETRYABLE') then
    raise exception 'RECOVERY FAIL: registered Identity did not wake case';
  end if;
- perform intake.pilot_recovery_run(25);
+ perform intake.pilot_recovery_run(25,v_event);
  select technical_state into v_result from foundation.event_processing
  where event_id=v_event;
  if v_result<>'DONE'
@@ -105,7 +105,7 @@ begin
  where e.source_ref='synthetic-recovery-pending-01';
  select i.id into v_interp from foundation.pilot_interpretation i
  where i.event_id=v_event;
- perform intake.pilot_recovery_run(25);
+ perform intake.pilot_recovery_run(25,v_event);
  if (select count(*) from work.pilot_pending
       where source_event_id=v_event and pending_key='verify_pressure')<>1
    or not exists(select 1 from intake.pilot_recovery_status(v_event) x
@@ -119,7 +119,7 @@ begin
         and x.effective_domain_status='APPLIED_AFTER_RECOVERY'
         and x.historical_error_sqlstate='40001')
  then raise exception 'RECOVERY FAIL: F4 transient did not recover or receipt lies';end if;
- select count(*) into v_retry_count from intake.pilot_recovery_run(25);
+ select count(*) into v_retry_count from intake.pilot_recovery_run(25,v_event);
  if (select count(*) from work.pilot_pending where source_event_id=v_event)<>1
  then raise exception 'RECOVERY FAIL: duplicate pending after retry';end if;
  raise notice 'RECOVERY F4 PASS: transient 40001 recovered, original failure retained, effective APPLIED_AFTER_RECOVERY, one pending, no duplicate';
@@ -147,7 +147,7 @@ begin
       join intake.pilot_recovery_ticket t on t.id=a.ticket_id
       where t.source_event_id in (v_stale,v_negative))<>0
  then raise exception 'RECOVERY FAIL: permanent errors retried';end if;
- if has_function_privilege('anon','intake.pilot_recovery_run(integer)','EXECUTE')
+ if has_function_privilege('anon','intake.pilot_recovery_run(integer,uuid)','EXECUTE')
    or has_function_privilege('authenticated',
        'intake.pilot_recovery_discover(integer)','EXECUTE') then
    raise exception 'RECOVERY FAIL: recovery functions exposed';
