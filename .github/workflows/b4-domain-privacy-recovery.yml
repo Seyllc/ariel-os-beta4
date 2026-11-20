@@ -1,0 +1,77 @@
+name: "Beta4 · Domain privacy and durable recovery PG17"
+on:
+  pull_request:
+    paths:
+      - "experiments/intake/domain_privacy_gate.sql"
+      - "experiments/intake/synthetic_failure_recovery.sql"
+      - "tests/intake/domain_privacy_gate_smoke.sql"
+      - "tests/intake/synthetic_recovery_smoke.sql"
+      - ".github/workflows/b4-domain-privacy-recovery.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  domain-privacy-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: b4_synthetic_only
+          POSTGRES_DB: ariel_domain_recovery
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_domain_recovery"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full F0-F5, intake, privacy and bounded failure recovery smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          docker run --rm --network host \
+            -e PGPASSWORD=b4_synthetic_only \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_domain_recovery -v ON_ERROR_STOP=1 \
+              -f experiments/f0/foundation.sql \
+              -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
+              -f experiments/f1/identity_work_pilot.sql \
+              -f tests/f1/vertical_pilot_smoke.sql \
+              -f experiments/f2/pilot_auto_queue.sql \
+              -f tests/f2/auto_queue_smoke.sql \
+              -f experiments/f2/pilot_retry_identity_incident.sql \
+              -f tests/f2/identity_retry_incident_smoke.sql \
+              -f experiments/f3/provider_neutral_interpretation.sql \
+              -f tests/f3/provider_neutral_smoke.sql \
+              -f experiments/f3/versioned_to_work_bridge.sql \
+              -f tests/f3/versioned_to_work_bridge_smoke.sql \
+              -f experiments/f4/pending_followups.sql \
+              -f tests/f4/pending_followups_smoke.sql \
+              -f experiments/f5/claim_corrections.sql \
+              -f tests/f5/claim_corrections_smoke.sql \
+              -f experiments/hardening/f4_f5_operational_safety.sql \
+              -f tests/hardening/f4_f5_operational_safety_smoke.sql \
+              -f experiments/intake/pilot_conversation_identity.sql \
+              -f tests/intake/pilot_conversation_identity_smoke.sql \
+              -f tests/intake/storage_pg17_stub.sql \
+              -f experiments/intake/private_manifest_receipts.sql \
+              -f tests/intake/private_manifest_receipts_smoke.sql \
+              -f experiments/intake/domain_privacy_gate.sql \
+              -f tests/intake/domain_privacy_gate_smoke.sql \
+              -f experiments/intake/synthetic_failure_recovery.sql \
+              -f tests/intake/synthetic_recovery_smoke.sql \
+            2>&1 | tee test-artifacts/privacy-recovery-pg17.log
+      - name: Preserve synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b4-domain-privacy-recovery-pg17
+          path: test-artifacts/
+          if-no-files-found: warn
