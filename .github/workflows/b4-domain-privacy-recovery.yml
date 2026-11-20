@@ -4,6 +4,7 @@ on:
     paths:
       - "experiments/intake/domain_privacy_gate.sql"
       - "experiments/intake/synthetic_failure_recovery.sql"
+      - "experiments/intake/recovery_external_resolution_hotfix.sql"
       - "tests/intake/domain_privacy_gate_smoke.sql"
       - "tests/intake/synthetic_recovery_smoke.sql"
       - ".github/workflows/b4-domain-privacy-recovery.yml"
@@ -66,6 +67,7 @@ jobs:
               -f experiments/intake/domain_privacy_gate.sql \
               -f tests/intake/domain_privacy_gate_smoke.sql \
               -f experiments/intake/synthetic_failure_recovery.sql \
+              -f experiments/intake/recovery_external_resolution_hotfix.sql \
               -f tests/intake/synthetic_recovery_smoke.sql \
             2>&1 | tee test-artifacts/privacy-recovery-pg17.log
       - name: Preserve synthetic evidence
