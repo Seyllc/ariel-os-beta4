@@ -9,12 +9,12 @@
 | Congelar aceptación antes de más cambios | Escenario sintético 2+1, alias ambiguo, continuidad y corrección | **Definido** |
 | Retirar 3A y experimentos del ejecutable | `sql/` solo migraciones 001 consecutivas; 3A en `archive/` | **Realizado en PR #32** |
 | Eliminar nombres `pilot_` del núcleo | Tablas, funciones y triggers canónicos sin prefijo; regresiones adaptadas | **Realizado en PR #32, pendiente CI** |
-| Base PostgreSQL 17 vacía | Ejecutar `sql/001...` sin pasos ocultos, sin restaurar base previa | **En prueba** |
-| Escenario de tres ubicaciones | Tres unidades ficticias, dos equipos ambiguos, Work y corrección correctos | **En prueba** |
-| Suite completa vigente | Regresiones F0–F5 más prueba final, ambas ejecuciones verdes | **En prueba** |
-| Merge | Solo con ambos jobs PASS en commit verificado | **Bloqueado hasta PASS** |
+| Base PostgreSQL 17 vacía | Ejecutar `sql/001...` sin pasos ocultos, sin restaurar base previa | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
+| Escenario de tres ubicaciones | Tres unidades ficticias, dos equipos ambiguos, Work y corrección correctos | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
+| Suite completa vigente | Regresiones F0–F5 más prueba final, ambas ejecuciones verdes | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
+| Merge | Solo con ambos jobs PASS en commit verificado | **Gate PASS; integración en [PR #32](https://github.com/Seyllc/ariel-os-beta4/pull/32)** |
 
-**Éxito = cadena reproducible desde cero + los dos jobs CI PASS.** Una migración instalada previamente en Supabase no cuenta como prueba de instalación limpia. Si falla, se corrige esa falla; no se abren nuevos módulos.
+**Éxito demostrado:** cadena reproducible desde cero + los dos jobs CI PASS en [run #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967). Una migración instalada previamente en Supabase no cuenta como prueba de instalación limpia. Si falla, se corrige esa falla; no se abren nuevos módulos.
 
 ## Fuera de alcance por ahora
 

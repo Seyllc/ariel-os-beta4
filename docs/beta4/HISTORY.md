@@ -348,3 +348,13 @@ Código final probado: `ef1afb8c1e3f335e5b4e27f69ae0a7de5b10477f`, árbol limpio
 Cada tramo: objetivo, límites, fuentes, pruebas, evidencia, commit remoto a rama de tarea y HANDOFF con secciones fijas; revisión/autorización antes de integrar a `main`. No declarar PASS sin ejecutar la prueba.
 
 ``````
+
+
+## 2026-11-20 — Evidencia canónica de reconstrucción desde cero (PR #32)
+
+- **Contrato de aceptación fijado antes del corte:** [ACCEPTANCE_THREE_LOCATIONS](ACCEPTANCE_THREE_LOCATIONS.md), todos los datos ficticios; dos unidades bajo un sitio, una tercera bajo otro, dos equipos ambiguos con un mismo alias. Los números de unidades y direcciones reales solo constan como referencias documentales anteriores, no fixtures ni datos en CI.
+- **Cadena:** `sql/001–011` sin huecos y sin `pilot_`; 3A y su modelo de actores/grants B+/revocación se excluyeron expresamente en DECISIONS y se archivaron. Los experimentos originales y los workflows de laboratorio ya no son rutas ejecutables.
+- **[CI #44816360153, PASS](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816360153):** dos bases PG17 limpias, corrida completa desde cero y regresión F0–F5 por etapas, ambas con el escenario final aprobado.
+- **[CI #44816794967, PASS](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** sobre el código `20416b5148bcec0c27209e6307ccf4d776c3517f` tras corregir encabezados y registrar el workflow canónico. Dos jobs completos PASS. Aserciones probadas: jerarquía 2+1, candidatos ambiguos, captura sin pérdida/idempotente, interpretación entre agentes sin identidad obligatoria, Work ligado a la unidad elegida, historial por propiedad, corrección temporal as_of, contradicción, protección de cierre cruzado y seguimiento exactamente una vez.
+- **Fallas encontradas y corregidas antes del PASS:** colisión de nombre al archivar el antiguo 001 de 3A; orden alfabético de triggers cambiado al quitar prefijo; rol local service_role sin BYPASSRLS; y sombra de un nombre de columna por variable en el fixture. Ninguna provocó escrituras sobre la Beta 4 alojada.
+- **Límites:** las comprobaciones son sintéticas y locales en GitHub Actions, no una migración alojada ni autorización de datos reales. Beta 3 permanece intacto. La evidencia inmutable de PR/CI está enlazada; no se fusionan nuevas funciones fuera del gate.
