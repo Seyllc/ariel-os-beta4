@@ -1,0 +1,124 @@
+name: "Beta4 · canonical clean build + three fictional locations"
+on:
+  pull_request:
+    paths:
+      - "sql/**"
+      - "tests/**"
+      - "docs/beta4/ACCEPTANCE_THREE_LOCATIONS.md"
+      - ".github/workflows/canonical-clean-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clean-build:
+    name: Fresh PG17 | apply 001..011 then three locations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ariel_clean_from_zero
+          POSTGRES_PASSWORD: fictional_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_clean_from_zero"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canonical migration chain 001..011, no gaps, from a blank database
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
+          [[ "${#migrations[@]}" == "11" ]] || { echo "Expected 11 canonical migrations"; exit 1; }
+          args=()
+          expected=1
+          for file in "${migrations[@]}"; do
+            num=$(basename "$file" | cut -c1-3)
+            [[ "$((10#$num))" -eq "$expected" ]] || {
+              echo "Noncontiguous migration: expected $expected, found $num"; exit 1;
+            }
+            args+=(-f "$file")
+            ((expected+=1))
+          done
+          docker run --rm --network host \
+            -e PGPASSWORD=fictional_only \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_clean_from_zero -v ON_ERROR_STOP=1 \
+              "${args[@]}" -f tests/acceptance/three_fictional_locations.sql \
+            2>&1 | tee test-artifacts/canonical-clean-build.log
+          grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
+            test-artifacts/canonical-clean-build.log
+      - name: Archive complete proof log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canonical-clean-build
+          path: test-artifacts/
+          if-no-files-found: warn
+
+  staged-regression:
+    name: Fresh PG17 | full historical F0-F5 regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ariel_full_regression
+          POSTGRES_PASSWORD: fictional_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_full_regression"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every retained F0-F5 smoke at its exact schema stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          docker run --rm --network host \
+            -e PGPASSWORD=fictional_only \
+            -v "$PWD:/workspace:ro" -w /workspace \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres \
+              -d ariel_full_regression -v ON_ERROR_STOP=1 \
+              -f sql/001_foundation.sql \
+              -f tests/f0/foundation_smoke.sql \
+              -f tests/f0/foundation_hardening.sql \
+              -f sql/002_identity_work.sql \
+              -f tests/f1/vertical_work_smoke.sql \
+              -f sql/003_event_queue.sql \
+              -f tests/f2/auto_queue_smoke.sql \
+              -f sql/004_identity_retry.sql \
+              -f tests/f2/identity_retry_incident_smoke.sql \
+              -f sql/005_interpretations.sql \
+              -f tests/f3/provider_neutral_smoke.sql \
+              -f sql/006_work_dispatch.sql \
+              -f tests/f3/versioned_to_work_bridge_smoke.sql \
+              -f sql/007_followups.sql \
+              -f tests/f4/pending_followups_smoke.sql \
+              -f sql/008_corrections.sql \
+              -f tests/f5/claim_corrections_smoke.sql \
+              -f sql/009_operational_safety.sql \
+              -f tests/hardening/f4_f5_operational_safety_smoke.sql \
+              -f sql/010_identity_aliases.sql \
+              -f sql/011_claim_state_as_of.sql \
+              -f tests/acceptance/three_fictional_locations.sql \
+            2>&1 | tee test-artifacts/canonical-staged-regression.log
+          grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
+            test-artifacts/canonical-staged-regression.log
+      - name: Archive all F0-F5 regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-f0-f5-regression
+          path: test-artifacts/
+          if-no-files-found: warn
