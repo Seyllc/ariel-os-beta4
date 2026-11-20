@@ -109,7 +109,7 @@
 
 **FR-RUN-02.** El Runtime ofrece estado y próximas acciones de tareas en curso; no depende del historial privado de un agente.
 
-**FR-RUN-03.** Autorización y aislamiento por dominio y agente, con registro de accesos; datos sensibles no se filtran a Work.
+**FR-RUN-03 [REVISADO POR DECISIÓN DEL PROPIETARIO 2026-11-20].** Sistema personal de un propietario: **NO exigir aislamiento físico, proyectos, bases, credenciales ni permisos separados por dominio o agente**. Mantener autoridades semánticas por dominio, control del acceso externo a la cuenta, procedencia/auditoría y evitar incluir material sensible de Personal/Health/Therapy en trabajos, facturas o comunicaciones Work sin finalidad pertinente y decisión del propietario. Contexto multidominio compartido en una misma instancia. Aislamiento futuro opcional, no bloqueante. [Scope](SINGLE_OWNER_DOMAIN_SCOPE.md).
 
 **FR-RUN-04.** Concurrencia interagente conserva idempotencia, versiones y autoridad del dato.
 
