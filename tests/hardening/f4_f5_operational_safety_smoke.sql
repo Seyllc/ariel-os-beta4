@@ -21,13 +21,13 @@ declare
  v_source_ref text;
 begin
  select q.id,q.source_event_id into v_pending,v_origin_event
- from work.pilot_pending q
+ from work.pending q
  join foundation.event e on e.id=q.source_event_id
  where e.source_ref='f4-open-before-identity' and q.pending_key='verify_temperature';
  if v_pending is null then
   raise exception 'HARDEN FAIL: base F4 pending fixture missing';
  end if;
- select count(*) into v_old_claims from work.pilot_pending_closure
+ select count(*) into v_old_claims from work.pending_closure
  where pending_id=v_pending;
  if v_old_claims<>0 then
   raise exception 'HARDEN FAIL: negative test target already resolved';
@@ -54,7 +54,7 @@ begin
   ) f;
 
   select s.interpretation_id into v_interp
-  from foundation.pilot_submit_interpretation(
+  from foundation.submit_interpretation(
      v_resolution_event,'f4h-'||v_case,'Synthetic Agent (declared)',
      jsonb_build_object(
        'domain','work','summary','Unsafe synthetic closure must be blocked',
@@ -65,17 +65,17 @@ begin
        'resolved_pending_ids',jsonb_build_array(v_pending::text)
      )
   ) s;
-  select f.sqlstate into v_failure_state from work.pilot_pending_failure f
+  select f.sqlstate into v_failure_state from work.pending_failure f
   where f.source_interpretation_id=v_interp;
   select r.domain_status,r.domain_effect into v_domain_status,v_effect
-  from work.pilot_operational_receipts(v_resolution_event,200) r
+  from work.operational_receipts(v_resolution_event,200) r
   where r.interpretation_id=v_interp;
   if v_failure_state<>'22023'
      or v_domain_status<>'REJECTED'
      or v_effect<>'PENDING_OPERATION_REJECTED'
-     or exists(select 1 from work.pilot_pending_closure where pending_id=v_pending)
+     or exists(select 1 from work.pending_closure where pending_id=v_pending)
      or not exists(select 1 from foundation.event where id=v_resolution_event)
-     or not exists(select 1 from foundation.pilot_interpretation where id=v_interp)
+     or not exists(select 1 from foundation.interpretation where id=v_interp)
   then
     raise exception 'HARDEN FAIL: unsafe % closure accepted, lost source or hid rejection (%/%/%)',
         v_case,v_failure_state,v_domain_status,v_effect;
@@ -93,11 +93,11 @@ begin
    '{"synthetic":true}'::jsonb,null,
    '00000000-0000-4000-8000-00000000f801'::uuid
  ) f;
- perform foundation.pilot_submit_interpretation(
+ perform foundation.submit_interpretation(
    v_src,'f4h-missing-origin','Synthetic Agent',
    '{"domain":"work","summary":"Site-only source cannot prove unit","facts":{"site":"F4 Blue Roof","action":"inspect"},"pending":["verify_context"]}'::jsonb
  );
- select id into v_pend from work.pilot_pending
+ select id into v_pend from work.pending
  where source_event_id=v_src and pending_key='verify_context';
  if v_pend is null then raise exception 'HARDEN FAIL: missing-scope pending was not captured'; end if;
  select f.event_id into v_close_ev from foundation.capture_event_internal(
@@ -107,7 +107,7 @@ begin
    '00000000-0000-4000-8000-00000000f801'::uuid
  ) f;
  select interpretation_id into v_close_i
- from foundation.pilot_submit_interpretation(
+ from foundation.submit_interpretation(
    v_close_ev,'f4h-missing-unit-close','Synthetic Agent',
    jsonb_build_object(
      'domain','work','summary','Attempt closure without original unit',
@@ -117,9 +117,9 @@ begin
      'resolved_pending_ids',jsonb_build_array(v_pend::text)
    )
  );
- if not exists(select 1 from work.pilot_pending_failure
+ if not exists(select 1 from work.pending_failure
      where source_interpretation_id=v_close_i and sqlstate='22023')
-    or exists(select 1 from work.pilot_pending_closure where pending_id=v_pend)
+    or exists(select 1 from work.pending_closure where pending_id=v_pend)
  then
    raise exception 'HARDEN FAIL: incomplete original scope wrongly allowed closure';
  end if;
@@ -131,7 +131,7 @@ do $test_f4_positive$
 declare v_pending uuid;v_close_ev uuid;v_interp uuid;v_closure uuid;
  v_receipt text;v_status text;v_effect text;
 begin
- select q.id into v_pending from work.pilot_pending q
+ select q.id into v_pending from work.pending q
  join foundation.event e on e.id=q.source_event_id
  where e.source_ref='f4-open-before-identity'
  and q.pending_key='verify_temperature';
@@ -142,7 +142,7 @@ begin
    '00000000-0000-4000-8000-00000000f801'::uuid
  ) f;
  select s.interpretation_id into v_interp
- from foundation.pilot_submit_interpretation(
+ from foundation.submit_interpretation(
    v_close_ev,'f4h-valid-closure','Synthetic Agent',
    jsonb_build_object(
       'domain','work','summary','Synthetic temperature follow-up complete',
@@ -152,18 +152,18 @@ begin
       'resolved_pending_ids',jsonb_build_array(v_pending::text)
    )
  ) s;
- select c.id into v_closure from work.pilot_pending_closure c
+ select c.id into v_closure from work.pending_closure c
  where c.pending_id=v_pending and c.resolution_interpretation_id=v_interp;
  select r.domain_status,r.domain_effect into v_status,v_effect
- from work.pilot_operational_receipts(v_close_ev,200) r
+ from work.operational_receipts(v_close_ev,200) r
  where r.interpretation_id=v_interp;
  if v_closure is null or v_status<>'APPLIED'
     or v_effect<>'PENDING_RESOLUTION_RECORDED' then
   raise exception 'HARDEN FAIL: matching casefolded scope not resolved (%) (%)',v_status,v_effect;
  end if;
- select r.receipt_status into v_receipt from work.pilot_resolve_pending(v_pending,v_interp) r;
+ select r.receipt_status into v_receipt from work.resolve_pending(v_pending,v_interp) r;
  if v_receipt<>'DUPLICATE'
-   or (select count(*) from work.pilot_pending_closure where pending_id=v_pending)<>1 then
+   or (select count(*) from work.pending_closure where pending_id=v_pending)<>1 then
   raise exception 'HARDEN FAIL: closure exact replay not idempotent';
  end if;
  raise notice 'HARDEN F4 POSITIVE PASS: correct normalized scope closes once; retry DUPLICATE; receipt APPLIED';
@@ -177,16 +177,16 @@ begin
  select e.id into v_event from foundation.event e
  where e.source_ref='f5-stale-correction';
  if v_event is null then raise exception 'HARDEN FAIL: F5 stale fixture missing';end if;
- select i.id into v_review from foundation.pilot_interpretation i
+ select i.id into v_review from foundation.interpretation i
  where i.event_id=v_event;
  select r.technical_state,r.domain_status,r.domain_effect,r.work_claim_id
  into v_tech,v_status,v_effect,v_claim
- from work.pilot_operational_receipts(v_event,200) r
+ from work.operational_receipts(v_event,200) r
  where r.interpretation_id=v_review;
  if v_tech<>'DONE' or v_status<>'REJECTED'
   or v_effect<>'REVIEW_REJECTED'
   or v_claim is null
-  or not exists(select 1 from work.pilot_claim_review_failure f
+  or not exists(select 1 from work.claim_review_failure f
                 where f.review_interpretation_id=v_review and f.sqlstate='23505')
  then
   raise exception 'HARDEN FAIL: DONE masked invalid correction (% / % / % / %)',
@@ -198,19 +198,19 @@ begin
  select e.id into v_event from foundation.event e
  where e.source_ref='f5-correction-cleaned';
  if v_event is null then raise exception 'HARDEN FAIL: F5 correction fixture absent';end if;
- if not exists(select 1 from work.pilot_operational_receipts(v_event,200) r
+ if not exists(select 1 from work.operational_receipts(v_event,200) r
    where r.domain_status='APPLIED' and r.domain_effect='CORRECTION_RECORDED') then
   raise exception 'HARDEN FAIL: valid correction receipt not APPLIED';
  end if;
  select e.id into v_event from foundation.event e
  where e.source_ref='f5-dispute-cleaned';
- if not exists(select 1 from work.pilot_operational_receipts(v_event,200) r
+ if not exists(select 1 from work.operational_receipts(v_event,200) r
    where r.domain_status='APPLIED'
    and r.domain_effect='CONTRADICTION_RECORDED') then
   raise exception 'HARDEN FAIL: evidence-based contradiction not marked recorded';
  end if;
- if has_function_privilege('anon','work.pilot_operational_receipts(uuid,integer)','EXECUTE')
-    or has_function_privilege('authenticated','work.pilot_operational_receipts(uuid,integer)','EXECUTE')
+ if has_function_privilege('anon','work.operational_receipts(uuid,integer)','EXECUTE')
+    or has_function_privilege('authenticated','work.operational_receipts(uuid,integer)','EXECUTE')
  then
   raise exception 'HARDEN FAIL: receipt function exposed to public roles';
  end if;
