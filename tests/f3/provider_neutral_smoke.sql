@@ -26,7 +26,7 @@ begin
 
   select s.interpretation_id,s.version,s.receipt_status,s.actor_verification
     into v_first,v_version,v_status,v_actor_status
-  from foundation.pilot_submit_interpretation(
+  from foundation.submit_interpretation(
     v_event_id,'submission-alpha-1','Test Agent Alpha',v_interp
   ) s;
   if v_first is null or v_version<>1 or v_status<>'RECORDED'
@@ -36,7 +36,7 @@ begin
 
   select s.interpretation_id,s.version,s.receipt_status
     into v_returned,v_version,v_status
-  from foundation.pilot_submit_interpretation(
+  from foundation.submit_interpretation(
     v_event_id,'submission-alpha-1','Test Agent Alpha',v_interp
   ) s;
   if v_returned<>v_first or v_version<>1 or v_status<>'DUPLICATE' then
@@ -44,7 +44,7 @@ begin
   end if;
 
   begin
-    perform foundation.pilot_submit_interpretation(
+    perform foundation.submit_interpretation(
       v_event_id,'submission-alpha-1','Test Agent Alpha',
       '{"domain":"work","summary":"Conflicting interpretation"}'::jsonb
     );
@@ -53,7 +53,7 @@ begin
   end;
 
   begin
-    perform foundation.pilot_submit_interpretation(
+    perform foundation.submit_interpretation(
       v_event_id,'submission-alpha-1','Test Agent Beta',v_interp
     );
     raise exception 'F3 FAIL: reported agent spoof silently accepted on replay';
@@ -62,7 +62,7 @@ begin
 
   select s.interpretation_id,s.version,s.receipt_status
     into v_second,v_version,v_status
-  from foundation.pilot_submit_interpretation(
+  from foundation.submit_interpretation(
     v_event_id,'submission-beta-1','Test Agent Beta',
     '{"domain":"work","summary":"Reviewed previous interpretation and confirmed the airflow check is pending","facts":{"pending":["airflow_check"]}}'::jsonb
   ) s;
@@ -73,11 +73,11 @@ begin
 
   select count(*), min(server_role_observed)
   into v_n,v_role
-  from foundation.pilot_interpretation_history(v_event_id);
+  from foundation.interpretation_history(v_event_id);
   if v_n<>2 or v_role<>current_user then
     raise exception 'F3 FAIL: history not queryable from another agent';
   end if;
-  if exists(select 1 from foundation.pilot_interpretation_history(v_event_id)
+  if exists(select 1 from foundation.interpretation_history(v_event_id)
             where agent_identity_verified is true) then
     raise exception 'F3 FAIL: unverified agent misrepresented as verified';
   end if;
@@ -87,24 +87,24 @@ begin
      or (select technical_state from foundation.event_processing where event_id=v_event_id)
         <>'WAITING_INTERPRETATION'
      or (select attempts from foundation.event_processing where event_id=v_event_id)<>1
-     or exists(select 1 from work.pilot_claim where source_event_id=v_event_id)
+     or exists(select 1 from work.claim where source_event_id=v_event_id)
   then
     raise exception 'F3 FAIL: source or technical queue mutated, or Work effect fabricated';
   end if;
 
   begin
-    update foundation.pilot_interpretation
+    update foundation.interpretation
        set reported_agent='corrupted' where id=v_first;
     raise exception 'F3 FAIL: interpretation UPDATE permitted';
   exception when sqlstate '55000' then null;
   end;
   begin
-    truncate foundation.pilot_interpretation cascade;
+    truncate foundation.interpretation cascade;
     raise exception 'F3 FAIL: interpretation TRUNCATE permitted';
   exception when sqlstate '55000' then null;
   end;
   begin
-    perform foundation.pilot_submit_interpretation(
+    perform foundation.submit_interpretation(
       v_event_id,'bad-invalid','Test Agent',
       '{"domain":"work","summary":""}'::jsonb
     );
@@ -113,7 +113,7 @@ begin
   end;
 
   begin
-    perform foundation.pilot_submit_interpretation(
+    perform foundation.submit_interpretation(
       (select f.event_id from foundation.capture_event_internal(
         'f3-pg17-synthetic','f3:non-synthetic','Not synthetic',
         '{"synthetic":false}'::jsonb,null,
@@ -126,7 +126,7 @@ begin
   end;
 
   if has_function_privilege('anon',
-     'foundation.pilot_submit_interpretation(uuid,text,text,jsonb)',
+     'foundation.submit_interpretation(uuid,text,text,jsonb)',
      'EXECUTE') then
     raise exception 'F3 FAIL: public role can write interpretations';
   end if;
