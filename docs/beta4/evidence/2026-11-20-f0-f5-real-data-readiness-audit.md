@@ -1,5 +1,7 @@
 # Auditoría integral F0–F5 — dictamen para ingresar información real
 
+> **ACTUALIZACIÓN POSTERIOR — 2026-11-20 UTC:** Los hallazgos **P0-B y P0-C descritos abajo fueron corregidos y comprobados en el piloto sintético** por [PR #26](https://github.com/Seyllc/ariel-os-beta4/pull/26) y migración alojada `20261120105059_beta4_p0_f4_f5_scope_and_semantic_receipts`: cierre F4 con coincidencia obligatoria de sitio/unidad/equipo y consulta `work.pilot_operational_receipts` que distingue éxito técnico de rechazo semántico por versión. [CI F0–F5 + negativas PASS](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44722502012) y [evidencia alojada](https://github.com/Seyllc/ariel-os-beta4/blob/main/docs/beta4/evidence/2026-11-20-p0-f4-f5-hardening-hosted.md). Este informe conserva las observaciones originales como evidencia de auditoría **en la fecha en que se emitieron**. **El dictamen NO GO para información real permanece**: la captura/procesamiento real, corrección canónica de Identity, controles de privacidad y otros requisitos no están resueltos. La validación F4 es por alcance de etiquetas normalizadas y no demuestra una identidad real verificada.
+
 **Fecha de revisión:** 2026-11-20 UTC. **Resultado:** **NO GO** para operación con datos reales. **GO** para continuar el piloto sintético en el proyecto aislado de Beta 4.
 
 ## Alcance, fuentes y reproducibilidad
