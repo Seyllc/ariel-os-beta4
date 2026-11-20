@@ -1,5 +1,7 @@
 # Decisiones aprobadas — Ariel OS Beta 4
 
+> **[DECIDED 2026-11-20] NOMBRE CANÓNICO DEL DOMINIO:** **Office** sustituye a **Admin/Administración**. Facturación e invoices, cotizaciones y documentos administrativos son responsabilidad de Office; Work conserva los trabajos, reparaciones, horas y materiales como hechos operativos. Finance conserva la autoridad sobre pagos reales, movimientos y conciliación. La gestión de seguimiento de cobros puede residir en Office sin que una factura se considere pagada. La decisión histórica P-2A-03 de abajo permanece como registro de su formulación original; léase «Admin» como el nombre anterior a Office. [Contrato Office](OFFICE_DOMAIN.md). No se cambia SQL ni Beta 3.
+
 **Estado de este archivo:** decisiones aprobadas por el propietario y publicadas en el repositorio privado Beta 4. Son autoridad documental de diseño, **no evidencia de implementación**.
 
 El identificador `B4-Dnn` es una referencia documental local, **no** un ID de una tabla existente. Fecha de registro del paquete: 2026-11-10.
