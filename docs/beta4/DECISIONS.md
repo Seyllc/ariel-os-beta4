@@ -213,3 +213,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [DECIDED — OWNER] «🟢» tras el resumen de WORK_V1: se aprueba el diseño (PR #36 fusionado) y el inicio de W1.
 - [PROPOSED] W1 = migraciones 013 (contrato v2 `items`, aplicación atómica, todo o nada) y 014 (`ariel_os_probe` + `foundation.bootstrap`). La atomicidad es una elección de implementación: un ítem con identidad desconocida retiene a los demás hasta registrarla; a cambio, una revisión nunca queda aplicada a medias.
+
+### B2-03 — Criterio 4 cerrado; el probe no empuja al bootstrap (2026-11-21) [DECIDED]
+
+- [DECIDED — OWNER] El criterio 4 del Bloque 2 pasa con un ChatGPT sin contexto ni instrucciones personalizadas ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)). **Bloque 2 cerrado.**
+- [DECIDED — OWNER] Que el agente se detenga tras `ariel_os_probe()` y solo ejecute `foundation.bootstrap()` cuando la petición lo requiere es el comportamiento **correcto** (Progressive Retrieval, FR-RETRIEVAL), heredado de Beta 3. Se descarta la propuesta de que el probe indique ejecutar el bootstrap de inmediato.
