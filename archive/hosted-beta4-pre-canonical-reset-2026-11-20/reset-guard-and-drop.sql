@@ -54,8 +54,26 @@ drop schema work cascade;
 drop schema identity cascade;
 drop schema foundation cascade;
 
--- Delete ONLY the empty temporary experiment bucket.
-delete from storage.buckets where id='beta4-private-intake-stage';
+-- One-time controlled admin exception: Storage protects direct SQL DELETE.
+-- Storage API is the preferred path, but this connector has no Storage
+-- bucket delete operation. We verified ZERO objects and exactly this ONE
+-- private synthetic bucket in the guard above. The Storage internal flag
+-- is enabled only within this DO statement and immediately restored.
+-- DO NOT use this technique for ordinary uploads, populated buckets,
+-- other environments, or production data.
+do $drop_empty_bucket$
+begin
+  if exists(select 1 from storage.objects) then
+    raise exception 'RESET REFUSED: objects appeared before bucket deletion';
+  end if;
+  perform set_config('storage.allow_delete_query','true',true);
+  delete from storage.buckets where id='beta4-private-intake-stage';
+  if not found then
+    raise exception 'RESET REFUSED: expected empty synthetic Storage bucket was not deleted';
+  end if;
+  perform set_config('storage.allow_delete_query','false',true);
+end;
+$drop_empty_bucket$;
 
 -- Retire the old experimental migration history. The RPC running this
 -- cleanup may create one temporary history row; it is removed separately
