@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W1 fusionado (PR #37) y aplicado en alojado `lgobfwjdtdnbwcarnlil`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Rama `w2/identity-people-relations` (W2). Alojado `lgobfwjdtdnbwcarnlil` con 001–014. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -16,15 +16,23 @@
 - [VERIFIED — CI PG17] [Run #44856193617](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44856193617): ambos jobs PASS con 001–014.
 - [VERIFIED — ALOJADO] **013 y 014 aplicadas**; **paridad 14/14**; claims existentes con `item_key='main'`; prueba W1 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w1.md).
 
+- [VERIFIED — LOCAL PG16] **W2:** `sql/015_identity_people_relations.sql` (persona y organización; teléfono/correo normalizados como llaves fuertes; relaciones afirmadas append-only con evidencia, base y vigencia; propuestas decididas por el propietario con evento `owner_confirmation`; unidad desconocida en Work → propuesta automática; grafo `graph_edge` + `neighbors` acotado a profundidad 3; bootstrap con contrato de identidad y propuestas abiertas). `tests/w2/identity_graph_smoke.sql`: 9 bloques PASS en cadena limpia 001–015 y en la regresión histórica completa. 5 mutaciones detectadas. La prueba reveló un error propio: llamadas con efectos dentro de un mismo `OR` (el orden de evaluación no está garantizado); corregido en la prueba.
+
 ## 2. Qué quedó a medias
 
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
 - La pregunta original de la revisión 1 alojada no se migra a la bandeja (el evento ya está `DONE`).
 
 
+- **W2 no aplicado en alojado** hasta aprobar el PR. La 015 reemplaza `entity_kind_check`, `entity_parent_shape` y `entity_scoped_unique` (nombres verificados en alojado); conviene tener la app de Supabase abierta para la confirmación de sentencias destructivas.
+- Un **alias único** (que nombra a una sola entidad) sigue sin pregunta ni propuesta: el evento espera en `WAITING_IDENTITY` hasta que un agente envíe la revisión con el nombre real. No se resuelve en automático (B2-03/W2-01).
+- Las capturas con `raw_payload.work` y sin interpretación no generan propuestas: solo las interpretaciones versionadas.
+
 ## 3. Siguiente paso exacto
+
+0. Aprobar el PR de W2 → fusionar → aplicar 015 en alojado (con la app de Supabase a mano) → paridad 15/15 → prueba W2 con reversión por centinela.
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-3. Siguiente gate: **W2** (personas, compañías, identificadores fuertes, propuestas de identidad nueva en la bandeja). Requiere instrucción explícita del propietario.
+3. Siguiente gate: **W3** (trabajos, número de ticket, estado externo, hipótesis, pendientes tipados). Requiere instrucción explícita del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.

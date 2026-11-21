@@ -218,3 +218,11 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [DECIDED — OWNER] El criterio 4 del Bloque 2 pasa con un ChatGPT sin contexto ni instrucciones personalizadas ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)). **Bloque 2 cerrado.**
 - [DECIDED — OWNER] Que el agente se detenga tras `ariel_os_probe()` y solo ejecute `foundation.bootstrap()` cuando la petición lo requiere es el comportamiento **correcto** (Progressive Retrieval, FR-RETRIEVAL), heredado de Beta 3. Se descarta la propuesta de que el probe indique ejecutar el bootstrap de inmediato.
+
+### W2-01 — Modelo de identidad, relaciones y grafo (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] Vocabulario inicial **mínimo**: `tenant_of`, `works_for`, `coordinates_for`, `manages`, `above` (y su inversa leída en el grafo). `assigned_to`, `waiting_on` y `blocks` son de Work y entran en W3.
+- [DECIDED — OWNER] Las relaciones inferidas por un agente entran como **propuesta** en la bandeja y no cuentan en el grafo. **La palabra del propietario es evidencia suficiente**: si el agente pregunta («¿me confirmas que el inquilino de esta unidad se llama X?») y el propietario confirma, la relación queda confirmada y el flujo continúa, aunque no haya otra evidencia.
+- [PROPOSED → implementado en 015] Solo un **sí claro** confirma y un **no claro** rechaza; una respuesta dudosa deja la propuesta abierta. La respuesta se captura como evento `owner_confirmation` (texto literal), que queda como evidencia de la relación o entidad creada. La confirmación del propietario es evidencia operativa, no legal (B4-D10).
+- [PROPOSED → implementado en 015] Nodos canónicos: sitio, unidad, equipo, **persona**, **organización**. Los lugares son únicos por nombre dentro de su padre; **personas y organizaciones no** (homónimos): se identifican por teléfono/correo normalizados. Un nombre suelto nunca crea ni empareja una persona: eso es una propuesta.
+- [PROPOSED → implementado en 015] La estructura sigue siendo llave foránea, no arista. El grafo (`identity.graph_edge`, `identity.neighbors`) es una proyección descartable de las llaves foráneas y las relaciones vigentes. No hay tabla genérica de tripletas.
