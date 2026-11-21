@@ -15,7 +15,14 @@ El propietario compartió capturas de su uso real. Los nombres y unidades se omi
 3. **Una sola captura trae varios hechos.** Ejemplo ficticio equivalente: «Inquilina de 9Z confirma dos síntomas (no calienta lo suficiente; a veces se acaba el agua caliente); ayer se subió el termostato; está disponible mañana a cualquier hora; siguiente paso: medir la temperatura en la llave; riesgo: no subir más sin medir (quemaduras)».
 4. **Las citas se negocian** («mañana a cualquier hora» → hora acordada) antes de quedar firmes.
 5. **Hechos dichos por terceros:** un colega comenta que una instalación en otra unidad quedó bien. Es evidencia de un trabajo hecho, con un origen distinto al del propietario.
-6. **Fallo de Beta 3:** «dejé recibido el reporte, pendiente de procesamiento». Se capturaba, pero el procesamiento no llegaba a convertirlo en hechos.
+6. **Un trabajo dura varios días y varias visitas.** Caso ficticio equivalente: parche de techo → primera mano de compuesto → «se me acabó el tiempo, regreso mañana temprano para textura y pintura». El mensaje de cierre al inquilino («I'm all done for today», con hora) es la mejor señal de salida disponible.
+7. **Pendientes que no son verificaciones, sino decisiones de terceros.** La salida del extractor tiene opciones (por las vigas hacia muro de ladrillo, por el siding sobre una ventana —con restricción de código de 3 pies—, por la chimenea, que requiere una escalera que no hay hasta mañana) y la decide el grupo de administradores del cliente. El trabajo queda **esperando la decisión**, con opciones, motivo y quién decide.
+8. **Diagnósticos con hipótesis y evidencia.** El aislamiento húmedo admite dos hipótesis (condensación desde abajo, filtración desde la unidad de arriba). Las fotos de otras cavidades inclinan el diagnóstico hacia una de ellas, y la sección «no se cierra hasta que el cliente responda». Involucra a **la unidad de arriba**: una relación entre unidades.
+9. **Herramientas y recursos como bloqueos:** broca de corona (rentar o no), escalera alta, esmeriladora como alternativa.
+10. **La identidad del contacto puede estar mal.** El nombre de contacto mezclaba dos nombres y el inquilino lo corrigió («este es para X en la unidad B»). El nombre de contacto es una pista, no una verdad.
+11. **Instrucciones de acceso** («dejó la llave bajo el tronco»). Útiles para la visita, pero sensibles por seguridad.
+12. **Mensajes enviados:** el propietario dice «ya mandé el mensaje». Un borrador confirmado como enviado es un compromiso (por ejemplo, «regreso mañana temprano») y alimenta la siguiente visita.
+13. **Fallo de Beta 3:** «dejé recibido el reporte, pendiente de procesamiento». Se capturaba, pero el procesamiento no llegaba a convertirlo en hechos.
 
 ## 3. Principios
 
@@ -40,7 +47,11 @@ El propietario compartió capturas de su uso real. Los nombres y unidades se omi
 | Copia en calendario | Work (salida) | Cola de salida; el agente ejecuta y registra el recibo (`calendar_event_id`, versión, error) |
 | Marca de tiempo | Work | `ARRIVAL` / `DEPARTURE` por visita; origen `STATED`, `INFERRED`, `MESSAGE_TIME`, `GPS` (futuro); las inferidas requieren confirmación |
 | Horas | Work (derivado) | Vista calculada a partir de marcas confirmadas, por visita, trabajo y compañía. Nunca se captura a mano |
-| Pendiente | Work | El `work.pending` actual, ligado además al trabajo |
+| Pendiente | Work | El `work.pending` actual, ligado además al trabajo, con tipo: `VERIFY` (medir, comprobar), `DECISION` (opciones + quién decide + motivo), `RESOURCE` (herramienta, material, escalera, acceso) |
+| Observación / hipótesis | Work | Tipos de hecho además de la acción: `OBSERVATION` (húmedo por debajo), `HYPOTHESIS` (abierta, favorecida o descartada, con la evidencia que la movió), `ACTION`. Ninguna hipótesis se presenta como hecho |
+| Relación entre unidades | Identity / relaciones | `above` / `below` / `adjacent` entre unidades; prioridad operativa (B4-D10), no titularidad |
+| Interesado del cliente | Identity | Personas de la organización cliente con su rol (administrador, quien aprueba); pueden ser quien decide un pendiente `DECISION` |
+| Compromiso comunicado | Communication → Work | Un mensaje confirmado como **enviado** que promete algo («regreso mañana temprano») crea o ajusta una visita `PROPOSED`. Un borrador no crea nada |
 
 ## 5. Gates
 
@@ -50,16 +61,16 @@ Cada gate es del tamaño de la migración 012: migración + prueba ficticia + CI
 |---|---|---|
 | **W1 — Continuidad y multi-hecho** | `foundation.bootstrap()`: qué existe, qué está abierto, cómo interpretar. Contrato de interpretación v2 con lista de hechos tipados | Un agente nuevo, sin contexto, llama al bootstrap y encuentra pendientes y preguntas abiertas. Una captura ficticia con 5 hechos produce 5 efectos; el replay devuelve `DUPLICATE` sin efectos nuevos |
 | **W2 — Personas, compañías y propuestas** | Persona y organización en Identity; relaciones con procedencia; identidad desconocida → propuesta en la bandeja | «9Z» desconocida abre una propuesta, no un `WAITING_IDENTITY` mudo. Al aprobarla se procesa el evento retenido. El nombre de contacto con unidad se resuelve a persona + unidad |
-| **W3 — Trabajos** | `work.job` y sus estados; hechos y pendientes ligados al trabajo | Captura de ticket → trabajo `OPEN` con síntomas; otra captura avanza el estado; el historial conserva cada paso |
+| **W3 — Trabajos** | `work.job` y sus estados (incluye `WAITING` con motivo); hechos `OBSERVATION/HYPOTHESIS/ACTION`; pendientes `VERIFY/DECISION/RESOURCE`; relación entre unidades | Trabajo ficticio de varios días: parche → primera mano → visita parcial → espera de decisión con 3 opciones y quién decide → decisión tomada → cierre. Dos hipótesis, una favorecida por evidencia, ninguna convertida en hecho |
 | **W4 — Visitas y calendario** | Visitas, admisión, exclusión de traslapes, cola de salida al calendario y recibos | Dos visitas que se pisan → `CONFLICT` en la bandeja; «mañana a cualquier hora» → `AWAITING_TENANT`; una visita confirmada genera una tarea de calendario idempotente |
-| **W5 — Horas** | Marcas de tiempo con origen; confirmación de las inferidas; vista de horas | Lo dicho cuenta; lo inferido espera confirmación; las horas por compañía coinciden con un cálculo a mano |
+| **W5 — Horas** | Marcas de tiempo con origen (`STATED`, `INFERRED`, `MESSAGE_TIME` del mensaje de cierre o de llegada); confirmación de las no dichas; vista de horas | Lo dicho cuenta; lo inferido y la hora del mensaje esperan confirmación; un trabajo de dos visitas suma bien; las horas por compañía coinciden con un cálculo a mano |
 | **W6 — Puerta de datos reales** | Quitar el candado `synthetic:true` de forma controlada; almacenamiento privado para capturas; direcciones y estimación de traslado | **Requiere autorización expresa separada.** Piloto real limitado según P-E2E-02 |
 
 Orden propuesto: W1 → W2 → W3 → W4 → W5 → W6. Desde W3 ya se puede usar con datos ficticios para probar el flujo real.
 
 ## 6. Fuera de alcance de Work v1
 
-GPS continuo (FR-GPS, futuro y sensible); facturas y cobros (Office/Finance); envío automático de mensajes a inquilinos; optimización de la ruta del día por un agente (puede venir después, usando W4 como herramienta); un worker automático en el servidor para el calendario (al principio lo ejecuta un agente).
+GPS continuo (FR-GPS, futuro y sensible); costos de renta de herramientas y materiales como gasto (Finance/Office); consejos técnicos o de seguridad del agente como hechos (solo cuentan si el propietario los adopta); facturas y cobros (Office/Finance); envío automático de mensajes a inquilinos; optimización de la ruta del día por un agente (puede venir después, usando W4 como herramienta); un worker automático en el servidor para el calendario (al principio lo ejecuta un agente).
 
 ## 7. Preguntas abiertas
 
@@ -67,3 +78,5 @@ GPS continuo (FR-GPS, futuro y sensible); facturas y cobros (Office/Finance); en
 2. ¿Colchón de traslado fijo al inicio (por ejemplo, minutos configurables) hasta que existan direcciones reales?
 3. ¿Una captura debe guardarse como imagen (almacenamiento privado) o basta con el texto extraído más su hash? Afecta a W6.
 4. ¿Qué estados de trabajo usas realmente? Los de la tabla son una propuesta.
+5. **Instrucciones de acceso** (dónde está la llave, códigos): ¿se guardan ligadas a la visita, se guardan solo mientras la visita está abierta, o no se guardan? Son secretos de terceros.
+6. Fotos como evidencia de diagnóstico: entran con el almacenamiento privado de W6. Antes de eso, solo se guarda la descripción.
