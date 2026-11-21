@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Rama `w3b/typed-facts`: W3b implementado (017), pendiente de PR, CI, aprobación y aplicación en alojado. Alojado `lgobfwjdtdnbwcarnlil` sigue en 001–016. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W3b fusionado (PR #41) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–017). **W3 cerrado. Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -32,7 +32,8 @@
   - `hypothesis_list`, `pending_board`; `job_timeline` con hipótesis y decisiones; recibos `HYPOTHESIS_ASSESSED`; bootstrap con contrato `reasoning` y totales.
 
   `tests/w3/reasoning_smoke.sql` (trabajo ficticio de varios días): 7 bloques PASS en cadena limpia 001–017 y en la regresión histórica. 5 mutaciones detectadas. Las pruebas anteriores (W3, W2, W1, B2, tres ubicaciones, F0–F5) siguen PASS.
-- **NO VERIFICADO:** CI PG17 de la rama y aplicación en alojado.
+- [VERIFIED — CI PG17] [Run #44943720851](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44943720851): ambos jobs PASS con 001–017.
+- [VERIFIED — ALOJADO] **017 aplicada**; paridad 17/17; prueba W3b en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w3b.md).
 
 ## 2. Qué quedó a medias
 
@@ -51,6 +52,5 @@
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. Abrir el PR de W3b → CI PG17 → aprobación del propietario → aplicar 017 en alojado → paridad 17/17 → prueba W3b con reversión por centinela → evidencia → fusionar.
-3. Después de W3b: **W4** (visitas, traslapes, copia al calendario). Requiere instrucción explícita del propietario.
+3. Siguiente gate: **W4** (visitas, traslapes, copia al calendario). Requiere instrucción explícita del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
