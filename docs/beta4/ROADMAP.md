@@ -28,7 +28,7 @@
 
 ## Work v1 — propuesto
 
-Diseño en [WORK_V1](WORK_V1.md): gates W1 (continuidad + multi-hecho) → W2 (personas/compañías/propuestas) → W3 (trabajos) → W4 (visitas + calendario) → W5 (horas) → W6 (datos reales). Diseño **aprobado y fusionado** (PR #36). **W1 cerrado**: 013 + 014 en `main`, CI PG17 PASS, aplicados en alojado con paridad 14/14 ([evidencia](evidence/2026-11-21-hosted-w1.md)). **W2 cerrado**: 015 en `main`, CI PG17 PASS, aplicada en alojado con paridad 15/15 ([evidencia](evidence/2026-11-21-hosted-w2.md)). W3–W6 no iniciados.
+Diseño en [WORK_V1](WORK_V1.md): gates W1 (continuidad + multi-hecho) → W2 (personas/compañías/propuestas) → W3 (trabajos) → W4 (visitas + calendario) → W5 (horas) → W6 (datos reales). Diseño **aprobado y fusionado** (PR #36). **W1 cerrado**: 013 + 014 en `main`, CI PG17 PASS, aplicados en alojado con paridad 14/14 ([evidencia](evidence/2026-11-21-hosted-w1.md)). **W2 cerrado**: 015 en `main`, CI PG17 PASS, aplicada en alojado con paridad 15/15 ([evidencia](evidence/2026-11-21-hosted-w2.md)). **W3a** (trabajos) implementado y PASS local (016); CI y alojado pendientes. W3b, W4–W6 no iniciados.
 
 ## Bloque 3 — datos reales
 
