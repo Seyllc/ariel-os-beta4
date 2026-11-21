@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Rama `w4/visits`: W4 implementado (018), pendiente de PR, CI, aprobación y aplicación en alojado. Alojado `lgobfwjdtdnbwcarnlil` en 001–017. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W4 fusionado (PR #42) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–018). **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -45,7 +45,8 @@
   - Visitas en `job_timeline`, recibos `VISIT_RECORDED`, bootstrap con contrato `visits`, visitas activas y cola.
 
   `tests/w4/visits_smoke.sql`: 9 bloques PASS en cadena limpia 001–018 y en la regresión histórica. 6 mutaciones detectadas. La primera versión de la prueba no detectaba que faltara el colchón en la visita nueva; se agregó el caso inverso. Las pruebas anteriores siguen PASS.
-- **NO VERIFICADO:** CI PG17 de la rama y aplicación en alojado.
+- [VERIFIED — CI PG17] [Run #44949642163](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44949642163): ambos jobs PASS con 001–018.
+- [VERIFIED — ALOJADO] **018 aplicada**; paridad 18/18; prueba W4 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w4.md).
 
 ## 2. Qué quedó a medias
 
@@ -66,6 +67,5 @@
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. Abrir el PR de W4 → CI PG17 → aprobación del propietario → aplicar 018 en alojado → paridad 18/18 → prueba W4 con reversión por centinela → evidencia → fusionar.
-3. Después de W4: **W5** (horas a partir de marcas de tiempo con origen). Requiere instrucción explícita del propietario.
+3. Siguiente gate: **W5** (horas a partir de marcas de tiempo con origen). Requiere instrucción explícita del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
