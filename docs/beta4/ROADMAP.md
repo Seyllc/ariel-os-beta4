@@ -16,14 +16,14 @@
 
 ## Bloque 2 — canal conversacional real con contenido todavía ficticio
 
-**En curso.** Criterio aprobado por el propietario el 2026-11-20 ([B2-01](DECISIONS.md)): una conversación de ChatGPT llega a Foundation y otro agente la interpreta y aplica Work.
+**Cerrado (2026-11-21).** Criterio aprobado por el propietario el 2026-11-20 ([B2-01](DECISIONS.md)): una conversación de ChatGPT llega a Foundation y otro agente la interpreta y aplica Work.
 
 | Criterio | Resultado |
 |---|---|
 | 1. Interpretación desde otro agente sin editar el evento | **PASS** alojado ([evidencia](evidence/2026-11-20-b2-chatgpt-to-claude-hosted.md)) |
 | 2. Claim y pendiente en la ubicación correcta | **PASS** alojado, tras la confirmación del propietario |
 | 3. Replay `DUPLICATE` sin efectos nuevos | **PASS** alojado |
-| 4. Lectura desde otra conversación | **NO VERIFICADO** |
+| 4. Lectura desde otra conversación | **PASS**: ChatGPT sin contexto, vía probe → bootstrap ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)) |
 | Defecto: la ambigüedad no era visible fuera del JSON | **Corregido**: `012_confirmation_inbox` (preguntas `AGENT` y `SERVER`) PASS en CI PG17 y en alojado; paridad 12/12 ([evidencia](evidence/2026-11-20-hosted-012-confirmation-inbox.md)) |
 
 ## Work v1 — propuesto
