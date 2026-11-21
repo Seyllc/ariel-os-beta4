@@ -16,7 +16,6 @@
 
 ## 2. Qué quedó a medias
 
-- **Criterio 4 del Bloque 2 NO VERIFICADO:** leer desde otra conversación, sin contexto, `work.current_claims('Fictional Juniper Court','LAB-A','Heater West')`, `work.pending_list(...)` y `work.operational_receipts('8aebcd5f-aa62-4b3b-ad9f-8a55249f4666')`.
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
 - La pregunta original de la revisión 1 alojada no se migra a la bandeja (el evento ya está `DONE`).
 - El repositorio se sirve como **público** en GitHub, aunque AGENTS/CODEX_START dicen «privado». Verificar la intención del propietario.
