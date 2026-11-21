@@ -26,6 +26,10 @@
 | 4. Lectura desde otra conversación | **NO VERIFICADO** |
 | Defecto: la ambigüedad no era visible fuera del JSON | **Corregido**: `012_confirmation_inbox` (preguntas `AGENT` y `SERVER`) PASS en CI PG17 y en alojado; paridad 12/12 ([evidencia](evidence/2026-11-20-hosted-012-confirmation-inbox.md)) |
 
+## Work v1 — propuesto
+
+Diseño en [WORK_V1](WORK_V1.md): gates W1 (continuidad + multi-hecho) → W2 (personas/compañías/propuestas) → W3 (trabajos) → W4 (visitas + calendario) → W5 (horas) → W6 (datos reales). **Pendiente de aprobación**; ningún gate iniciado.
+
 ## Bloque 3 — datos reales
 
 **Bloqueado hasta autorización expresa separada** del propietario y aprobación previa del bloque 2. Direcciones reales, fotos, mensajes de terceros y trabajos personales fuera del repo público.

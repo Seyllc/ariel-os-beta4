@@ -198,3 +198,11 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED] `sql/012_confirmation_inbox.sql`: estado técnico `AWAITING_CONFIRMATION` (espera estable reanudable), tabla `foundation.confirmation` (OPEN/ANSWERED/SUPERSEDED, sin borrado), `foundation.confirmation_inbox()`, validación al enviar (`22023`) de declaraciones ambiguas mal formadas o con alcance/pendientes, y recibo `AWAITING_CONFIRMATION`. Dos orígenes: `AGENT` (el intérprete declara `facts.scope_status='AMBIGUOUS'` + `scope_candidates`) y `SERVER` (el alcance afirmado no coincide con una etiqueta exacta, pero un alias coincide con 2+ entidades registradas en ese nivel: sitio, unidad o equipo).
 - [DECIDED — OWNER] «Y de paso resuelves el que solo lo detecte»: la detección por servidor entra en el mismo PR #35. Un alias único (`RESOLVED`) o una etiqueta desconocida (`NONE`) **no** abren pregunta: siguen en `WAITING_IDENTITY`, sin resolución automática por alias.
 - [CHANGED] La aceptación de tres ubicaciones ahora espera `AWAITING_CONFIRMATION` con pregunta `SERVER` (antes `WAITING_IDENTITY`) para la interpretación que solo nombra «Water heater», y `ANSWERED` tras la revisión explícita.
+
+### B2-02 — Dirección de Work v1 (2026-11-20) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] Work debe funcionar **sobre la marcha** (al recibir tickets y acordar citas), no como bitácora de fin de día.
+- [DECIDED — OWNER] **Ariel OS es la fuente de verdad de las citas**; Google Calendar es una copia sincronizada por un agente.
+- [DECIDED — OWNER] Las horas deducidas de la conversación se guardan como **estimaciones con origen** y se confirman en la bandeja.
+- [DECIDED — OWNER] El scheduler de Beta 4 se diseña **desde cero y nativo**, tomando de Beta 3 solo ideas (decisión `scheduler_infrastructure`, revisada en solo lectura el 2026-11-20).
+- [PROPOSED] Diseño y gates W1–W6 en [WORK_V1](WORK_V1.md). No autoriza migraciones ni datos reales.
