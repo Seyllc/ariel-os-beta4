@@ -22,7 +22,9 @@ El propietario compartió capturas de su uso real. Los nombres y unidades se omi
 10. **La identidad del contacto puede estar mal.** El nombre de contacto mezclaba dos nombres y el inquilino lo corrigió («este es para X en la unidad B»). El nombre de contacto es una pista, no una verdad.
 11. **Instrucciones de acceso** («dejó la llave bajo el tronco»). Útiles para la visita, pero sensibles por seguridad.
 12. **Mensajes enviados:** el propietario dice «ya mandé el mensaje». Un borrador confirmado como enviado es un compromiso (por ejemplo, «regreso mañana temprano») y alimenta la siguiente visita.
-13. **Fallo de Beta 3:** «dejé recibido el reporte, pendiente de procesamiento». Se capturaba, pero el procesamiento no llegaba a convertirlo en hechos.
+13. **Cómo llegan los tickets:** por correo automático de la plataforma de administración del cliente (`donotreply`). Formato semiestructurado: número de ticket, tipo («Resident request»), propiedad y unidad (`<dirección> - <unidad>`; `- 1` en casas de una sola unidad), título, descripción, creado por y cuándo, inquilino principal con teléfono y correo, y otros inquilinos. Las actualizaciones traen historial de estado (New → Completed), quién lo cambió y a quién está asignado, que puede ser otra persona aunque el trabajo lo ejecute el propietario.
+14. **El mismo ticket llega por varios canales:** el correo, un administrador lo reenvía por SMS («I'm texting rn to schedule the visit») y el propietario lo comparte con el agente.
+15. **Fallo de Beta 3:** «dejé recibido el reporte, pendiente de procesamiento». Se capturaba, pero el procesamiento no llegaba a convertirlo en hechos.
 
 ## 3. Principios
 
@@ -38,9 +40,11 @@ El propietario compartió capturas de su uso real. Los nombres y unidades se omi
 
 | Concepto | Dominio | Forma |
 |---|---|---|
-| Persona (inquilino, colega, cliente) | Identity | Nuevo `kind='person'`; alias para el nombre del contacto; relación con la unidad (`tenant_of`, `works_for`) con procedencia |
+| Persona (inquilino, colega, cliente) | Identity | Nuevo `kind='person'`; **identificadores fuertes** (teléfono normalizado, correo) separados de los alias débiles (nombre de contacto); relación con la unidad (`tenant_of`, `works_for`) con procedencia. El teléfono del ticket liga después el hilo de SMS sin adivinar por el nombre |
 | Compañía / cliente | Identity | Nuevo `kind='organization'`; las unidades y los trabajos se ligan a la compañía para la que se trabaja |
-| Trabajo (ticket) | Work | `work.job` creado desde un evento; estados por eventos: `OPEN → SCHEDULED → IN_PROGRESS → WAITING → DONE / CANCELLED` |
+| Trabajo (ticket) | Work | `work.job` creado desde un evento; estados internos por eventos: `OPEN → SCHEDULED → IN_PROGRESS → WAITING → DONE / CANCELLED` |
+| Referencia externa | Work | `(sistema, número de ticket)` **único**: el mismo ticket llegado por correo, SMS o captura se resuelve al mismo trabajo, sin duplicar |
+| Estado externo | Work | Historial observado de la plataforma (estado, quién lo cambió, asignado a, cuándo), guardado como hechos con procedencia. **No** sobrescribe el estado interno ni al revés |
 | Síntoma / diagnóstico / acción | Work | Hechos ligados al trabajo y al equipo. Evoluciona el `work.claim` actual: varios por evento, identificados por `(event, item_key)` |
 | Visita | Work | Ventana planeada; estados `PROPOSED → AWAITING_TENANT → CONFIRMED → DONE / CANCELLED`. Las visitas confirmadas no se pueden traslapar (restricción de exclusión, con colchón de traslado) |
 | Admisión de cita | Work | Resultado cerrado: `DIRECT`, `USER_DECISION`, `NEEDS_DATA`, `CONFLICT`, `DEFER`. Todo lo que no sea `DIRECT` va a `foundation.confirmation_inbox()` |
@@ -60,11 +64,11 @@ Cada gate es del tamaño de la migración 012: migración + prueba ficticia + CI
 | Gate | Entrega | Aceptación (todo ficticio) |
 |---|---|---|
 | **W1 — Continuidad y multi-hecho** | `foundation.bootstrap()`: qué existe, qué está abierto, cómo interpretar. Contrato de interpretación v2 con lista de hechos tipados | Un agente nuevo, sin contexto, llama al bootstrap y encuentra pendientes y preguntas abiertas. Una captura ficticia con 5 hechos produce 5 efectos; el replay devuelve `DUPLICATE` sin efectos nuevos |
-| **W2 — Personas, compañías y propuestas** | Persona y organización en Identity; relaciones con procedencia; identidad desconocida → propuesta en la bandeja | «9Z» desconocida abre una propuesta, no un `WAITING_IDENTITY` mudo. Al aprobarla se procesa el evento retenido. El nombre de contacto con unidad se resuelve a persona + unidad |
-| **W3 — Trabajos** | `work.job` y sus estados (incluye `WAITING` con motivo); hechos `OBSERVATION/HYPOTHESIS/ACTION`; pendientes `VERIFY/DECISION/RESOURCE`; relación entre unidades | Trabajo ficticio de varios días: parche → primera mano → visita parcial → espera de decisión con 3 opciones y quién decide → decisión tomada → cierre. Dos hipótesis, una favorecida por evidencia, ninguna convertida en hecho |
+| **W2 — Personas, compañías y propuestas** | Persona y organización en Identity; identificadores fuertes (teléfono, correo) frente a alias débiles; relaciones con procedencia; identidad desconocida → propuesta en la bandeja; lectura de `<dirección> - <unidad>` | «9Z» desconocida abre una propuesta, no un `WAITING_IDENTITY` mudo; al aprobarla se procesa el evento retenido. Un SMS ficticio con el mismo teléfono que un ticket se liga a ese inquilino aunque el nombre del contacto esté mal |
+| **W3 — Trabajos** | `work.job` y sus estados (incluye `WAITING` con motivo); referencia externa única y estado externo observado; hechos `OBSERVATION/HYPOTHESIS/ACTION`; pendientes `VERIFY/DECISION/RESOURCE`; relación entre unidades | El mismo ticket ficticio llegado por correo y por SMS crea **un** trabajo; su `Completed` externo queda registrado sin cerrar el trabajo interno. Trabajo ficticio de varios días: parche → primera mano → visita parcial → espera de decisión con 3 opciones y quién decide → decisión tomada → cierre. Dos hipótesis, una favorecida por evidencia, ninguna convertida en hecho |
 | **W4 — Visitas y calendario** | Visitas, admisión, exclusión de traslapes, cola de salida al calendario y recibos | Dos visitas que se pisan → `CONFLICT` en la bandeja; «mañana a cualquier hora» → `AWAITING_TENANT`; una visita confirmada genera una tarea de calendario idempotente |
 | **W5 — Horas** | Marcas de tiempo con origen (`STATED`, `INFERRED`, `MESSAGE_TIME` del mensaje de cierre o de llegada); confirmación de las no dichas; vista de horas | Lo dicho cuenta; lo inferido y la hora del mensaje esperan confirmación; un trabajo de dos visitas suma bien; las horas por compañía coinciden con un cálculo a mano |
-| **W6 — Puerta de datos reales** | Quitar el candado `synthetic:true` de forma controlada; almacenamiento privado para capturas; direcciones y estimación de traslado | **Requiere autorización expresa separada.** Piloto real limitado según P-E2E-02 |
+| **W6 — Puerta de datos reales** | Quitar el candado `synthetic:true` de forma controlada; almacenamiento privado para capturas; direcciones y estimación de traslado; **ingesta automática de tickets desde el correo** (un agente con conector lee los avisos de la plataforma; la referencia externa garantiza que no se duplica) | **Requiere autorización expresa separada.** Piloto real limitado según P-E2E-02 |
 
 Orden propuesto: W1 → W2 → W3 → W4 → W5 → W6. Desde W3 ya se puede usar con datos ficticios para probar el flujo real.
 
