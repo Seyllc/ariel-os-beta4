@@ -6,7 +6,11 @@
 -- WAITING_INTERPRETATION, which looks exactly like an event no agent has
 -- touched yet. The question for the owner existed only inside the JSON.
 --
--- Contract (opt-in, declared by the interpreting agent):
+-- Two ways a question opens:
+--   SERVER: the asserted site/unit/equipment misses an exact label but an
+--     alias matches 2+ registered entities at that level (e.g. two heaters
+--     sharing "Water heater"). No agent cooperation needed.
+--   AGENT (opt-in, declared by the interpreting agent):
 --   interpretation.facts.scope_status = 'AMBIGUOUS'
 --   interpretation.facts.scope_candidates = 2..10 non-empty strings
 --   interpretation.facts.confirmation_question = optional string <=500
@@ -42,6 +46,9 @@ create table foundation.confirmation (
   ),
   status text not null default 'OPEN'
     check (status in ('OPEN','ANSWERED','SUPERSEDED')),
+  -- AGENT: declared by the interpreter. SERVER: an alias in the asserted
+  -- scope matches several registered entities (identity.resolve_mention).
+  detected_by text not null check (detected_by in ('AGENT','SERVER')),
   closed_by_interpretation_id uuid references foundation.interpretation(id),
   opened_at timestamptz not null default clock_timestamp(),
   closed_at timestamptz,
@@ -116,6 +123,71 @@ create trigger interpretation_validate_ambiguity
   before insert on foundation.interpretation
   for each row execute function foundation.validate_ambiguity();
 
+-- Server-side ambiguity: the asserted scope does not match a registered
+-- label exactly, but an alias matches 2+ entities at that level. Checks
+-- site, then unit, then equipment, mirroring process_event's matching.
+-- Returns no row when the miss is a plain unknown identity (NONE) or a
+-- unique alias (RESOLVED): both keep the normal WAITING_IDENTITY path.
+create function foundation.detect_scope_ambiguity(p_facts jsonb)
+returns table(question text, candidates jsonb)
+language plpgsql stable security invoker set search_path=''
+as $body$
+declare
+  v_site text; v_unit text; v_equipment text;
+  v_site_id uuid; v_unit_id uuid;
+  v_kind text; v_mention text;
+  v_status text; v_n bigint; v_items jsonb;
+begin
+  if jsonb_typeof(p_facts) is distinct from 'object' then return; end if;
+  v_site:=nullif(btrim(p_facts->>'site'),'');
+  v_unit:=nullif(btrim(p_facts->>'unit'),'');
+  v_equipment:=nullif(btrim(p_facts->>'equipment'),'');
+  if v_site is null or v_unit is null then return; end if;
+
+  select id into v_site_id from identity.entity
+   where kind='site' and parent_id is null and normalized_label=lower(v_site);
+  if v_site_id is null then
+    v_kind:='site'; v_mention:=v_site;
+    select r.status,r.candidate_count,r.candidates into v_status,v_n,v_items
+      from identity.resolve_mention('site',v_site,null,null) r;
+  else
+    select id into v_unit_id from identity.entity
+     where kind='unit' and parent_id=v_site_id
+       and normalized_label=lower(v_unit);
+    if v_unit_id is null then
+      v_kind:='unit'; v_mention:=v_unit;
+      select r.status,r.candidate_count,r.candidates into v_status,v_n,v_items
+        from identity.resolve_mention('unit',v_unit,v_site,null) r;
+    elsif v_equipment is not null and not exists(
+        select 1 from identity.entity
+         where kind='equipment' and parent_id=v_unit_id
+           and normalized_label=lower(v_equipment)) then
+      v_kind:='equipment'; v_mention:=v_equipment;
+      select r.status,r.candidate_count,r.candidates into v_status,v_n,v_items
+        from identity.resolve_mention('equipment',v_equipment,v_site,v_unit) r;
+    else
+      return;
+    end if;
+  end if;
+  if v_status is distinct from 'AMBIGUOUS' then return; end if;
+
+  question:=format('«%s» coincide con %s %s registrados: ¿cuál es?',
+    v_mention,v_n,
+    case v_kind when 'site' then 'sitios' when 'unit' then 'unidades'
+                else 'equipos' end)
+    || case when v_n>10 then ' (se muestran 10)' else '' end;
+  select jsonb_agg(
+           concat_ws(' / ',x.value->>'site',
+             case when v_kind in ('unit','equipment') then x.value->>'unit' end,
+             case when v_kind='equipment' then x.value->>'label' end)
+           order by x.ord)
+    into candidates
+    from jsonb_array_elements(v_items) with ordinality x(value,ord)
+   where x.ord<=10;
+  return next;
+end;
+$body$;
+
 -- Classifies the outcome of process_event without copying its body.
 -- Runs on every projection update; acts only when a processing pass
 -- ends (PROCESSING -> WAITING_INTERPRETATION/WAITING_IDENTITY/DONE).
@@ -128,6 +200,7 @@ declare
   v_facts jsonb;
   v_candidates jsonb;
   v_question text;
+  v_detected_by text;
   v_open foundation.confirmation%rowtype;
 begin
   if old.technical_state is distinct from 'PROCESSING'
@@ -136,6 +209,7 @@ begin
     return new;
   end if;
 
+  -- Only versioned interpretations can open or answer a question.
   select * into v_interp from foundation.interpretation i
    where i.event_id=new.event_id
    order by i.revision desc limit 1;
@@ -153,12 +227,19 @@ begin
       raise exception 'Ambiguous interpretation must not carry a resolvable scope'
         using errcode='22023';
     end if;
+    v_detected_by:='AGENT';
     v_candidates:=v_facts->'scope_candidates';
     v_question:=coalesce(
       nullif(btrim(v_facts->>'confirmation_question'),''),
       'Alcance ambiguo: elegir uno de los candidatos'
     );
+  elsif new.technical_state='WAITING_IDENTITY' then
+    select d.question,d.candidates into v_question,v_candidates
+      from foundation.detect_scope_ambiguity(v_facts) d;
+    if v_candidates is not null then v_detected_by:='SERVER'; end if;
+  end if;
 
+  if v_detected_by is not null then
     if v_open.id is not null
        and v_open.opened_by_interpretation_id<>v_interp.id then
       update foundation.confirmation
@@ -167,15 +248,15 @@ begin
        where id=v_open.id;
     end if;
     insert into foundation.confirmation(
-      event_id,opened_by_interpretation_id,question,candidates
-    ) values (new.event_id,v_interp.id,v_question,v_candidates)
+      event_id,opened_by_interpretation_id,question,candidates,detected_by
+    ) values (new.event_id,v_interp.id,v_question,v_candidates,v_detected_by)
     on conflict (opened_by_interpretation_id) do nothing;
 
     new.technical_state:='AWAITING_CONFIRMATION';
     return new;
   end if;
 
-  -- Latest revision is not ambiguous: it answers any older open question.
+  -- Latest revision raises no question: it answers any older open one.
   if v_open.id is not null
      and v_open.opened_by_interpretation_id<>v_interp.id then
     update foundation.confirmation
@@ -239,6 +320,7 @@ returns table(
   technical_state text,
   question text,
   candidates jsonb,
+  detected_by text,
   status text,
   opened_revision integer,
   opened_by_agent text,
@@ -255,7 +337,7 @@ begin
  end if;
  return query
  select c.id,c.event_id,e.source_ref,e.source_kind,p.technical_state,
-        c.question,c.candidates,c.status,
+        c.question,c.candidates,c.detected_by,c.status,
         oi.revision,oi.reported_agent,c.opened_at,
         ci.revision,c.closed_at
    from foundation.confirmation c
@@ -372,6 +454,8 @@ $body$;
 revoke all on foundation.confirmation
   from public,anon,authenticated,service_role;
 revoke all on function foundation.validate_ambiguity()
+  from public,anon,authenticated,service_role;
+revoke all on function foundation.detect_scope_ambiguity(jsonb)
   from public,anon,authenticated,service_role;
 revoke all on function foundation.route_confirmation()
   from public,anon,authenticated,service_role;

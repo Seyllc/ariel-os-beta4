@@ -61,7 +61,7 @@ begin
   where i.event_id=v_event and i.opened_revision=1
     and jsonb_array_length(i.candidates)=2
     and i.question='Which heater had its filter changed?'
-    and i.technical_state='AWAITING_CONFIRMATION';
+    and i.technical_state='AWAITING_CONFIRMATION' and i.detected_by='AGENT';
  if v_n<>1 then raise exception 'CONFIRMATION FAIL: inbox does not expose the open question'; end if;
  if exists(select 1 from work.claim where source_event_id=v_event)
     or exists(select 1 from work.pending where source_event_id=v_event) then
@@ -149,7 +149,77 @@ begin
  end if;
  raise notice 'CONFIRMATION IDENTITY PASS: answer recorded, unregistered equipment waits as WAITING_IDENTITY, nothing invented';
 
- -- 7. The inbox is append-and-close only.
+ -- 7. SERVER detection: no agent declaration, the alias itself is ambiguous.
+ perform identity.add_alias(v_north,'Water heater');
+ perform identity.add_alias(v_south,'Water heater');
+ perform identity.add_alias(v_north,'Boiler');          -- unique alias
+ select event_id into v_event2 from foundation.capture_event_internal(
+   'b2-confirmation','fictional:b2:server-alias',
+   'SYNTHETIC FICTION: replaced the water heater valve in LAB-Q.',
+   '{"synthetic":true}'::jsonb,null,
+   '00000000-0000-4000-8000-00000000c002'::uuid);
+ select interpretation_id into r1 from foundation.submit_interpretation(
+   v_event2,'fictional:b2:s1','Agent B (unverified)',
+   '{"domain":"work","summary":"SYNTHETIC: water heater valve","facts":{"site":"Fictional Cedar Hall","unit":"LAB-Q","equipment":"Water heater","category":"plumbing","action":"replace_valve"}}');
+ if (select technical_state from foundation.event_processing where event_id=v_event2)<>'AWAITING_CONFIRMATION'
+    or (select count(*) from foundation.confirmation_inbox('OPEN') i
+         where i.event_id=v_event2 and i.detected_by='SERVER'
+           and i.candidates='["Fictional Cedar Hall / LAB-Q / Heater North","Fictional Cedar Hall / LAB-Q / Heater South"]'::jsonb
+           and i.question like '«Water heater» coincide con 2 equipos%')<>1
+    or exists(select 1 from work.claim where source_event_id=v_event2) then
+   raise exception 'CONFIRMATION FAIL: server did not surface the shared alias';
+ end if;
+ select interpretation_id into r2 from foundation.submit_interpretation(
+   v_event2,'fictional:b2:s2','Agent C (unverified)',
+   '{"domain":"work","summary":"SYNTHETIC: Heater South valve","facts":{"site":"Fictional Cedar Hall","unit":"LAB-Q","equipment":"Heater South","category":"plumbing","action":"replace_valve"}}');
+ if (select technical_state from foundation.event_processing where event_id=v_event2)<>'DONE'
+    or (select status from foundation.confirmation where opened_by_interpretation_id=r1)<>'ANSWERED'
+    or (select count(*) from work.claim where source_event_id=v_event2 and equipment_id=v_south)<>1 then
+   raise exception 'CONFIRMATION FAIL: answer to server question not applied';
+ end if;
+ raise notice 'CONFIRMATION SERVER PASS: shared alias opens a SERVER question with both heaters; explicit answer closes it and applies once';
+
+ -- 8. Not every miss is a question: unique alias and unknown label wait for identity.
+ select event_id into v_event2 from foundation.capture_event_internal(
+   'b2-confirmation','fictional:b2:unique-alias',
+   'SYNTHETIC FICTION: checked the boiler.','{"synthetic":true}'::jsonb,null,
+   '00000000-0000-4000-8000-00000000c002'::uuid);
+ perform foundation.submit_interpretation(v_event2,'fictional:b2:a1','Agent B (unverified)',
+   '{"domain":"work","summary":"SYNTHETIC: boiler check","facts":{"site":"Fictional Cedar Hall","unit":"LAB-Q","equipment":"Boiler","category":"plumbing","action":"inspect"}}');
+ if (select technical_state from foundation.event_processing where event_id=v_event2)<>'WAITING_IDENTITY'
+    or exists(select 1 from foundation.confirmation where event_id=v_event2) then
+   raise exception 'CONFIRMATION FAIL: unique alias raised a question or was applied';
+ end if;
+ select event_id into v_event2 from foundation.capture_event_internal(
+   'b2-confirmation','fictional:b2:unknown-unit',
+   'SYNTHETIC FICTION: fixed a sink in a unit nobody registered.','{"synthetic":true}'::jsonb,null,
+   '00000000-0000-4000-8000-00000000c002'::uuid);
+ perform foundation.submit_interpretation(v_event2,'fictional:b2:k1','Agent B (unverified)',
+   '{"domain":"work","summary":"SYNTHETIC: sink fix","facts":{"site":"Fictional Cedar Hall","unit":"LAB-Z","category":"plumbing","action":"fix_sink"}}');
+ if (select technical_state from foundation.event_processing where event_id=v_event2)<>'WAITING_IDENTITY'
+    or exists(select 1 from foundation.confirmation where event_id=v_event2) then
+   raise exception 'CONFIRMATION FAIL: unknown unit raised a question';
+ end if;
+ raise notice 'CONFIRMATION NO-FALSE-QUESTION PASS: unique alias and unknown unit keep WAITING_IDENTITY, nothing invented';
+
+ -- 9. Unit-level shared alias is also surfaced.
+ v_unit:=identity.register('unit','LAB-R',v_site);
+ perform identity.add_alias((select id from identity.entity where kind='unit' and label='LAB-Q'),'Back unit');
+ perform identity.add_alias(v_unit,'Back unit');
+ select event_id into v_event2 from foundation.capture_event_internal(
+   'b2-confirmation','fictional:b2:unit-alias',
+   'SYNTHETIC FICTION: painted the back unit.','{"synthetic":true}'::jsonb,null,
+   '00000000-0000-4000-8000-00000000c002'::uuid);
+ perform foundation.submit_interpretation(v_event2,'fictional:b2:v1','Agent B (unverified)',
+   '{"domain":"work","summary":"SYNTHETIC: painting","facts":{"site":"Fictional Cedar Hall","unit":"Back unit","category":"paint","action":"paint"}}');
+ if (select technical_state from foundation.event_processing where event_id=v_event2)<>'AWAITING_CONFIRMATION'
+    or (select candidates from foundation.confirmation where event_id=v_event2 and status='OPEN')
+       <>'["Fictional Cedar Hall / LAB-Q","Fictional Cedar Hall / LAB-R"]'::jsonb then
+   raise exception 'CONFIRMATION FAIL: shared unit alias not surfaced';
+ end if;
+ raise notice 'CONFIRMATION UNIT PASS: shared unit alias opens a SERVER question';
+
+ -- 10. The inbox is append-and-close only.
  begin
    delete from foundation.confirmation where event_id=v_event;
    raise exception 'CONFIRMATION FAIL: confirmation row deletable';

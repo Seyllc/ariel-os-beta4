@@ -1,6 +1,6 @@
 -- Acceptance contract: docs/beta4/ACCEPTANCE_THREE_LOCATIONS.md
 -- All names are FICTIONAL. No real street, tenant, building or property data.
--- Run only AFTER a fresh blank PG17 DB executes sql/001...011 in order.
+-- Run only AFTER a fresh blank PG17 DB executes sql/001...012 in order.
 do $three_locations$
 declare
  a_site uuid;b_site uuid;
@@ -73,10 +73,14 @@ begin
    source_heater,'fictional:provider-a-alias','Provider A (unverified)',
    '{"domain":"work","summary":"Ambiguous synthetic heater valve report","facts":{"site":"Fictional Juniper Court","unit":"LAB-A","equipment":"Water heater","category":"plumbing","action":"replace_valve"}}'::jsonb
  );
+ -- Since 012 the server itself turns the shared alias into a question.
  if (select technical_state from foundation.event_processing
-     where event_id=source_heater)<>'WAITING_IDENTITY'
+     where event_id=source_heater)<>'AWAITING_CONFIRMATION'
     or exists(select 1 from work.claim where source_event_id=source_heater)
- then raise exception 'THREE PROPERTIES FAIL: ambiguous alias was applied';end if;
+    or (select count(*) from foundation.confirmation_inbox('OPEN') x
+        where x.event_id=source_heater and x.detected_by='SERVER'
+          and jsonb_array_length(x.candidates)=2)<>1
+ then raise exception 'THREE PROPERTIES FAIL: ambiguous alias was applied or not surfaced';end if;
 
  -- Provider B, without A's private chat, identifies the exact fixture.
  select interpretation_id,actor_verification into interp_id,v_agent
@@ -93,6 +97,8 @@ begin
  or (select technical_state from foundation.event_processing
     where event_id=source_heater)<>'DONE'
  or v_agent<>'UNVERIFIED'
+ or (select status from foundation.confirmation
+     where event_id=source_heater)<>'ANSWERED'
  then raise exception 'THREE PROPERTIES FAIL: cross-agent explicit linking/pending';end if;
  if (select count(*) from work.claim where source_event_id=source_heater)<>1
  or (select count(*) from work.pending where source_event_id=source_heater)<>1
