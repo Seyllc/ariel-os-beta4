@@ -148,16 +148,14 @@ begin
    raise exception 'W4 FAIL: overlap not surfaced as CONFLICT';
  end if;
  -- The database itself refuses an overlapping booking.
+ -- A probe visit of its own (rolled back with this block) keeps the check
+ -- independent of other tests' data.
  begin
+   insert into work.visit(job_id,visit_key,opened_by_event_id,opened_by_interpretation_id)
+   select v_j1,'probe',v_e1,id from foundation.interpretation where event_id=v_e1 limit 1;
    insert into work.visit_booking(visit_id,slot)
    select id,tstzrange('2026-12-01T11:00:00-06:00','2026-12-01T13:00:00-06:00') from work.visit
-    where id<>v_v1 limit 1;
-   if not found then
-     insert into work.visit(job_id,visit_key,opened_by_event_id,opened_by_interpretation_id)
-     select v_j1,'probe',v_e1,id from foundation.interpretation where event_id=v_e1 limit 1;
-     insert into work.visit_booking(visit_id,slot)
-     select id,tstzrange('2026-12-01T11:00:00-06:00','2026-12-01T13:00:00-06:00') from work.visit where visit_key='probe';
-   end if;
+    where job_id=v_j1 and visit_key='probe';
    raise exception 'W4 FAIL: exclusion constraint missing';
  exception when sqlstate '23P01' then null; end;
  -- Other direction: ending 30 min before the 10:00 visit is also too close;

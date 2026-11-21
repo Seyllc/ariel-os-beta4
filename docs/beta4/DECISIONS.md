@@ -262,3 +262,20 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `calendar_queue()` muestra solo la última tarea de cada visita sin `DONE`, con el evento previo a actualizar.
   - El agente con el conector registra `DONE` o `FAILED` con `record_calendar_receipt`. `DONE` vale una vez por tarea: repetirlo da `DUPLICATE` y otro ID de evento se rechaza.
 - [PROPOSED] Las horas se muestran en `America/Chicago` en las preguntas y en la línea de tiempo. La copia real a Google Calendar no se ejecuta mientras los datos sean sintéticos.
+
+### W5-01 — Marcas de tiempo y horas (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Si» para arrancar W5 (15:48 CST).
+- [DECIDED — OWNER] Las horas son **tiempo en sitio**, de la llegada a la salida. El traslado queda fuera hasta que haya direcciones (W6).
+- [DECIDED — OWNER] **Sin redondeo:** minutos exactos. Si hace falta redondear, lo decide la factura (Office).
+- [DECIDED — OWNER, 2026-11-20, ya en WORK_V1] Las horas deducidas son estimaciones. Solo cuentan las marcas `STATED` y las que el propietario confirme.
+- [PROPOSED → implementado en 019] Marca `ARRIVAL`/`DEPARTURE` por visita, con origen `STATED`, `INFERRED` o `MESSAGE_TIME`. Las dos últimas exigen `basis`.
+  - Las estimaciones esperan en `work.time_mark_inbox()` sin retener el resto de la revisión (a diferencia de W4, aquí no hay nada que se aplique mal mientras tanto).
+  - Se deciden con un evento `owner_confirmation` y `decide_time_mark`: solo un YES o NO claro decide; UNSURE la mantiene pendiente.
+  - Si el propietario da otra hora, se registra como una marca `STATED` nueva.
+  - La marca contada más reciente de cada tipo reemplaza a la anterior sin borrarla.
+- [PROPOSED → implementado en 019] Las horas se derivan, nunca se capturan:
+  - `visit_hours` da el estado `COMPLETE`/`PENDING_CONFIRMATION`/`MISSING`/`INVALID`.
+  - `job_hours` y `company_hours` cuentan solo las visitas `COMPLETE` e informan cuántas quedan incompletas, para que un total nunca sea parcial en silencio.
+  - La compañía es la del trabajo (W3a).
+
