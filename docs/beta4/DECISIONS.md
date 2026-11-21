@@ -208,3 +208,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Hoy trabaja prácticamente con **una sola compañía**: la compañía se liga al trabajo, con valor por defecto desde el sitio.
 - [DECIDED — OWNER] **Instrucciones de acceso** (lockbox, códigos, dónde quedó la llave): se **guardan normalmente**, fechadas y con procedencia; el código más reciente reemplaza al anterior en la vista actual. Revisa una respuesta anterior de la misma conversación («guardar durante la visita y borrar después»): los códigos de lockbox se cambian seguido.
 - [PROPOSED] Diseño y gates W1–W6 en [WORK_V1](WORK_V1.md). No autoriza migraciones ni datos reales.
+
+### W1-01 — Diseño Work v1 aprobado e inicio de W1 (2026-11-20) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «🟢» tras el resumen de WORK_V1: se aprueba el diseño (PR #36 fusionado) y el inicio de W1.
+- [PROPOSED] W1 = migraciones 013 (contrato v2 `items`, aplicación atómica, todo o nada) y 014 (`ariel_os_probe` + `foundation.bootstrap`). La atomicidad es una elección de implementación: un ítem con identidad desconocida retiene a los demás hasta registrarla; a cambio, una revisión nunca queda aplicada a medias.
