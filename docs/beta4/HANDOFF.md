@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W5 fusionado (PR #43) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–019). **Work v1 completo con datos sintéticos (W1–W5). Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Rama `pr/progressive-retrieval`: gate PR implementado (020), pendiente de PR, CI, aprobación y aplicación en alojado. Alojado `lgobfwjdtdnbwcarnlil` en 001–019. Work v1 completo con datos sintéticos (W1–W5). **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -57,6 +57,15 @@
 - [VERIFIED — CI PG17] [Run #44954014139](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44954014139): ambos jobs PASS con 001–019.
 - [VERIFIED — ALOJADO] **019 aplicada**; paridad 19/19; prueba W5 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w5.md).
 
+- [VERIFIED — LOCAL PG16] **Gate PR:** `sql/020_progressive_retrieval.sql`, Progressive Retrieval R0–R4. Contenido:
+  - registro `foundation.capability`;
+  - `foundation.index()` (R1 acotado), `foundation.about(entidad)`, `foundation.contract(área)` (R2);
+  - `event_list` (R3, sin texto crudo) y `event_source` (R4);
+  - `bootstrap()` como alias del índice; el probe apunta al índice.
+
+  `tests/pr/retrieval_smoke.sql`: 7 bloques PASS. Mide tamaños, punteros, que nada se pierde, la separación R3/R4, el volumen, 11 dominios con uno sensible y `about`. 5 mutaciones detectadas. Las pruebas W1–W5 se reescribieron para leer por niveles y, en la regresión histórica, corren después de la 020. Todo PASS en las dos cadenas.
+- **NO VERIFICADO:** CI PG17 de la rama y aplicación en alojado.
+
 ## 2. Qué quedó a medias
 
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
@@ -76,5 +85,6 @@
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
+0. Abrir el PR del gate PR → CI PG17 → aprobación del propietario → aplicar 020 en alojado → paridad 20/20 → prueba PR con reversión por centinela → evidencia → fusionar.
+3. Después: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.

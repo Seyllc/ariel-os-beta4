@@ -94,13 +94,13 @@ begin
  select visit_id into v_a2 from work.visit_current where job_id=v_ja and visit_key='v2';
  select time_mark_id into v_m_arr from work.time_mark_inbox() where visit_id=v_a2 and kind='ARRIVAL';
  select time_mark_id into v_m_dep from work.time_mark_inbox() where visit_id=v_a2 and kind='DEPARTURE';
- v_boot:=foundation.bootstrap();
+ v_boot:=foundation.index();
  if (select hours_status from work.visit_hours where visit_id=v_a2)<>'PENDING_CONFIRMATION'
     or (select minutes from work.visit_hours where visit_id=v_a2) is not null
     or v_m_arr is null or v_m_dep is null
     or (select question from work.time_mark_inbox() where time_mark_id=v_m_dep) not like '¿Te fuiste en Fictional Oak Row 1 a las 2026-12-08 16:20? (hora del mensaje:%'
-    or (v_boot#>>'{state,totals,pending_time_marks}')::int<>2
-    or jsonb_array_length(v_boot#>'{state,pending_time_marks}')<>2
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.hours')->>'pending_time_marks')::int<>2
+    or (select count(*) from work.time_mark_inbox())<>2
     or (select counted_minutes||'/'||complete_visits||'/'||incomplete_visits||'/'||pending_marks
           from work.job_hours(v_ja))<>'210/1/1/2' then
    raise exception 'W5 FAIL: message times not held as estimates';
@@ -237,10 +237,10 @@ begin
        jsonb_build_object('visit_key','v2','kind','ARRIVAL','at','2026-12-10T09:00:00-06:00','origin','STATED'))));
    raise exception 'W5 FAIL: time on a cancelled visit';
  exception when sqlstate '22023' then null; end;
- v_boot:=foundation.bootstrap();
+ v_boot:=foundation.index();
  if (select count(*) from work.job_timeline(v_ja) where entry_kind='time_mark')<>6
-    or not (v_boot->'contract' ? 'hours')
-    or (v_boot#>>'{state,totals,pending_time_marks}')::int<>0
+    or not (foundation.contract('work.hours')->'contract' ? 'envelope')
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.hours')->>'pending_time_marks')::int<>0
     or (select incomplete_visits from work.job_hours(v_jb))<>0 then
    raise exception 'W5 FAIL: cancelled / timeline / bootstrap';
  end if;

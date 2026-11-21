@@ -179,13 +179,11 @@ begin
  raise notice 'W3 INTERNAL PASS: job without ticket in unknown unit -> proposal -> owner YES -> job WAITING';
 
  -- 9. Bootstrap shows open jobs; everything stays append-only.
- v_boot:=foundation.bootstrap();
- if not (v_boot->'contract' ? 'jobs')
-    or (v_boot#>>'{state,totals,open_jobs}')::bigint<>(select count(*) from work.job_list())
-    or not exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_jobs}') x
-                   where (x.value->>'job_id')::uuid=v_job2)
-    or exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_jobs}') x
-               where (x.value->>'job_id')::uuid=v_job) then
+ v_boot:=foundation.index();
+ if not (foundation.contract('work.jobs')->'contract' ? 'envelope')
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.jobs')->>'open_jobs')::bigint<>(select count(*) from work.job_list())
+    or not exists(select 1 from work.job_list() where job_id=v_job2)
+    or exists(select 1 from work.job_list() where job_id=v_job) then
    raise exception 'W3 FAIL: bootstrap open jobs';
  end if;
  begin
