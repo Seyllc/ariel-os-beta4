@@ -1,0 +1,2553 @@
+{
+  "counts": {
+    "auth_users": 0,
+    "storage_objects": 0,
+    "foundation_events": 23,
+    "synthetic_foundation_events": 23
+  },
+  "tables": [
+    {
+      "name": "event",
+      "owner": "postgres",
+      "schema": "foundation",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "event_processing",
+      "owner": "postgres",
+      "schema": "foundation",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "event_transition",
+      "owner": "postgres",
+      "schema": "foundation",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_interpretation",
+      "owner": "postgres",
+      "schema": "foundation",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_entity",
+      "owner": "postgres",
+      "schema": "identity",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_scope_review",
+      "owner": "postgres",
+      "schema": "identity",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_attachment_manifest",
+      "owner": "postgres",
+      "schema": "intake",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_recovery_attempt",
+      "owner": "postgres",
+      "schema": "intake",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_recovery_ticket",
+      "owner": "postgres",
+      "schema": "intake",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_work_domain_route",
+      "owner": "postgres",
+      "schema": "intake",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_claim",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_claim_review",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_claim_review_failure",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_pending",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_pending_closure",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    },
+    {
+      "name": "pilot_pending_failure",
+      "owner": "postgres",
+      "schema": "work",
+      "rls_forced": true,
+      "rls_enabled": true
+    }
+  ],
+  "buckets": [
+    {
+      "id": "beta4-private-intake-stage",
+      "public": false,
+      "file_size_limit": 10485760,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "type": "uuid",
+      "table": "event",
+      "column": "id",
+      "schema": "foundation",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event",
+      "column": "source_kind",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event",
+      "column": "source_ref",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event",
+      "column": "raw_text",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "jsonb",
+      "table": "event",
+      "column": "raw_payload",
+      "schema": "foundation",
+      "default": "'{}'::jsonb",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event",
+      "column": "content_sha256",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "event",
+      "column": "occurred_at",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "event",
+      "column": "recorded_at",
+      "schema": "foundation",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "event",
+      "column": "verified_agent_id",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "event_processing",
+      "column": "event_id",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event_processing",
+      "column": "technical_state",
+      "schema": "foundation",
+      "default": "'QUEUED'::text",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "event_processing",
+      "column": "attempts",
+      "schema": "foundation",
+      "default": "0",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "event_processing",
+      "column": "lease_until",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "event_processing",
+      "column": "updated_at",
+      "schema": "foundation",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "jsonb",
+      "table": "event_processing",
+      "column": "incident_reason",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "bigint",
+      "table": "event_transition",
+      "column": "id",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "event_transition",
+      "column": "event_id",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event_transition",
+      "column": "previous_state",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "event_transition",
+      "column": "next_state",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "event_transition",
+      "column": "previous_attempts",
+      "schema": "foundation",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "event_transition",
+      "column": "next_attempts",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "event_transition",
+      "column": "observed_at",
+      "schema": "foundation",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "name",
+      "table": "event_transition",
+      "column": "database_role",
+      "schema": "foundation",
+      "default": "CURRENT_USER",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_interpretation",
+      "column": "id",
+      "schema": "foundation",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_interpretation",
+      "column": "event_id",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "pilot_interpretation",
+      "column": "revision",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_interpretation",
+      "column": "submission_ref",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_interpretation",
+      "column": "reported_agent",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "jsonb",
+      "table": "pilot_interpretation",
+      "column": "interpretation",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_interpretation",
+      "column": "server_role_observed",
+      "schema": "foundation",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "boolean",
+      "table": "pilot_interpretation",
+      "column": "agent_identity_verified",
+      "schema": "foundation",
+      "default": "false",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_interpretation",
+      "column": "recorded_at",
+      "schema": "foundation",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_entity",
+      "column": "id",
+      "schema": "identity",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_entity",
+      "column": "kind",
+      "schema": "identity",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_entity",
+      "column": "parent_id",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_entity",
+      "column": "label",
+      "schema": "identity",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_entity",
+      "column": "normalized_label",
+      "schema": "identity",
+      "default": "lower(btrim(label))",
+      "not_null": false,
+      "generated": "s"
+    },
+    {
+      "type": "boolean",
+      "table": "pilot_entity",
+      "column": "synthetic",
+      "schema": "identity",
+      "default": "true",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_entity",
+      "column": "recorded_at",
+      "schema": "identity",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_scope_review",
+      "column": "id",
+      "schema": "identity",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_scope_review",
+      "column": "event_id",
+      "schema": "identity",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "pilot_scope_review",
+      "column": "revision",
+      "schema": "identity",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_scope_review",
+      "column": "reported_site",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_scope_review",
+      "column": "reported_unit",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_scope_review",
+      "column": "reported_equipment",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_scope_review",
+      "column": "resolution_status",
+      "schema": "identity",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_scope_review",
+      "column": "site_id",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_scope_review",
+      "column": "unit_id",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_scope_review",
+      "column": "equipment_id",
+      "schema": "identity",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "jsonb",
+      "table": "pilot_scope_review",
+      "column": "candidate_ids",
+      "schema": "identity",
+      "default": "'[]'::jsonb",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_scope_review",
+      "column": "recorded_at",
+      "schema": "identity",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_attachment_manifest",
+      "column": "id",
+      "schema": "intake",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_attachment_manifest",
+      "column": "source_event_id",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "client_ref",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "media_kind",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "mime_type",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "bigint",
+      "table": "pilot_attachment_manifest",
+      "column": "expected_bytes",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "expected_sha256",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "storage_bucket",
+      "schema": "intake",
+      "default": "'beta4-private-intake-stage'::text",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_attachment_manifest",
+      "column": "storage_key",
+      "schema": "intake",
+      "default": "((('pilot/'::text || (source_event_id)::text) || '/'::text) || client_ref)",
+      "not_null": false,
+      "generated": "s"
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_attachment_manifest",
+      "column": "received_at",
+      "schema": "intake",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "bigint",
+      "table": "pilot_recovery_attempt",
+      "column": "id",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_recovery_attempt",
+      "column": "ticket_id",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "pilot_recovery_attempt",
+      "column": "attempt_number",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_attempt",
+      "column": "operation_result",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_attempt",
+      "column": "result_code",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_attempt",
+      "column": "sqlstate",
+      "schema": "intake",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_recovery_attempt",
+      "column": "recorded_at",
+      "schema": "intake",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_recovery_ticket",
+      "column": "id",
+      "schema": "intake",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_ticket",
+      "column": "recovery_kind",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_recovery_ticket",
+      "column": "source_event_id",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_recovery_ticket",
+      "column": "source_interpretation_id",
+      "schema": "intake",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_ticket",
+      "column": "status",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "pilot_recovery_ticket",
+      "column": "attempts",
+      "schema": "intake",
+      "default": "0",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "integer",
+      "table": "pilot_recovery_ticket",
+      "column": "max_attempts",
+      "schema": "intake",
+      "default": "3",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_recovery_ticket",
+      "column": "next_attempt_at",
+      "schema": "intake",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_ticket",
+      "column": "source_sqlstate",
+      "schema": "intake",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_recovery_ticket",
+      "column": "last_result_code",
+      "schema": "intake",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_recovery_ticket",
+      "column": "created_at",
+      "schema": "intake",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_recovery_ticket",
+      "column": "updated_at",
+      "schema": "intake",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_work_domain_route",
+      "column": "event_id",
+      "schema": "intake",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_work_domain_route",
+      "column": "domain",
+      "schema": "intake",
+      "default": "'work'::text",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_work_domain_route",
+      "column": "policy_version",
+      "schema": "intake",
+      "default": "'synthetic_work_only_v1'::text",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_work_domain_route",
+      "column": "routed_at",
+      "schema": "intake",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "id",
+      "schema": "work",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "source_event_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim",
+      "column": "repair_category",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim",
+      "column": "action_code",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim",
+      "column": "summary",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim",
+      "column": "assertion_basis",
+      "schema": "work",
+      "default": "'agent_interpretation_of_synthetic_source'::text",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "site_id",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "unit_id",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "equipment_id",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "boolean",
+      "table": "pilot_claim",
+      "column": "synthetic",
+      "schema": "work",
+      "default": "true",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_claim",
+      "column": "interpreted_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim",
+      "column": "source_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review",
+      "column": "id",
+      "schema": "work",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review",
+      "column": "target_claim_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review",
+      "column": "review_claim_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review",
+      "column": "review_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim_review",
+      "column": "review_kind",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review",
+      "column": "prior_correction_id",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim_review",
+      "column": "reason",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_claim_review",
+      "column": "recorded_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_claim_review_failure",
+      "column": "review_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim_review_failure",
+      "column": "sqlstate",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_claim_review_failure",
+      "column": "error_message",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_claim_review_failure",
+      "column": "recorded_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending",
+      "column": "id",
+      "schema": "work",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending",
+      "column": "source_event_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending",
+      "column": "source_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending",
+      "column": "pending_key",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending",
+      "column": "pending_label",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending",
+      "column": "site_label",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending",
+      "column": "unit_label",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending",
+      "column": "equipment_label",
+      "schema": "work",
+      "default": null,
+      "not_null": false,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_pending",
+      "column": "opened_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending_closure",
+      "column": "id",
+      "schema": "work",
+      "default": "gen_random_uuid()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending_closure",
+      "column": "pending_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending_closure",
+      "column": "resolution_event_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending_closure",
+      "column": "resolution_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending_closure",
+      "column": "resolution_summary",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_pending_closure",
+      "column": "closed_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "uuid",
+      "table": "pilot_pending_failure",
+      "column": "source_interpretation_id",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending_failure",
+      "column": "sqlstate",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "text",
+      "table": "pilot_pending_failure",
+      "column": "error_message",
+      "schema": "work",
+      "default": null,
+      "not_null": true,
+      "generated": ""
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pilot_pending_failure",
+      "column": "recorded_at",
+      "schema": "work",
+      "default": "clock_timestamp()",
+      "not_null": true,
+      "generated": ""
+    }
+  ],
+  "indexes": [
+    {
+      "name": "event_pkey",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX event_pkey ON foundation.event USING btree (id)"
+    },
+    {
+      "name": "event_processing_pkey",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX event_processing_pkey ON foundation.event_processing USING btree (event_id)"
+    },
+    {
+      "name": "event_source_once",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX event_source_once ON foundation.event USING btree (verified_agent_id, source_kind, source_ref)"
+    },
+    {
+      "name": "event_transition_event_time",
+      "schema": "foundation",
+      "definition": "CREATE INDEX event_transition_event_time ON foundation.event_transition USING btree (event_id, observed_at, id)"
+    },
+    {
+      "name": "event_transition_pkey",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX event_transition_pkey ON foundation.event_transition USING btree (id)"
+    },
+    {
+      "name": "pilot_interpretation_event_id_pair",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX pilot_interpretation_event_id_pair ON foundation.pilot_interpretation USING btree (event_id, id)"
+    },
+    {
+      "name": "pilot_interpretation_event_idx",
+      "schema": "foundation",
+      "definition": "CREATE INDEX pilot_interpretation_event_idx ON foundation.pilot_interpretation USING btree (event_id, revision)"
+    },
+    {
+      "name": "pilot_interpretation_pkey",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX pilot_interpretation_pkey ON foundation.pilot_interpretation USING btree (id)"
+    },
+    {
+      "name": "pilot_interpretation_revision_unique",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX pilot_interpretation_revision_unique ON foundation.pilot_interpretation USING btree (event_id, revision)"
+    },
+    {
+      "name": "pilot_interpretation_submission_unique",
+      "schema": "foundation",
+      "definition": "CREATE UNIQUE INDEX pilot_interpretation_submission_unique ON foundation.pilot_interpretation USING btree (event_id, submission_ref)"
+    },
+    {
+      "name": "pilot_entity_pkey",
+      "schema": "identity",
+      "definition": "CREATE UNIQUE INDEX pilot_entity_pkey ON identity.pilot_entity USING btree (id)"
+    },
+    {
+      "name": "pilot_entity_scoped_unique",
+      "schema": "identity",
+      "definition": "CREATE UNIQUE INDEX pilot_entity_scoped_unique ON identity.pilot_entity USING btree (kind, parent_id, normalized_label) NULLS NOT DISTINCT"
+    },
+    {
+      "name": "pilot_scope_review_event_rev",
+      "schema": "identity",
+      "definition": "CREATE INDEX pilot_scope_review_event_rev ON identity.pilot_scope_review USING btree (event_id, revision DESC)"
+    },
+    {
+      "name": "pilot_scope_review_pkey",
+      "schema": "identity",
+      "definition": "CREATE UNIQUE INDEX pilot_scope_review_pkey ON identity.pilot_scope_review USING btree (id)"
+    },
+    {
+      "name": "pilot_scope_revision_unique",
+      "schema": "identity",
+      "definition": "CREATE UNIQUE INDEX pilot_scope_revision_unique ON identity.pilot_scope_review USING btree (event_id, revision)"
+    },
+    {
+      "name": "pilot_attachment_manifest_pkey",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_attachment_manifest_pkey ON intake.pilot_attachment_manifest USING btree (id)"
+    },
+    {
+      "name": "pilot_manifest_by_event",
+      "schema": "intake",
+      "definition": "CREATE INDEX pilot_manifest_by_event ON intake.pilot_attachment_manifest USING btree (source_event_id)"
+    },
+    {
+      "name": "pilot_manifest_unique_client",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_manifest_unique_client ON intake.pilot_attachment_manifest USING btree (source_event_id, client_ref)"
+    },
+    {
+      "name": "pilot_manifest_unique_storage_key",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_manifest_unique_storage_key ON intake.pilot_attachment_manifest USING btree (storage_bucket, storage_key)"
+    },
+    {
+      "name": "pilot_recovery_attempt_pkey",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_recovery_attempt_pkey ON intake.pilot_recovery_attempt USING btree (id)"
+    },
+    {
+      "name": "pilot_recovery_attempt_unique",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_recovery_attempt_unique ON intake.pilot_recovery_attempt USING btree (ticket_id, attempt_number)"
+    },
+    {
+      "name": "pilot_recovery_case_unique",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_recovery_case_unique ON intake.pilot_recovery_ticket USING btree (recovery_kind, source_event_id, source_interpretation_id) NULLS NOT DISTINCT"
+    },
+    {
+      "name": "pilot_recovery_claim_queue",
+      "schema": "intake",
+      "definition": "CREATE INDEX pilot_recovery_claim_queue ON intake.pilot_recovery_ticket USING btree (status, next_attempt_at, created_at, id)"
+    },
+    {
+      "name": "pilot_recovery_ticket_pkey",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_recovery_ticket_pkey ON intake.pilot_recovery_ticket USING btree (id)"
+    },
+    {
+      "name": "pilot_work_domain_route_pkey",
+      "schema": "intake",
+      "definition": "CREATE UNIQUE INDEX pilot_work_domain_route_pkey ON intake.pilot_work_domain_route USING btree (event_id)"
+    },
+    {
+      "name": "pilot_claim_equipment_idx",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_claim_equipment_idx ON work.pilot_claim USING btree (equipment_id, interpreted_at)"
+    },
+    {
+      "name": "pilot_claim_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_pkey ON work.pilot_claim USING btree (id)"
+    },
+    {
+      "name": "pilot_claim_review_failure_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_review_failure_pkey ON work.pilot_claim_review_failure USING btree (review_interpretation_id)"
+    },
+    {
+      "name": "pilot_claim_review_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_review_pkey ON work.pilot_claim_review USING btree (id)"
+    },
+    {
+      "name": "pilot_claim_review_review_claim_id_key",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_review_review_claim_id_key ON work.pilot_claim_review USING btree (review_claim_id)"
+    },
+    {
+      "name": "pilot_claim_review_review_interpretation_id_key",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_review_review_interpretation_id_key ON work.pilot_claim_review USING btree (review_interpretation_id)"
+    },
+    {
+      "name": "pilot_claim_review_target_idx",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_claim_review_target_idx ON work.pilot_claim_review USING btree (target_claim_id, recorded_at, id)"
+    },
+    {
+      "name": "pilot_claim_source_event_id_key",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_claim_source_event_id_key ON work.pilot_claim USING btree (source_event_id)"
+    },
+    {
+      "name": "pilot_claim_unit_idx",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_claim_unit_idx ON work.pilot_claim USING btree (unit_id, interpreted_at)"
+    },
+    {
+      "name": "pilot_pending_by_scope",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_pending_by_scope ON work.pilot_pending USING btree (site_label, unit_label, equipment_label, opened_at)"
+    },
+    {
+      "name": "pilot_pending_closure_pending_id_key",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_pending_closure_pending_id_key ON work.pilot_pending_closure USING btree (pending_id)"
+    },
+    {
+      "name": "pilot_pending_closure_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_pending_closure_pkey ON work.pilot_pending_closure USING btree (id)"
+    },
+    {
+      "name": "pilot_pending_closure_source",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_pending_closure_source ON work.pilot_pending_closure USING btree (resolution_event_id)"
+    },
+    {
+      "name": "pilot_pending_failure_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_pending_failure_pkey ON work.pilot_pending_failure USING btree (source_interpretation_id)"
+    },
+    {
+      "name": "pilot_pending_pkey",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_pending_pkey ON work.pilot_pending USING btree (id)"
+    },
+    {
+      "name": "pilot_pending_source_event",
+      "schema": "work",
+      "definition": "CREATE INDEX pilot_pending_source_event ON work.pilot_pending USING btree (source_event_id)"
+    },
+    {
+      "name": "pilot_pending_source_key_unique",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_pending_source_key_unique ON work.pilot_pending USING btree (source_event_id, pending_key)"
+    },
+    {
+      "name": "pilot_review_initial_correction_unique",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_review_initial_correction_unique ON work.pilot_claim_review USING btree (target_claim_id) WHERE ((review_kind = 'CORRECTION'::text) AND (prior_correction_id IS NULL))"
+    },
+    {
+      "name": "pilot_review_next_correction_unique",
+      "schema": "work",
+      "definition": "CREATE UNIQUE INDEX pilot_review_next_correction_unique ON work.pilot_claim_review USING btree (prior_correction_id) WHERE ((review_kind = 'CORRECTION'::text) AND (prior_correction_id IS NOT NULL))"
+    }
+  ],
+  "project": "Ariel OS Beta 4",
+  "schemas": [
+    {
+      "owner": "postgres",
+      "schema": "foundation"
+    },
+    {
+      "owner": "postgres",
+      "schema": "identity"
+    },
+    {
+      "owner": "postgres",
+      "schema": "intake"
+    },
+    {
+      "owner": "postgres",
+      "schema": "work"
+    }
+  ],
+  "policies": [],
+  "triggers": [
+    {
+      "name": "event_enqueues",
+      "table": "event",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER event_enqueues AFTER INSERT ON foundation.event FOR EACH ROW EXECUTE FUNCTION foundation.enqueue_new_event()"
+    },
+    {
+      "name": "event_immutable",
+      "table": "event",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER event_immutable BEFORE DELETE OR UPDATE ON foundation.event FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "event_no_truncate",
+      "table": "event",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER event_no_truncate BEFORE TRUNCATE ON foundation.event FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_auto_process",
+      "table": "event",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_auto_process AFTER INSERT ON foundation.event FOR EACH ROW EXECUTE FUNCTION foundation.pilot_after_event_insert()"
+    },
+    {
+      "name": "processing_journal",
+      "table": "event_processing",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER processing_journal AFTER INSERT OR UPDATE ON foundation.event_processing FOR EACH ROW EXECUTE FUNCTION foundation.log_processing_change()"
+    },
+    {
+      "name": "processing_no_delete",
+      "table": "event_processing",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER processing_no_delete BEFORE DELETE ON foundation.event_processing FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "processing_no_truncate",
+      "table": "event_processing",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER processing_no_truncate BEFORE TRUNCATE ON foundation.event_processing FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "processing_stamp",
+      "table": "event_processing",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER processing_stamp BEFORE UPDATE ON foundation.event_processing FOR EACH ROW EXECUTE FUNCTION foundation.stamp_processing_update()"
+    },
+    {
+      "name": "transition_immutable",
+      "table": "event_transition",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER transition_immutable BEFORE DELETE OR UPDATE ON foundation.event_transition FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "transition_no_truncate",
+      "table": "event_transition",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER transition_no_truncate BEFORE TRUNCATE ON foundation.event_transition FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_auto_apply_interpretation",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_auto_apply_interpretation AFTER INSERT ON foundation.pilot_interpretation FOR EACH ROW EXECUTE FUNCTION foundation.pilot_on_interpretation_insert()"
+    },
+    {
+      "name": "pilot_followups_after_interpretation",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_followups_after_interpretation AFTER INSERT ON foundation.pilot_interpretation FOR EACH ROW EXECUTE FUNCTION work.pilot_on_interpretation_insert()"
+    },
+    {
+      "name": "pilot_interpretation_immutable",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_interpretation_immutable BEFORE DELETE OR UPDATE ON foundation.pilot_interpretation FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_interpretation_no_truncate",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_interpretation_no_truncate BEFORE TRUNCATE ON foundation.pilot_interpretation FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_review_after_interpretation",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_review_after_interpretation AFTER INSERT ON foundation.pilot_interpretation FOR EACH ROW EXECUTE FUNCTION work.pilot_after_interpretation_review()"
+    },
+    {
+      "name": "pilot_entity_immutable",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_entity_immutable BEFORE DELETE OR UPDATE ON identity.pilot_entity FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_entity_no_truncate",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_entity_no_truncate BEFORE TRUNCATE ON identity.pilot_entity FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_retry_waiting_identity",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_retry_waiting_identity AFTER INSERT ON identity.pilot_entity FOR EACH ROW EXECUTE FUNCTION identity.pilot_retry_waiting_identity()"
+    },
+    {
+      "name": "pilot_scope_review_immutable",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_scope_review_immutable BEFORE DELETE OR UPDATE ON identity.pilot_scope_review FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_scope_review_no_truncate",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_scope_review_no_truncate BEFORE TRUNCATE ON identity.pilot_scope_review FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_attachment_manifest_immutable",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_attachment_manifest_immutable BEFORE DELETE OR UPDATE ON intake.pilot_attachment_manifest FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_attachment_manifest_no_truncate",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_attachment_manifest_no_truncate BEFORE TRUNCATE ON intake.pilot_attachment_manifest FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_recovery_attempt_immutable",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_recovery_attempt_immutable BEFORE DELETE OR UPDATE ON intake.pilot_recovery_attempt FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_recovery_attempt_no_truncate",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_recovery_attempt_no_truncate BEFORE TRUNCATE ON intake.pilot_recovery_attempt FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_recovery_ticket_no_delete",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_recovery_ticket_no_delete BEFORE DELETE ON intake.pilot_recovery_ticket FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_recovery_ticket_no_truncate",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_recovery_ticket_no_truncate BEFORE TRUNCATE ON intake.pilot_recovery_ticket FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_work_domain_route_immutable",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_work_domain_route_immutable BEFORE DELETE OR UPDATE ON intake.pilot_work_domain_route FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_work_domain_route_no_truncate",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_work_domain_route_no_truncate BEFORE TRUNCATE ON intake.pilot_work_domain_route FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_claim_immutable",
+      "table": "pilot_claim",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_immutable BEFORE DELETE OR UPDATE ON work.pilot_claim FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_claim_no_truncate",
+      "table": "pilot_claim",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_no_truncate BEFORE TRUNCATE ON work.pilot_claim FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_review_after_work_claim",
+      "table": "pilot_claim",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_review_after_work_claim AFTER INSERT ON work.pilot_claim FOR EACH ROW EXECUTE FUNCTION work.pilot_after_claim_review()"
+    },
+    {
+      "name": "pilot_claim_review_immutable",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_review_immutable BEFORE DELETE OR UPDATE ON work.pilot_claim_review FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_claim_review_no_truncate",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_review_no_truncate BEFORE TRUNCATE ON work.pilot_claim_review FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_claim_review_failure_immutable",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_review_failure_immutable BEFORE DELETE OR UPDATE ON work.pilot_claim_review_failure FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_claim_review_failure_no_truncate",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_claim_review_failure_no_truncate BEFORE TRUNCATE ON work.pilot_claim_review_failure FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_immutable",
+      "table": "pilot_pending",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_immutable BEFORE DELETE OR UPDATE ON work.pilot_pending FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_no_truncate",
+      "table": "pilot_pending",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_no_truncate BEFORE TRUNCATE ON work.pilot_pending FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_closure_immutable",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_closure_immutable BEFORE DELETE OR UPDATE ON work.pilot_pending_closure FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_closure_no_truncate",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_closure_no_truncate BEFORE TRUNCATE ON work.pilot_pending_closure FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_failure_immutable",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_failure_immutable BEFORE DELETE OR UPDATE ON work.pilot_pending_failure FOR EACH ROW EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    },
+    {
+      "name": "pilot_pending_failure_no_truncate",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER pilot_pending_failure_no_truncate BEFORE TRUNCATE ON work.pilot_pending_failure FOR EACH STATEMENT EXECUTE FUNCTION foundation.deny_canonical_mutation()"
+    }
+  ],
+  "project_id": "lgobfwjdtdnbwcarnlil",
+  "constraints": [
+    {
+      "name": "event_content_sha256_check",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "CHECK (content_sha256 ~ '^[0-9a-f]{64}$'::text)"
+    },
+    {
+      "name": "event_has_content",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "CHECK (NULLIF(btrim(raw_text), ''::text) IS NOT NULL OR raw_payload <> '{}'::jsonb)"
+    },
+    {
+      "name": "event_pkey",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "event_raw_payload_check",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "CHECK (jsonb_typeof(raw_payload) = 'object'::text)"
+    },
+    {
+      "name": "event_source_kind_check",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "CHECK (length(btrim(source_kind)) >= 1 AND length(btrim(source_kind)) <= 80)"
+    },
+    {
+      "name": "event_source_once",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "UNIQUE (verified_agent_id, source_kind, source_ref)"
+    },
+    {
+      "name": "event_source_ref_check",
+      "table": "event",
+      "schema": "foundation",
+      "definition": "CHECK (length(btrim(source_ref)) >= 1 AND length(btrim(source_ref)) <= 500)"
+    },
+    {
+      "name": "event_processing_attempts_check",
+      "table": "event_processing",
+      "schema": "foundation",
+      "definition": "CHECK (attempts >= 0)"
+    },
+    {
+      "name": "event_processing_event_id_fkey",
+      "table": "event_processing",
+      "schema": "foundation",
+      "definition": "FOREIGN KEY (event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "event_processing_pkey",
+      "table": "event_processing",
+      "schema": "foundation",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "name": "event_processing_technical_state_check",
+      "table": "event_processing",
+      "schema": "foundation",
+      "definition": "CHECK (technical_state = ANY (ARRAY['QUEUED'::text, 'PROCESSING'::text, 'INCIDENT'::text, 'DONE'::text, 'WAITING_INTERPRETATION'::text, 'WAITING_IDENTITY'::text]))"
+    },
+    {
+      "name": "pilot_incident_reason_shape",
+      "table": "event_processing",
+      "schema": "foundation",
+      "definition": "CHECK (incident_reason IS NULL OR jsonb_typeof(incident_reason) = 'object'::text AND jsonb_typeof(incident_reason -> 'sqlstate'::text) = 'string'::text AND (incident_reason ->> 'sqlstate'::text) ~ '^[A-Z0-9]{5}$'::text AND jsonb_typeof(incident_reason -> 'message'::text) = 'string'::text AND length(incident_reason ->> 'message'::text) <= 500)"
+    },
+    {
+      "name": "event_transition_event_id_fkey",
+      "table": "event_transition",
+      "schema": "foundation",
+      "definition": "FOREIGN KEY (event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "event_transition_next_attempts_check",
+      "table": "event_transition",
+      "schema": "foundation",
+      "definition": "CHECK (next_attempts >= 0)"
+    },
+    {
+      "name": "event_transition_pkey",
+      "table": "event_transition",
+      "schema": "foundation",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_interpretation_agent_identity_verified_check",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "CHECK (NOT agent_identity_verified)"
+    },
+    {
+      "name": "pilot_interpretation_event_id_fkey",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "FOREIGN KEY (event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_interpretation_event_id_pair",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "UNIQUE (event_id, id)"
+    },
+    {
+      "name": "pilot_interpretation_interpretation_check",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "CHECK (jsonb_typeof(interpretation) = 'object'::text AND octet_length(interpretation::text) <= 8192 AND jsonb_typeof(interpretation -> 'domain'::text) = 'string'::text AND length(btrim(interpretation ->> 'domain'::text)) >= 1 AND length(btrim(interpretation ->> 'domain'::text)) <= 80 AND jsonb_typeof(interpretation -> 'summary'::text) = 'string'::text AND length(btrim(interpretation ->> 'summary'::text)) >= 1 AND length(btrim(interpretation ->> 'summary'::text)) <= 1000)"
+    },
+    {
+      "name": "pilot_interpretation_pkey",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_interpretation_reported_agent_check",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "CHECK (length(btrim(reported_agent)) >= 1 AND length(btrim(reported_agent)) <= 80)"
+    },
+    {
+      "name": "pilot_interpretation_revision_check",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "CHECK (revision >= 1)"
+    },
+    {
+      "name": "pilot_interpretation_revision_unique",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "UNIQUE (event_id, revision)"
+    },
+    {
+      "name": "pilot_interpretation_submission_ref_check",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "CHECK (length(btrim(submission_ref)) >= 1 AND length(btrim(submission_ref)) <= 128)"
+    },
+    {
+      "name": "pilot_interpretation_submission_unique",
+      "table": "pilot_interpretation",
+      "schema": "foundation",
+      "definition": "UNIQUE (event_id, submission_ref)"
+    },
+    {
+      "name": "pilot_entity_kind_check",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "CHECK (kind = ANY (ARRAY['site'::text, 'unit'::text, 'equipment'::text]))"
+    },
+    {
+      "name": "pilot_entity_label_check",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "CHECK (length(btrim(label)) >= 1 AND length(btrim(label)) <= 120)"
+    },
+    {
+      "name": "pilot_entity_parent_id_fkey",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "FOREIGN KEY (parent_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_entity_parent_shape",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "CHECK (kind = 'site'::text AND parent_id IS NULL OR (kind = ANY (ARRAY['unit'::text, 'equipment'::text])) AND parent_id IS NOT NULL)"
+    },
+    {
+      "name": "pilot_entity_pkey",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_entity_scoped_unique",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "UNIQUE NULLS NOT DISTINCT (kind, parent_id, normalized_label)"
+    },
+    {
+      "name": "pilot_entity_synthetic_check",
+      "table": "pilot_entity",
+      "schema": "identity",
+      "definition": "CHECK (synthetic)"
+    },
+    {
+      "name": "pilot_scope_resolved_identity_check",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "CHECK (resolution_status = 'RESOLVED'::text AND site_id IS NOT NULL AND unit_id IS NOT NULL AND equipment_id IS NOT NULL OR resolution_status = 'RESOLVED_UNIT'::text AND site_id IS NOT NULL AND unit_id IS NOT NULL AND equipment_id IS NULL OR (resolution_status <> ALL (ARRAY['RESOLVED'::text, 'RESOLVED_UNIT'::text])))"
+    },
+    {
+      "name": "pilot_scope_review_candidate_ids_check",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "CHECK (jsonb_typeof(candidate_ids) = 'array'::text)"
+    },
+    {
+      "name": "pilot_scope_review_equipment_id_fkey",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "FOREIGN KEY (equipment_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_scope_review_event_id_fkey",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "FOREIGN KEY (event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_scope_review_pkey",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_scope_review_resolution_status_check",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "CHECK (resolution_status = ANY (ARRAY['RESOLVED'::text, 'RESOLVED_UNIT'::text, 'MISSING_SCOPE'::text, 'MISSING_UNIT'::text, 'UNKNOWN_SITE'::text, 'UNKNOWN_UNIT'::text, 'UNKNOWN_EQUIPMENT'::text, 'AMBIGUOUS_UNIT'::text]))"
+    },
+    {
+      "name": "pilot_scope_review_revision_check",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "CHECK (revision > 0)"
+    },
+    {
+      "name": "pilot_scope_review_site_id_fkey",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "FOREIGN KEY (site_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_scope_review_unit_id_fkey",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_scope_revision_unique",
+      "table": "pilot_scope_review",
+      "schema": "identity",
+      "definition": "UNIQUE (event_id, revision)"
+    },
+    {
+      "name": "pilot_attachment_manifest_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (media_kind = 'image'::text AND (mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text])) OR media_kind = 'document'::text AND mime_type = 'application/pdf'::text)"
+    },
+    {
+      "name": "pilot_attachment_manifest_client_ref_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (client_ref ~ '^[a-z0-9][a-z0-9_-]{1,62}$'::text)"
+    },
+    {
+      "name": "pilot_attachment_manifest_expected_bytes_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (expected_bytes >= 1 AND expected_bytes <= 10485760)"
+    },
+    {
+      "name": "pilot_attachment_manifest_expected_sha256_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (expected_sha256 ~ '^[0-9a-f]{64}$'::text)"
+    },
+    {
+      "name": "pilot_attachment_manifest_media_kind_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (media_kind = ANY (ARRAY['image'::text, 'document'::text]))"
+    },
+    {
+      "name": "pilot_attachment_manifest_pkey",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_attachment_manifest_source_event_id_fkey",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "FOREIGN KEY (source_event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_attachment_manifest_storage_bucket_check",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "CHECK (storage_bucket = 'beta4-private-intake-stage'::text)"
+    },
+    {
+      "name": "pilot_manifest_unique_client",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "UNIQUE (source_event_id, client_ref)"
+    },
+    {
+      "name": "pilot_manifest_unique_storage_key",
+      "table": "pilot_attachment_manifest",
+      "schema": "intake",
+      "definition": "UNIQUE (storage_bucket, storage_key)"
+    },
+    {
+      "name": "pilot_recovery_attempt_attempt_number_check",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "definition": "CHECK (attempt_number >= 0 AND attempt_number <= 3)"
+    },
+    {
+      "name": "pilot_recovery_attempt_operation_result_check",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "definition": "CHECK (operation_result = ANY (ARRAY['RECOVERED'::text, 'EXTERNALLY_RESOLVED'::text, 'STILL_WAITING'::text, 'RETRY_FAILED'::text, 'REVIEW_REQUIRED'::text, 'EXHAUSTED'::text]))"
+    },
+    {
+      "name": "pilot_recovery_attempt_pkey",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_recovery_attempt_ticket_id_fkey",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "definition": "FOREIGN KEY (ticket_id) REFERENCES intake.pilot_recovery_ticket(id)"
+    },
+    {
+      "name": "pilot_recovery_attempt_unique",
+      "table": "pilot_recovery_attempt",
+      "schema": "intake",
+      "definition": "UNIQUE (ticket_id, attempt_number)"
+    },
+    {
+      "name": "pilot_recovery_case_unique",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "UNIQUE NULLS NOT DISTINCT (recovery_kind, source_event_id, source_interpretation_id)"
+    },
+    {
+      "name": "pilot_recovery_identity_fk",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "FOREIGN KEY (source_event_id, source_interpretation_id) REFERENCES foundation.pilot_interpretation(event_id, id)"
+    },
+    {
+      "name": "pilot_recovery_kind_valid",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "CHECK (recovery_kind = 'FOUNDATION'::text AND source_interpretation_id IS NULL OR (recovery_kind = ANY (ARRAY['WORK_PENDING'::text, 'WORK_REVIEW'::text])) AND source_interpretation_id IS NOT NULL)"
+    },
+    {
+      "name": "pilot_recovery_ticket_attempts_check",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "CHECK (attempts >= 0 AND attempts <= 3)"
+    },
+    {
+      "name": "pilot_recovery_ticket_max_attempts_check",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "CHECK (max_attempts >= 1 AND max_attempts <= 3)"
+    },
+    {
+      "name": "pilot_recovery_ticket_pkey",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_recovery_ticket_recovery_kind_check",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "CHECK (recovery_kind = ANY (ARRAY['FOUNDATION'::text, 'WORK_PENDING'::text, 'WORK_REVIEW'::text]))"
+    },
+    {
+      "name": "pilot_recovery_ticket_source_event_id_fkey",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "FOREIGN KEY (source_event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_recovery_ticket_status_check",
+      "table": "pilot_recovery_ticket",
+      "schema": "intake",
+      "definition": "CHECK (status = ANY (ARRAY['WAITING_DEPENDENCY'::text, 'RETRYABLE'::text, 'REVIEW_REQUIRED'::text, 'RECOVERED'::text, 'EXHAUSTED'::text]))"
+    },
+    {
+      "name": "pilot_work_domain_route_domain_check",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "definition": "CHECK (domain = 'work'::text)"
+    },
+    {
+      "name": "pilot_work_domain_route_event_id_fkey",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "definition": "FOREIGN KEY (event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_work_domain_route_pkey",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "definition": "PRIMARY KEY (event_id)"
+    },
+    {
+      "name": "pilot_work_domain_route_policy_version_check",
+      "table": "pilot_work_domain_route",
+      "schema": "intake",
+      "definition": "CHECK (policy_version = 'synthetic_work_only_v1'::text)"
+    },
+    {
+      "name": "claim_requires_parent_scope",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK ((unit_id IS NULL OR site_id IS NOT NULL) AND (equipment_id IS NULL OR unit_id IS NOT NULL))"
+    },
+    {
+      "name": "pilot_claim_action_code_check",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(action_code)) >= 1 AND length(btrim(action_code)) <= 80)"
+    },
+    {
+      "name": "pilot_claim_assertion_basis_check",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK (assertion_basis = 'agent_interpretation_of_synthetic_source'::text)"
+    },
+    {
+      "name": "pilot_claim_equipment_id_fkey",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "FOREIGN KEY (equipment_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_claim_interpretation_fk",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "FOREIGN KEY (source_event_id, source_interpretation_id) REFERENCES foundation.pilot_interpretation(event_id, id)"
+    },
+    {
+      "name": "pilot_claim_pkey",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_claim_repair_category_check",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(repair_category)) >= 1 AND length(btrim(repair_category)) <= 80)"
+    },
+    {
+      "name": "pilot_claim_site_id_fkey",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "FOREIGN KEY (site_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_claim_source_event_id_fkey",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "FOREIGN KEY (source_event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_claim_source_event_id_key",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "UNIQUE (source_event_id)"
+    },
+    {
+      "name": "pilot_claim_summary_check",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(summary)) >= 1 AND length(btrim(summary)) <= 500)"
+    },
+    {
+      "name": "pilot_claim_synthetic_check",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "CHECK (synthetic)"
+    },
+    {
+      "name": "pilot_claim_unit_id_fkey",
+      "table": "pilot_claim",
+      "schema": "work",
+      "definition": "FOREIGN KEY (unit_id) REFERENCES identity.pilot_entity(id)"
+    },
+    {
+      "name": "pilot_claim_review_not_self",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "CHECK (review_claim_id <> target_claim_id)"
+    },
+    {
+      "name": "pilot_claim_review_pkey",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_claim_review_prior_correction_id_fkey",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "FOREIGN KEY (prior_correction_id) REFERENCES work.pilot_claim_review(id)"
+    },
+    {
+      "name": "pilot_claim_review_reason_check",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(reason)) >= 1 AND length(btrim(reason)) <= 500)"
+    },
+    {
+      "name": "pilot_claim_review_review_claim_id_fkey",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "FOREIGN KEY (review_claim_id) REFERENCES work.pilot_claim(id)"
+    },
+    {
+      "name": "pilot_claim_review_review_claim_id_key",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "UNIQUE (review_claim_id)"
+    },
+    {
+      "name": "pilot_claim_review_review_interpretation_id_fkey",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "FOREIGN KEY (review_interpretation_id) REFERENCES foundation.pilot_interpretation(id)"
+    },
+    {
+      "name": "pilot_claim_review_review_interpretation_id_key",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "UNIQUE (review_interpretation_id)"
+    },
+    {
+      "name": "pilot_claim_review_review_kind_check",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "CHECK (review_kind = ANY (ARRAY['CORRECTION'::text, 'CONTRADICTION'::text]))"
+    },
+    {
+      "name": "pilot_claim_review_target_claim_id_fkey",
+      "table": "pilot_claim_review",
+      "schema": "work",
+      "definition": "FOREIGN KEY (target_claim_id) REFERENCES work.pilot_claim(id)"
+    },
+    {
+      "name": "pilot_claim_review_failure_error_message_check",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "definition": "CHECK (length(error_message) <= 500)"
+    },
+    {
+      "name": "pilot_claim_review_failure_pkey",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "definition": "PRIMARY KEY (review_interpretation_id)"
+    },
+    {
+      "name": "pilot_claim_review_failure_review_interpretation_id_fkey",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "definition": "FOREIGN KEY (review_interpretation_id) REFERENCES foundation.pilot_interpretation(id)"
+    },
+    {
+      "name": "pilot_claim_review_failure_sqlstate_check",
+      "table": "pilot_claim_review_failure",
+      "schema": "work",
+      "definition": "CHECK (sqlstate ~ '^[A-Z0-9]{5}$'::text)"
+    },
+    {
+      "name": "pilot_pending_interpretation_event_fk",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "FOREIGN KEY (source_event_id, source_interpretation_id) REFERENCES foundation.pilot_interpretation(event_id, id)"
+    },
+    {
+      "name": "pilot_pending_pending_key_check",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "CHECK (pending_key = lower(btrim(pending_key)) AND length(pending_key) >= 1 AND length(pending_key) <= 80)"
+    },
+    {
+      "name": "pilot_pending_pending_label_check",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(pending_label)) >= 1 AND length(btrim(pending_label)) <= 80)"
+    },
+    {
+      "name": "pilot_pending_pkey",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_pending_source_event_id_fkey",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "FOREIGN KEY (source_event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_pending_source_key_unique",
+      "table": "pilot_pending",
+      "schema": "work",
+      "definition": "UNIQUE (source_event_id, pending_key)"
+    },
+    {
+      "name": "pilot_pending_closure_interpretation_fk",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "FOREIGN KEY (resolution_event_id, resolution_interpretation_id) REFERENCES foundation.pilot_interpretation(event_id, id)"
+    },
+    {
+      "name": "pilot_pending_closure_pending_id_fkey",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "FOREIGN KEY (pending_id) REFERENCES work.pilot_pending(id)"
+    },
+    {
+      "name": "pilot_pending_closure_pending_id_key",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "UNIQUE (pending_id)"
+    },
+    {
+      "name": "pilot_pending_closure_pkey",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pilot_pending_closure_resolution_event_id_fkey",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "FOREIGN KEY (resolution_event_id) REFERENCES foundation.event(id)"
+    },
+    {
+      "name": "pilot_pending_closure_resolution_summary_check",
+      "table": "pilot_pending_closure",
+      "schema": "work",
+      "definition": "CHECK (length(btrim(resolution_summary)) >= 1 AND length(btrim(resolution_summary)) <= 1000)"
+    },
+    {
+      "name": "pilot_pending_failure_error_message_check",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "definition": "CHECK (length(error_message) <= 500)"
+    },
+    {
+      "name": "pilot_pending_failure_pkey",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "definition": "PRIMARY KEY (source_interpretation_id)"
+    },
+    {
+      "name": "pilot_pending_failure_source_interpretation_id_fkey",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "definition": "FOREIGN KEY (source_interpretation_id) REFERENCES foundation.pilot_interpretation(id)"
+    },
+    {
+      "name": "pilot_pending_failure_sqlstate_check",
+      "table": "pilot_pending_failure",
+      "schema": "work",
+      "definition": "CHECK (sqlstate ~ '^[A-Z0-9]{5}$'::text)"
+    }
+  ],
+  "export_type": "supabase_pg_catalog_reference_not_pg_dump",
+  "exported_at": "2026-11-21T00:17:44.117341+00:00",
+  "postgres_version": "17.12",
+  "migration_history": [
+    {
+      "name": "beta4_f0_foundation_capture_pilot",
+      "version": "20261119225009"
+    },
+    {
+      "name": "beta4_f1_identity_work_synthetic_pilot",
+      "version": "20261119234950"
+    },
+    {
+      "name": "beta4_f2_automatic_synthetic_queue",
+      "version": "20261120004713"
+    },
+    {
+      "name": "beta4_f2_identity_retry_incident_reason",
+      "version": "20261120010943"
+    },
+    {
+      "name": "beta4_f3_provider_neutral_interpretation_pilot",
+      "version": "20261120035026"
+    },
+    {
+      "name": "beta4_f3_apply_versioned_interpretations_work",
+      "version": "20261120041919"
+    },
+    {
+      "name": "beta4_f4_pending_followups_synthetic_pilot",
+      "version": "20261120060754"
+    },
+    {
+      "name": "beta4_f5_claim_corrections_disputes_pilot",
+      "version": "20261120091713"
+    },
+    {
+      "name": "beta4_p0_f4_f5_scope_and_semantic_receipts",
+      "version": "20261120105059"
+    },
+    {
+      "name": "beta4_controlled_conversation_identity_synthetic",
+      "version": "20261120113608"
+    },
+    {
+      "name": "beta4_private_synthetic_intake_storage_receipts",
+      "version": "20261120142651"
+    },
+    {
+      "name": "beta4_synthetic_domain_privacy_work_only_gate",
+      "version": "20261120150031"
+    },
+    {
+      "name": "beta4_synthetic_recovery_tickets_bounded_retries",
+      "version": "20261120150045"
+    },
+    {
+      "name": "beta4_recovery_external_resolution_ledger_hotfix",
+      "version": "20261120150707"
+    }
+  ]
+}
