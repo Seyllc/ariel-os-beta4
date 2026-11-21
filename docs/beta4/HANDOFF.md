@@ -21,4 +21,5 @@
 
 1. Cerrar el criterio 4 del Bloque 2 desde **otra conversación sin contexto** (ChatGPT o un Claude nuevo): leer `foundation.confirmation_inbox(null)`, `work.current_claims('Fictional Juniper Court','LAB-A','Heater West')`, `work.pending_list(null,'Fictional Juniper Court','LAB-A','Heater West')` y `work.operational_receipts('8aebcd5f-aa62-4b3b-ad9f-8a55249f4666')`.
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-3. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
+3. Revisar y aprobar [WORK_V1](WORK_V1.md); el primer gate propuesto es W1 (bootstrap + interpretación multi-hecho).
+4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
