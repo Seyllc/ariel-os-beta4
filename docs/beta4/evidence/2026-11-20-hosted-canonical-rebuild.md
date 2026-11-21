@@ -6,13 +6,13 @@
 
 - [PR #32](https://github.com/Seyllc/ariel-os-beta4/pull/32): código canónico integrado en `main`, commit `94bb0fdc3b5ba0d1038d2755708772b24ce3ca38`; `sql/001–011` y `tests/acceptance/three_fictional_locations.sql` son las únicas fuentes del despliegue.
 - [CI #44817069840](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44817069840): dos PostgreSQL 17 recién creados, reconstrucción completa 001–011 y regresión histórica F0–F5, ambos jobs **PASS** con aceptación sintética 2+1.
-- [PR #33](https://github.com/Seyllc/ariel-os-beta4/pull/33) archivó ANTES del reset el catálogo de 16 tablas, 45 rutinas, 41 triggers, 44 índices, 127 columnas, 113 constraints y las 14 migraciones antiguas: [snapshot](../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/README.md). No contiene las filas originales ni es un pg_dump completo.
+- [PR #33](https://github.com/Seyllc/ariel-os-beta4/pull/33) archivó ANTES del reset el catálogo de 16 tablas, 45 rutinas, 41 triggers, 44 índices, 127 columnas, 113 constraints y las 14 migraciones antiguas: [snapshot](../../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/README.md). No contiene las filas originales ni es un pg_dump completo.
 - Preflight alojado: 23/23 Foundation events marcados `synthetic=true`, 0 usuarios Auth, 0 objetos Storage, 1 bucket de laboratorio privado vacío, 0 Edge Functions, 0 ramas. Ninguna propiedad/dirección real fue introducida en esta prueba.
 
 ## Reset auditado
 
 1. Primera migración de cleanup rechazada por trigger nativo `storage.protect_delete`; se verificó el rollback completo (**23 eventos, cuatro esquemas, 14 migraciones y bucket intactos**).
-2. Un segundo cleanup sujeto a las mismas precondiciones eliminó `intake`, `work`, `identity`, `foundation` y el único bucket de prueba vacío. Como operación excepcional, se estableció temporalmente `storage.allow_delete_query=true` dentro del bloque que elimina el bucket, y `false` al finalizar; no se cambió configuración global ni se ignoró la comprobación de 0 objetos. [Script auditado en archive](../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/reset-guard-and-drop.sql). Esta vía excepcional no es una técnica general de Storage.
+2. Un segundo cleanup sujeto a las mismas precondiciones eliminó `intake`, `work`, `identity`, `foundation` y el único bucket de prueba vacío. Como operación excepcional, se estableció temporalmente `storage.allow_delete_query=true` dentro del bloque que elimina el bucket, y `false` al finalizar; no se cambió configuración global ni se ignoró la comprobación de 0 objetos. [Script auditado en archive](../../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/reset-guard-and-drop.sql). Esta vía excepcional no es una técnica general de Storage.
 3. Se retiró del historial la fila técnica `beta4_reset_synthetic_lab_for_canonical_rebuild`, versión `20261121002419`. Antes de instalar, se confirmó **0 esquemas de piloto, 0 bucket y 0 migraciones**. Los 23 eventos sintéticos experimentales fueron eliminados deliberadamente.
 
 ## Instalación 001–011 y comparación textual
