@@ -16,3 +16,11 @@
 **Regla de aceptación del nuevo despliegue:** antes de considerarlo exitoso, los 11 scripts exactos de `main:sql/001–011` deben poder aplicarse en orden sobre las tablas de usuario vacías, sin `pilot_*`, `intake` experimental, bucket ni migraciones viejas; el escenario `tests/acceptance/three_fictional_locations.sql` debe concluir con los mismos efectos que en [CI #44817069840](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44817069840). No se introducen direcciones o registros reales.
 
 Si hay un error antes de completar esta comprobación, **no** se declara el proyecto listo ni se activan datos reales.
+
+## Reset ejecutado y resultado
+
+Reset **ejecutado con éxito** únicamente sobre Supabase Beta 4 después de archivar este snapshot. Script exacto auditado: [`reset-guard-and-drop.sql`](reset-guard-and-drop.sql). La primera ejecución rechazó el borrado directo protegido por Storage y dejó el proyecto intacto; la segunda hizo una excepción local limitada a la transacción sobre el único bucket privado comprobado vacío. Se verificó inmediatamente que los cuatro esquemas del piloto y el bucket habían desaparecido.
+
+Las 14 migraciones antiguas (más la marca técnica del propio reset) se retiraron del historial alojado. Se aplicaron `sql/001–011` de `main` y se comprobó **igualdad exacta de bytes** de sus definiciones en `supabase_migrations.schema_migrations`. La aceptación original de tres ubicaciones ficticias pasó en el alojamiento. [Evidencia completa](../../docs/beta4/evidence/2026-11-20-hosted-canonical-rebuild.md).
+
+**Advertencia:** este snapshot es estructural y no recupera los 23 registros sintéticos borrados. Nunca usar el script destructivo sobre otros proyectos ni sobre datos reales.
