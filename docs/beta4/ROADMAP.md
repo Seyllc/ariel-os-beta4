@@ -24,7 +24,7 @@
 | 2. Claim y pendiente en la ubicación correcta | **PASS** alojado, tras la confirmación del propietario |
 | 3. Replay `DUPLICATE` sin efectos nuevos | **PASS** alojado |
 | 4. Lectura desde otra conversación | **NO VERIFICADO** |
-| Defecto: la ambigüedad no era visible fuera del JSON | Corrección `012_confirmation_inbox` PASS local; CI y alojado pendientes |
+| Defecto: la ambigüedad no era visible fuera del JSON | **Corregido**: `012_confirmation_inbox` (preguntas `AGENT` y `SERVER`) PASS en CI PG17 y en alojado; paridad 12/12 ([evidencia](evidence/2026-11-20-hosted-012-confirmation-inbox.md)) |
 
 ## Bloque 3 — datos reales
 
