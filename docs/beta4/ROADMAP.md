@@ -16,7 +16,15 @@
 
 ## Bloque 2 — canal conversacional real con contenido todavía ficticio
 
-**Pendiente; no implementado.** Criterio por fijar antes de escribir: una conversación normal en ChatGPT desde Android llega por el conector autorizado a Foundation, y otro agente recupera el evento original, lo interpreta y aplica Work; comprobar recibos e idempotencia desde otra conversación. No aprobar con payload manual escrito como sustituto de conversación. Respetar la infraestructura canónica y no abrir líneas de desarrollo ajenas.
+**En curso.** Criterio aprobado por el propietario el 2026-11-20 ([B2-01](DECISIONS.md)): una conversación de ChatGPT llega a Foundation y otro agente la interpreta y aplica Work.
+
+| Criterio | Resultado |
+|---|---|
+| 1. Interpretación desde otro agente sin editar el evento | **PASS** alojado ([evidencia](evidence/2026-11-20-b2-chatgpt-to-claude-hosted.md)) |
+| 2. Claim y pendiente en la ubicación correcta | **PASS** alojado, tras la confirmación del propietario |
+| 3. Replay `DUPLICATE` sin efectos nuevos | **PASS** alojado |
+| 4. Lectura desde otra conversación | **NO VERIFICADO** |
+| Defecto: la ambigüedad no era visible fuera del JSON | Corrección `012_confirmation_inbox` PASS local; CI y alojado pendientes |
 
 ## Bloque 3 — datos reales
 

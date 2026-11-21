@@ -1,15 +1,23 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Estado: PASS — CI y Supabase alojado alineados.** Proyecto alojado **Ariel OS Beta 4** `lgobfwjdtdnbwcarnlil` (PostgreSQL 17.12). **Beta 3 intacto**. Corte canónico [PR #32](https://github.com/Seyllc/ariel-os-beta4/pull/32), código fuente `94bb0fdc3b5ba0d1038d2755708772b24ce3ca38`.
+**Actualizado 2026-11-20 (America/Chicago) por Claude Opus 5.5.** Rama `b2/confirmation-inbox`. Proyecto alojado **Ariel OS Beta 4** `lgobfwjdtdnbwcarnlil` (PostgreSQL 17.12). **Beta 3 intacto.**
 
-**Única fuente ejecutable:** `sql/001_foundation.sql` a `sql/011_claim_state_as_of.sql`, consecutivas, sin `pilot_*`, `intake` experimental ni bucket temporal. **Las 11 migraciones alojadas guardan textos exactamente iguales, byte por byte**, a los once archivos de GitHub; `supabase_migrations` contiene exclusivamente `canonical_001...canonical_011`. No hay historial de las 14 migraciones antiguas.
+## 1. Qué quedó hecho y verificado
 
-**Criterio único cumplido:** [aceptación de tres ubicaciones ficticias](ACCEPTANCE_THREE_LOCATIONS.md): 2 unidades en `Fictional Juniper Court` + 1 en `Fictional Mesa House`, dos calentadores con alias compartido `Water heater` → 2 candidatos (`AMBIGUOUS`), captura e idempotencia, lectura entre agentes sin identificarlos, Work e historial correctos por ubicación, corrección y consulta `as_of`, contradicción `DISPUTED`, cierre ajeno rechazado y cierre legítimo único.
+- [VERIFIED] **Bloque 1 cerrado** (sin cambios en esta rama): `sql/001`–`011` canónicas, alojado idéntico byte a byte, aceptación de tres ubicaciones ficticias PASS en [CI PG17 #44817069840](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44817069840) y en alojado. [Evidencia](evidence/2026-11-20-hosted-canonical-rebuild.md). Reset auditado en [archivo/PR #33](../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/README.md); incidentes anteriores en [HISTORY](HISTORY.md).
+- [VERIFIED — ALOJADO] **Bloque 2, primer cruce real:** una conversación de ChatGPT capturó un evento ficticio; Claude lo interpretó desde otra sesión. Criterios 1–3 **PASS**: evento intacto, claim en Juniper Court / LAB-A / Heater West, pendiente `verify_flow` con alcance completo, replay `DUPLICATE`. [Evidencia](evidence/2026-11-20-b2-chatgpt-to-claude-hosted.md). Escrituras alojadas: solo dos interpretaciones `claude:b2:heater-filter:r1/r2` y sus efectos automáticos.
+- [VERIFIED — LOCAL PG16] `sql/012_confirmation_inbox.sql` + `tests/b2/confirmation_inbox_smoke.sql`: 7/7 PASS (envelope, wait, idempotencia, supersede, respuesta, identidad, inbox); regresión completa F0–F5 + 012 + tres ubicaciones PASS. Pruebas de mutación: sin el trigger de clasificación y sin el validador, la prueba falla como debe.
 
-**Doble prueba:** [CI PG17 #44817069840 — ambos jobs PASS](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44817069840). **Supabase Beta 4 alojado — mismo test SQL PASS**, con lectura independiente: 8/8 eventos sintéticos, 8 claims, 2 pendientes, 1 cierre válido, 2 reviews, 1 rechazo `22023` y 11 migraciones. [Evidencia alojada](evidence/2026-11-20-hosted-canonical-rebuild.md).
+## 2. Qué quedó a medias
 
-**Reset auditado:** esquema anterior archivado [aquí](../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/README.md) mediante [PR #33](https://github.com/Seyllc/ariel-os-beta4/pull/33). Era un laboratorio de 23 eventos sintéticos sin usuarios ni archivos. Se retiraron cuatro esquemas antiguos, un bucket privado vacío y 14 entradas de migración. Exportación estructural de referencia, no `pg_dump` ni respaldo de las filas. Ver [HISTORY](HISTORY.md) para los incidentes y decisiones anteriores.
+- **Criterio 4 del Bloque 2 NO VERIFICADO:** leer desde otra conversación, sin contexto, `work.current_claims('Fictional Juniper Court','LAB-A','Heater West')`, `work.pending_list(...)` y `work.operational_receipts('8aebcd5f-aa62-4b3b-ad9f-8a55249f4666')`.
+- **Migración 012 NO aplicada en alojado.** CI PG17 de este PR pendiente de verificar. Hasta aplicarla, el alojado tiene 11 migraciones y una declaración ambigua seguiría viéndose como `WAITING_INTERPRETATION`.
+- **012 no detecta ambigüedad por su cuenta:** depende de que el agente declare `scope_status='AMBIGUOUS'`. Un agente que envía el alias `Water heater` sigue cayendo en `WAITING_IDENTITY` sin pregunta en la bandeja. Pendiente de decidir si el servidor debe abrir la confirmación desde `identity.resolve_mention`.
+- La pregunta original de la revisión 1 alojada no se migra a la bandeja (el evento ya está `DONE`).
+- El repositorio se sirve como **público** en GitHub, aunque AGENTS/CODEX_START dicen «privado». Verificar la intención del propietario.
 
-**Alcance actual:** un solo propietario; no imponer identidad individual de agentes, multiusuario ni aislamiento por dominio. Work = operaciones; Office = invoices; Finance = pagos. La seguridad de los datos reales no está habilitada por este PASS. Sin fotos/direcciones reales y sin conexión automática ChatGPT/Claude todavía.
+## 3. Siguiente paso exacto
 
-**Siguiente bloque, NO INICIADO:** demostrar **una conversación normal desde ChatGPT Android → entrada autorizada en Supabase → interpretación y aplicación desde otro agente**, todavía con datos ficticios, mediante su propio gate. **Direcciones y datos reales requieren autorización adicional expresa**. No agregar funciones fuera de ese próximo gate.
+1. Revisar el PR y el CI PG17 (ambos jobs deben imprimir `CONFIRMATION INBOX PASS` y `THREE PROPERTIES ACCEPTANCE PASS`).
+2. Con aprobación expresa del propietario: fusionar y aplicar en `lgobfwjdtdnbwcarnlil` **exactamente** el texto de `sql/012_confirmation_inbox.sql` como `canonical_012_confirmation_inbox`; comprobar paridad byte a byte de las 12 migraciones.
+3. Cerrar el criterio 4 desde otra conversación. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
