@@ -1,25 +1,25 @@
 # ROADMAP — Ariel OS Beta 4
 
-**Actualizado: 2026-11-20. Única prioridad vigente: [aceptación de las tres ubicaciones ficticias](ACCEPTANCE_THREE_LOCATIONS.md).**
+**Actualizado 2026-11-20. Un bloque cada vez, un criterio de aceptación.**
 
-## Puerta activa — reconstrucción canónica
+## Bloque 1 — una sola verdad, instalación canónica desde cero
 
-| Paso | Criterio objetivo | Estado |
-|---|---|---|
-| Congelar aceptación antes de más cambios | Escenario sintético 2+1, alias ambiguo, continuidad y corrección | **Definido** |
-| Retirar 3A y experimentos del ejecutable | `sql/` solo migraciones 001 consecutivas; 3A en `archive/` | **Realizado en PR #32** |
-| Eliminar nombres `pilot_` del núcleo | Tablas, funciones y triggers canónicos sin prefijo; regresiones adaptadas | **Realizado en PR #32, pendiente CI** |
-| Base PostgreSQL 17 vacía | Ejecutar `sql/001...` sin pasos ocultos, sin restaurar base previa | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
-| Escenario de tres ubicaciones | Tres unidades ficticias, dos equipos ambiguos, Work y corrección correctos | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
-| Suite completa vigente | Regresiones F0–F5 más prueba final, ambas ejecuciones verdes | **PASS — [CI #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967)** |
-| Merge | Solo con ambos jobs PASS en commit verificado | **Gate PASS; integración en [PR #32](https://github.com/Seyllc/ariel-os-beta4/pull/32)** |
+| Criterio | Resultado |
+|---|---|
+| `sql/001–011` sin huecos, 3A y experimentos fuera de ejecución | **PASS** en main ([PR #32](https://github.com/Seyllc/ariel-os-beta4/pull/32)) |
+| Nueva base PG17 + suite F0–F5 + prueba ficticia de tres ubicaciones | **PASS** ([CI #44817069840](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44817069840)) |
+| Resguardo del esquema alojado experimental antes del reset | **PASS** ([archivo y PR #33](../../archive/hosted-beta4-pre-canonical-reset-2026-11-20/README.md)) |
+| Reset de Supabase Beta 4 y aplicación **exacta** de los 11 SQL | **PASS**; cero `pilot_*`, cero bucket/intake antiguo; 11/11 bytes idénticos |
+| Misma aceptación de tres ubicaciones ficticias en alojado | **PASS**, 8 eventos sintéticos, Work/correcciones/pendientes verificados; [evidencia](evidence/2026-11-20-hosted-canonical-rebuild.md) |
 
-**Éxito demostrado:** cadena reproducible desde cero + los dos jobs CI PASS en [run #44816794967](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44816794967). Una migración instalada previamente en Supabase no cuenta como prueba de instalación limpia. Si falla, se corrige esa falla; no se abren nuevos módulos.
+**Bloque 1 CERRADO**. El proyecto Beta 4 alojado y los archivos de `main` expresan un solo esquema reconstruible. Nada de Beta 3 fue alterado.
 
-## Fuera de alcance por ahora
+## Bloque 2 — canal conversacional real con contenido todavía ficticio
 
-Ingesta automática Android/ChatGPT, carga real de fotos, permisos individualizados por agente, aislamiento por dominio, Office, Finance, Personal, Health, Therapy, scheduler de reintentos y despliegue de datos reales. No crear ni reintroducirlos para conseguir el PASS.
+**Pendiente; no implementado.** Criterio por fijar antes de escribir: una conversación normal en ChatGPT desde Android llega por el conector autorizado a Foundation, y otro agente recupera el evento original, lo interpreta y aplica Work; comprobar recibos e idempotencia desde otra conversación. No aprobar con payload manual escrito como sustituto de conversación. Respetar la infraestructura canónica y no abrir líneas de desarrollo ajenas.
 
-**3A (historia):** se archiva su modelo de actores, B+, grants y revocación; no se recupera en la nueva cadena. **Beta 3:** no se toca. **Beta 4 alojada:** conserva el piloto sintético existente; no se despliega la cadena nueva sin otra decisión.
+## Bloque 3 — datos reales
 
-Las fases, avisos y decisiones antiguas de prioridad superados se conservan literalmente en [HISTORY](HISTORY.md). Estado operativo compacto: [HANDOFF](HANDOFF.md).
+**Bloqueado hasta autorización expresa separada** del propietario y aprobación previa del bloque 2. Direcciones reales, fotos, mensajes de terceros y trabajos personales fuera del repo público.
+
+[HANDOFF actual](HANDOFF.md) · [DECISIONS](DECISIONS.md) · [HISTORY](HISTORY.md)
