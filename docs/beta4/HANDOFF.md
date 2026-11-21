@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W3b fusionado (PR #41) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–017). **W3 cerrado. Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W4 fusionado (PR #42) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–018). **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -35,6 +35,19 @@
 - [VERIFIED — CI PG17] [Run #44943720851](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44943720851): ambos jobs PASS con 001–017.
 - [VERIFIED — ALOJADO] **017 aplicada**; paridad 17/17; prueba W3b en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w3b.md).
 
+- [VERIFIED — LOCAL PG16] **W4:** `sql/018_visits_calendar.sql`. Contenido:
+  - Visitas con estados append-only.
+  - Admisión cerrada `DIRECT`/`DEFER`/`NEEDS_DATA`/`CONFLICT`/`USER_DECISION`; las tres últimas abren pregunta y retienen la revisión.
+  - Colchón de 45 min.
+  - Proyección de reservas con restricción de exclusión.
+  - Cola del calendario con recibos idempotentes.
+  - `visit_list`, `calendar_queue`, `record_calendar_receipt`.
+  - Visitas en `job_timeline`, recibos `VISIT_RECORDED`, bootstrap con contrato `visits`, visitas activas y cola.
+
+  `tests/w4/visits_smoke.sql`: 9 bloques PASS en cadena limpia 001–018 y en la regresión histórica. 6 mutaciones detectadas. La primera versión de la prueba no detectaba que faltara el colchón en la visita nueva; se agregó el caso inverso. Las pruebas anteriores siguen PASS.
+- [VERIFIED — CI PG17] [Run #44949642163](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44949642163): ambos jobs PASS con 001–018.
+- [VERIFIED — ALOJADO] **018 aplicada**; paridad 18/18; prueba W4 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w4.md).
+
 ## 2. Qué quedó a medias
 
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
@@ -46,11 +59,13 @@
 
 - Quién decide una `DECISION` es texto libre; no se liga todavía a una persona u organización de Identity.
 - Los claims anteriores a 017 no tienen `kind` y siguen apareciendo como hechos sin tipo.
+- La copia real a Google Calendar no se ha ejecutado: la cola y los recibos se probaron con IDs ficticios. Una prueba con un calendario real requiere autorización (son datos sintéticos en un calendario real).
+- El colchón de traslado es fijo (45 min); el cálculo por dirección espera a W6.
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-3. Siguiente gate: **W4** (visitas, traslapes, copia al calendario). Requiere instrucción explícita del propietario.
+3. Siguiente gate: **W5** (horas a partir de marcas de tiempo con origen). Requiere instrucción explícita del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
