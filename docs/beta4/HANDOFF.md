@@ -24,9 +24,7 @@
 
 ## 3. Siguiente paso exacto
 
-
 1. Cerrar el criterio 4 del Bloque 2 desde **otra conversación sin contexto** (ChatGPT o un Claude nuevo): instrucción única «conéctate a Supabase `lgobfwjdtdnbwcarnlil` y ejecuta `select public.ariel_os_probe();`». Debe llegar sola a `foundation.bootstrap()` y encontrar el pendiente `verify_flow` de Heater West.
-2. Siguiente gate: **W2** (personas, compañías, identificadores fuertes, propuestas de identidad nueva en la bandeja). Requiere instrucción explícita del propietario.
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-3. Revisar y aprobar [WORK_V1](WORK_V1.md); el primer gate propuesto es W1 (bootstrap + interpretación multi-hecho).
+3. Siguiente gate: **W2** (personas, compañías, identificadores fuertes, propuestas de identidad nueva en la bandeja). Requiere instrucción explícita del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
