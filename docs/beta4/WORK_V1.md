@@ -74,9 +74,9 @@ GPS continuo (FR-GPS, futuro y sensible); costos de renta de herramientas y mate
 
 ## 7. Preguntas abiertas
 
-1. ¿La compañía se liga a la propiedad (sitio) o a cada trabajo? Puede haber propiedades atendidas por las dos compañías.
+1. ~~¿La compañía se liga a la propiedad o al trabajo?~~ **Resuelta (propietario, 2026-11-20):** hoy trabaja prácticamente con una sola compañía. Diseño: la compañía se guarda en cada **trabajo**, con un valor por defecto tomado del sitio, para no obligar a capturarla. Si vuelven a ser dos, no hace falta migrar.
 2. ¿Colchón de traslado fijo al inicio (por ejemplo, minutos configurables) hasta que existan direcciones reales?
 3. ¿Una captura debe guardarse como imagen (almacenamiento privado) o basta con el texto extraído más su hash? Afecta a W6.
 4. ¿Qué estados de trabajo usas realmente? Los de la tabla son una propuesta.
-5. **Instrucciones de acceso** (dónde está la llave, códigos): ¿se guardan ligadas a la visita, se guardan solo mientras la visita está abierta, o no se guardan? Son secretos de terceros.
+5. ~~Instrucciones de acceso~~ **Resuelta (propietario, 2026-11-20):** el secreto (dónde está la llave, el código) se guarda **solo mientras la visita está abierta** y después se borra; el **hecho** queda («el inquilino dejó acceso con llave en un lugar acordado»). Diseño: el secreto vive en una tabla purgable fuera del historial append-only, ligada a la visita, y se borra al cerrar la visita (o tras un plazo máximo si la visita queda abierta). El hecho de acceso es un `OBSERVATION` normal, sin el secreto. **Límite duro:** el evento original de Foundation es inmutable, así que el secreto **no debe llegar a `raw_text`**. El agente que captura lo sustituye por `[ACCESS_SECRET]` antes de enviarlo, y lo manda aparte a la tabla purgable. El servidor no puede detectar todos los secretos; las imágenes con secretos (W6) necesitarán su propio borrado.
 6. Fotos como evidencia de diagnóstico: entran con el almacenamiento privado de W6. Antes de eso, solo se guarda la descripción.
