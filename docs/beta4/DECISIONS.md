@@ -206,5 +206,5 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Las horas deducidas de la conversación se guardan como **estimaciones con origen** y se confirman en la bandeja.
 - [DECIDED — OWNER] El scheduler de Beta 4 se diseña **desde cero y nativo**, tomando de Beta 3 solo ideas (decisión `scheduler_infrastructure`, revisada en solo lectura el 2026-11-20).
 - [DECIDED — OWNER] Hoy trabaja prácticamente con **una sola compañía**: la compañía se liga al trabajo, con valor por defecto desde el sitio.
-- [DECIDED — OWNER] **Secretos de acceso** (dónde quedó la llave, códigos): se guardan durante la visita y luego se borran; el hecho de que hubo acceso se conserva.
+- [DECIDED — OWNER] **Instrucciones de acceso** (lockbox, códigos, dónde quedó la llave): se **guardan normalmente**, fechadas y con procedencia; el código más reciente reemplaza al anterior en la vista actual. Revisa una respuesta anterior de la misma conversación («guardar durante la visita y borrar después»): los códigos de lockbox se cambian seguido.
 - [PROPOSED] Diseño y gates W1–W6 en [WORK_V1](WORK_V1.md). No autoriza migraciones ni datos reales.
