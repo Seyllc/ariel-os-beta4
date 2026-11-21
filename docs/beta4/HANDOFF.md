@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Rama `w3a/jobs` (W3a). Alojado `lgobfwjdtdnbwcarnlil` con 001–015. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W3a fusionado (PR #40) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–016). **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -21,6 +21,8 @@
 - [VERIFIED — ALOJADO] **015 aplicada**; paridad 15/15; prueba W2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w2.md).
 
 - [VERIFIED — LOCAL PG16] **W3a:** `sql/016_jobs.sql` (`work.job` único por `(system, ref)`; `work.job_state` y `work.job_external_status` append-only; sobre `job` validado al enviar; el trabajo entra al paso atómico de los ítems; alcance del trabajo con preguntas y propuestas como un ítem; `job_current`, `find_job`, `job_list`, `job_timeline`; recibos `JOB_RECORDED`; bootstrap con trabajos abiertos). `tests/w3/jobs_smoke.sql`: 9 bloques PASS en cadena limpia 001–016 y en la regresión histórica. 4 mutaciones detectadas.
+- [VERIFIED — CI PG17] [Run #44940481543](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44940481543): ambos jobs PASS con 001–016.
+- [VERIFIED — ALOJADO] **016 aplicada**; paridad 16/16; prueba W3a en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w3a.md).
 
 ## 2. Qué quedó a medias
 
@@ -31,13 +33,10 @@
 - Un **alias único** (que nombra a una sola entidad) sigue sin pregunta ni propuesta: el evento espera en `WAITING_IDENTITY` hasta que un agente envíe la revisión con el nombre real. No se resuelve en automático (B2-03/W2-01).
 - Las capturas con `raw_payload.work` y sin interpretación no generan propuestas: solo las interpretaciones versionadas.
 
-- **W3a no aplicado en alojado** hasta aprobar el PR.
 - **W3b pendiente:** tipos de hecho (observación/hipótesis/acción), hipótesis con evidencia y pendientes tipados (decisión de terceros con opciones y quién decide; recurso).
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
-
-0. Aprobar el PR de W3a → fusionar → aplicar 016 en alojado → paridad 16/16 → prueba W3 con reversión por centinela.
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
