@@ -243,3 +243,22 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED → implementado en 017] **Corrección de un hueco de 013:** un pendiente abierto dentro de un ítem v2 solo se podía cerrar con una revisión v1 `facts`; con v2 el cierre caía en `pending_failure`. Ahora el alcance de cierre se toma de `facts`, de cualquier ítem o del trabajo (que no tiene equipo).
 - [PROPOSED] Quién decide se guarda como texto. Ligarlo a una persona u organización de Identity (W2) queda para cuando haga falta.
 
+### W4-01 — Visitas, admisión y copia al calendario (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 🟢 para arrancar W4 (14:55 CST).
+- [DECIDED — OWNER] Colchón de traslado **fijo de 45 min** entre visitas confirmadas mientras no haya direcciones reales. El agente puede ajustarlo por visita (0–240 min).
+- [DECIDED — OWNER] Si el inquilino confirma solo la hora de llegada, **siempre se le pregunta al propietario** cuánto dura la visita. No hay duración por defecto.
+- [PROPOSED → implementado en 018] Admisión cerrada y decidida por la base de datos:
+  - `NEEDS_DATA`: confirmada sin hora de fin.
+  - `CONFLICT`: dos confirmadas a menos del colchón.
+  - `USER_DECISION`: cruce con una visita tentativa.
+  - `DEFER`: el inquilino la pospone.
+  - `DIRECT`: todo lo demás.
+
+  Las tres primeras abren una pregunta `SERVER` en `confirmation_inbox()` y retienen **toda** la revisión (ningún hecho se aplica) hasta que una revisión posterior la responda. `DEFER` se registra sin pregunta, porque no hay nada que decidir.
+- [PROPOSED → implementado en 018] Las visitas confirmadas o hechas bloquean su ventana más el colchón en una proyección con **restricción de exclusión**, como respaldo de la verificación determinista. Una visita `DONE` o `CANCELLED` queda cerrada: otra visita usa otra clave.
+- [PROPOSED → implementado en 018] Ariel OS es la autoridad; el calendario es una copia.
+  - Cada revisión que cambia la copia genera una tarea `UPSERT` o `DELETE`.
+  - `calendar_queue()` muestra solo la última tarea de cada visita sin `DONE`, con el evento previo a actualizar.
+  - El agente con el conector registra `DONE` o `FAILED` con `record_calendar_receipt`. `DONE` vale una vez por tarea: repetirlo da `DUPLICATE` y otro ID de evento se rechaza.
+- [PROPOSED] Las horas se muestran en `America/Chicago` en las preguntas y en la línea de tiempo. La copia real a Google Calendar no se ejecuta mientras los datos sean sintéticos.
