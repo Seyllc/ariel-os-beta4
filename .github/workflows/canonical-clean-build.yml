@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..016 then W3 + W2 + W1 + confirmation inbox + three locations
+    name: Fresh PG17 | apply 001..017 then W3b + W3 + W2 + W1 + confirmation inbox + three locations
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -32,13 +32,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..016, no gaps, from a blank database
+      - name: Canonical migration chain 001..017, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "16" ]] || { echo "Expected 16 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "17" ]] || { echo "Expected 17 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -54,7 +54,8 @@ jobs:
             -v "$PWD:/workspace:ro" -w /workspace \
             postgres:17 psql -X -h 127.0.0.1 -U postgres \
               -d ariel_clean_from_zero -v ON_ERROR_STOP=1 \
-              "${args[@]}" -f tests/w3/jobs_smoke.sql \
+              "${args[@]}" -f tests/w3/reasoning_smoke.sql \
+              -f tests/w3/jobs_smoke.sql \
               -f tests/w2/identity_graph_smoke.sql \
               -f tests/w1/multifact_bootstrap_smoke.sql \
               -f tests/b2/confirmation_inbox_smoke.sql \
@@ -64,6 +65,7 @@ jobs:
           grep -F "W1 PASS" test-artifacts/*.log
           grep -F "W2 PASS" test-artifacts/*.log
           grep -F "W3 PASS" test-artifacts/*.log
+          grep -F "W3b PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - name: Archive complete proof log
@@ -132,12 +134,15 @@ jobs:
               -f tests/w2/identity_graph_smoke.sql \
               -f sql/016_jobs.sql \
               -f tests/w3/jobs_smoke.sql \
+              -f sql/017_typed_facts_hypotheses.sql \
+              -f tests/w3/reasoning_smoke.sql \
               -f tests/acceptance/three_fictional_locations.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
           grep -F "W2 PASS" test-artifacts/*.log
           grep -F "W3 PASS" test-artifacts/*.log
+          grep -F "W3b PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence

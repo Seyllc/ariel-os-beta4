@@ -233,3 +233,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED → implementado en 016] Un trabajo se identifica por `(system, ref)`: el número de ticket de la plataforma del cliente, o `internal` más una referencia estable. Varias capturas del mismo ticket resuelven al mismo trabajo. El mismo número con otro sitio o unidad es un **INCIDENT 23505**, nunca una fusión silenciosa.
 - [PROPOSED → implementado en 016] El estado interno (`OPEN → SCHEDULED → IN_PROGRESS → WAITING(motivo) → DONE/CANCELLED`) y el estado externo observado de la plataforma son historias separadas: un «Completed» externo no cierra el trabajo interno.
 - [PROPOSED → implementado en 016] La pertenencia de hechos y pendientes a un trabajo se **deriva** de la interpretación que nombra el trabajo; no hay tabla de enlaces duplicada. La compañía se toma por defecto de la única organización que `manages` el sitio.
+
+### W3b-01 — Tipos de hecho, hipótesis y decisiones de terceros (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Si» para arrancar W3b (13:39 CST).
+- [PROPOSED → implementado en 017] Cada ítem puede llevar `kind`: `OBSERVATION`, `HYPOTHESIS` o `ACTION`. Si no lo lleva queda sin tipo, como todos los claims anteriores: **no se reclasifica el histórico**.
+- [PROPOSED → implementado en 017] **Una hipótesis nunca se presenta como hecho:** `current_claims` y `history` la excluyen. Se lee con `work.hypothesis_list` y en `job_timeline` con su propio tipo de entrada. Estados: `OPEN` → `FAVORED` / `DISCARDED` / `CONFIRMED`, append-only. Cualquier estado distinto de `OPEN` exige al menos una evidencia: un claim `OBSERVATION`/`ACTION` del **mismo sitio** (puede ser de otra unidad, como la de arriba). Una hipótesis `CONFIRMED` sigue siendo hipótesis confirmada; el hecho observado es su evidencia.
+- [PROPOSED → implementado en 017] Pendientes tipados. Una cadena sigue siendo `VERIFY`. `DECISION` lleva de 2 a 10 opciones, quién decide (texto) y motivo. `RESOURCE` lleva el recurso. Cerrar una `DECISION` exige registrar la opción elegida. Una elección fuera de las opciones se **conserva** con `matched_option=false`, no se rechaza: en la vida real los administradores pueden elegir otra cosa.
+- [PROPOSED → implementado en 017] **Corrección de un hueco de 013:** un pendiente abierto dentro de un ítem v2 solo se podía cerrar con una revisión v1 `facts`; con v2 el cierre caía en `pending_failure`. Ahora el alcance de cierre se toma de `facts`, de cualquier ítem o del trabajo (que no tiene equipo).
+- [PROPOSED] Quién decide se guarda como texto. Ligarlo a una persona u organización de Identity (W2) queda para cuando haga falta.
+
