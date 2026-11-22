@@ -502,3 +502,25 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - envío como borrador de Gmail con el PDF adjunto (lo hace el agente; el propietario envía);
   - O2, para archivar el PDF y los recibos en Drive;
   - mientras se use invoicer.ai en paralelo, la numeración puede chocar: hay que decidir el corte.
+
+### O-04 — Cargos fijos y cobro en tramos de 30 minutos (2026-11-22) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-22, sobre la propuesta con el historial de cargos de invoicer.ai:
+  - **Montos:** «Si» a la tabla:
+    - service call $35, de emergencia $50, fuera de la ciudad $50;
+    - vuelta por herramienta o material $35;
+    - visita de seguimiento $20;
+    - desecho: estufa $35, inodoro $40, refrigerador $90.
+  - **Service call:** «normalmente una vez por trabajo siempre que eso incluya commute». Se cobra **además de las horas** y es **uno solo, el que aplique** (normal, emergencia o fuera de la ciudad).
+  - **Horas:** «cobro las horas por tramos de 30 min, o sea 40 min de trabajo facturo 1 hora». El redondeo se hace **sobre el total** del trabajo, no por línea.
+  - **Cómo se decide:** «me agrada esa dinámica de propuestas con preguntas». El agente propone cada cargo y el propietario aprueba o rechaza.
+- [PROPOSED → implementado en 027] Catálogo y propuestas:
+  - catálogo `office.charge` append-only, vigente desde el 2026-11-22; un agente elige el cargo y nunca escribe el monto;
+  - cada cargo propuesto espera la respuesta del propietario (`office.decide_charge`, con un evento `owner_confirmation`);
+  - un cargo rechazado no aparece ni cuenta;
+  - no se libera la factura mientras un cargo espere respuesta.
+- [PROPOSED → implementado en 027] Redondeo:
+  - el total de mano de obra se redondea hacia arriba a bloques de 30 minutos;
+  - los bloques se reparten entre las líneas por mayor residuo, así que dividir por tipo de trabajo nunca añade tiempo;
+  - una línea que se queda sin bloque se rechaza, para pedir que se una a otra.
+- [VERIFIED] El redondeo es solo de la factura. **Work conserva los minutos exactos** (W5-01, «sin redondeo»); las dos decisiones son compatibles.
