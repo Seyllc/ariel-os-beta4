@@ -418,3 +418,26 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
   El propietario confirmó que así funciona: «hay una copia en el drive».
 - [PROPOSED] Beta 4 reescribe ese patrón: Drive es el almacén y la base es el registro (versión, huella, ID, procedencia). Sustituye a «almacenamiento privado en Supabase» de W6.
+
+### O-02 — Tarifario por tipo de trabajo (2026-11-21) [DECIDED / PROPOSED]
+
+- [VERIFIED — invoicer.ai, solo lectura] Datos de partida:
+  - 97 facturas: $29,140.50 facturados, $3,715 por cobrar;
+  - 298 artículos en el catálogo;
+  - 4 facturas leídas completas.
+- [VERIFIED] El cobro pasó a **por horas** entre mediados y finales de septiembre de 2026: la INV-00077 (15-sep) es de precio fijo; la INV-00091 (30-sep) ya es por hora.
+- [DECIDED — OWNER] «Yo digo que lo unifiques» (23:14 CST): un tipo de trabajo, una tarifa. Las diferencias observadas eran inconsistencias, no intención.
+- [PROPOSED — valores de la unificación; el propietario puede cambiarlos]
+
+  | Tipo de trabajo | Tarifa por hora | Origen |
+  |---|---|---|
+  | General, drywall, carpintería, pisos, acarreo, instalaciones simples | $35 | catálogo + INV-00098/00099 |
+  | Instalación de electrodomésticos | $40 | INV-00098 |
+  | Plomería, techos (incluye el piloto del calentador de agua, antes $40) | $45 | catálogo + INV-00099 |
+  | HVAC: diagnóstico, reparación e inspección de calefacción (antes $45/$50) | $50 | Beta 3 + INV-00091 |
+  | Cerrajería | $65 | catálogo |
+  | Eléctrico | $75 | catálogo |
+  | Materiales y partes | línea aparte, al costo del material | todas |
+
+- [PROPOSED] Office guarda el tarifario con historia: tipo, tarifa, vigencia desde y origen. Una factura usa la tarifa vigente en la fecha del trabajo. Un tipo de trabajo dudoso abre una pregunta en la bandeja; nunca se inventa una tarifa.
+- [OPEN] Índice completo del historial: leer las 97 facturas con un script. Sirve para verificar la tabla y medir rangos.
