@@ -371,3 +371,24 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   Peor caso medido: 9 de 15 filas por página, ≤ 2,813 caracteres. Caso normal: 15 filas, 2,106 caracteres.
 - [PROPOSED] Pendiente de W6: `confirmed` aún no se asigna a ninguna fila; las visitas admitidas por respuesta del propietario siguen como `reported`.
 
+### W6a-01 — Puerta controlada de datos reales (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Autorizado» (21:44 CST) para W6, como autorización expresa separada (P-E2E-02 opción B). Elecciones del propietario:
+  - **todo el dominio Work** entra al piloto;
+  - de una captura de pantalla se guarda **texto + huella (hash), sin imagen** (resuelve la pregunta 3 de WORK_V1);
+  - los **datos de terceros se guardan tal cual** (nombres, teléfonos, direcciones), nunca en Git;
+  - **W6 por partes**, W6a primero.
+- [PROPOSED → implementado en 023] Piloto con nombre en `foundation.pilot`:
+  - W6 abarca `work` e `identity`, porque Work necesita sitios, unidades y personas.
+  - Una captura real lleva `raw_payload {"pilot":"W6"}`; las pruebas siguen con `{"synthetic":true}`.
+  - Se rechazan en la captura: las dos marcas juntas, un piloto desconocido o cerrado, y una marca que no sea texto.
+  - Un evento del piloto solo se interpreta dentro de sus dominios.
+- [PROPOSED → implementado en 023] **Interruptor de apagado:** cerrar el piloto (`closed_at`, con motivo) detiene capturas e interpretaciones de ese piloto. Un piloto no se reabre ni se borra.
+- [PROPOSED → implementado en 023] El predicado «solo sintético» de 16 funciones se sustituye por `foundation.event_admitted(raw_payload)`:
+  - la sustitución es mecánica, con `pg_get_functiondef`;
+  - la migración verifica que fueron exactamente 16 y que no queda ninguno.
+- [PROPOSED → implementado en 023] Marcas de origen:
+  - Cada claim registra su origen desde el evento fuente: `synthetic` o `agent_interpretation_of_pilot_source`.
+  - `identity.entity.synthetic` deja de afirmarse en filas nuevas (NULL): una entidad la comparten evidencias reales y ficticias, y su origen está en sus eventos.
+- [OPEN] Siguientes gates de W6: almacenamiento privado (fotos de diagnóstico), direcciones y traslado, extracción confiable de capturas.
+

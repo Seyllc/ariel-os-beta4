@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2 y PR3 fusionados (PR #44, #45, #46) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–022). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2 y PR3 fusionados (PR #44, #45, #46) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–022). **W6 autorizado** por el propietario; rama `w6a/pilot-gate`: W6a (023, puerta controlada de datos reales) implementado, pendiente de CI, aprobación y alojado. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -88,6 +88,17 @@
 - [VERIFIED — CI PG17] [Run #44976980093](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44976980093): ambos jobs PASS con 001–022.
 - [VERIFIED — ALOJADO] **022 aplicada**; paridad 22/22; pruebas PR3 y PR2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr3.md).
 
+- [VERIFIED — LOCAL PG16] **W6a:** `sql/023_w6a_pilot_gate.sql` (DECISIONS W6a-01). Contenido:
+  - piloto W6 con marca `{"pilot":"W6"}`;
+  - rechazos en la captura;
+  - límite de dominios;
+  - interruptor de apagado;
+  - 16 funciones pasan a `event_admitted`;
+  - origen de cada claim.
+
+  `tests/w6/pilot_gate_smoke.sql`: 7 bloques PASS. Todas las pruebas anteriores PASS en ambos órdenes de CI. 7 de 7 mutaciones detectadas.
+- **NO VERIFICADO:** CI PG17 de la rama W6a y aplicación de la 023 en alojado.
+
 ## 2. Qué quedó a medias
 
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
@@ -103,12 +114,13 @@
 - El colchón de traslado es fijo (45 min); el cálculo por dirección espera a W6.
 - `confirmed` en la procedencia todavía no se asigna (PR3-01); las visitas admitidas por respuesta del propietario figuran como `reported`.
 - `about()` lista todas las áreas en su alcance; con muchos dominios convendrá resumirlo por dominio.
+- **Riesgo conocido con datos reales:** todavía no existe el gateway de agentes (P-E2E-03b). Cualquiera con acceso al proyecto Supabase (el conector MCP) lee y escribe todo. Las tablas están revocadas para `anon`/`authenticated`, así que la API pública no las expone.
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. Progressive Retrieval cerrado para Work (PR, PR2, PR3). El motor transversal espera a un segundo dominio real (X-01).
+0. PR de W6a → CI PG17 → aprobación → aplicar 023 en alojado → paridad 23/23 → prueba W6 con reversión → evidencia → fusionar. Desde ahí, las capturas reales de Work entran con `{"pilot":"W6"}`.
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
