@@ -392,3 +392,62 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `identity.entity.synthetic` deja de afirmarse en filas nuevas (NULL): una entidad la comparten evidencias reales y ficticias, y su origen está en sus eventos.
 - [OPEN] Siguientes gates de W6: almacenamiento privado (fotos de diagnóstico), direcciones y traslado, extracción confiable de capturas.
 
+
+### P-E2E-03b-R1 — Gateway por agente pospuesto (2026-11-21) [DECIDED]
+
+- [DECIDED — OWNER] «No me importa tanto el control por agente porque como soy yo el único usuario y son mis diferentes plataformas de agentes las que lo usan… sería una fricción innecesaria» (22:46 CST). El propietario añadió que Beta 3 ya funciona así. El gateway por agente de P-E2E-03b queda **pospuesto**.
+- [ACCEPTED RISK] Cualquier agente con el conector Supabase lee y escribe todo. Siguen dos riesgos:
+  - instrucciones escondidas en contenido externo que un agente lee (mensajes, correos, páginas);
+  - errores de un agente con permisos de administrador, que pueden saltarse los candados append-only.
+
+  La API pública sigue cerrada: las tablas están revocadas para `anon`/`authenticated`.
+- [PROPOSED] Mitigaciones sin fricción:
+  - un respaldo de la base que no dependa de los agentes;
+  - volver a decidirlo **una vez**, antes de meter expedientes legales reales (OFFICE_V1 §5).
+
+### O-01 — Office: núcleo y archivos (2026-11-21) [PROPOSED]
+
+- [PROPOSED] Diseño en [OFFICE_V1](OFFICE_V1.md):
+  - Office es la oficina administrativa personal del propietario, no la de una compañía;
+  - el núcleo es expediente + documento, no la factura;
+  - Office es dueño del proceso documental, no de los hechos que describen los documentos.
+- [VERIFIED — Beta 3, solo lectura] Patrón de archivo:
+  - versiones en la base (`admin.document_versions`, con `content_hash`);
+  - archivo en Google Drive, registrado por cola (`system_b2.evidence_ingestion_outbox`);
+  - registro durable (`system_b2.durable_evidence_registry`, con `provider_file_id` y `source_fingerprint`).
+
+  El propietario confirmó que así funciona: «hay una copia en el drive».
+- [PROPOSED] Beta 4 reescribe ese patrón: Drive es el almacén y la base es el registro (versión, huella, ID, procedencia). Sustituye a «almacenamiento privado en Supabase» de W6.
+
+### O-02 — Tarifario por tipo de trabajo (2026-11-21) [DECIDED / PROPOSED]
+
+- [VERIFIED — invoicer.ai, solo lectura] Datos de partida:
+  - 97 facturas: $29,140.50 facturados, $3,715 por cobrar;
+  - 298 artículos en el catálogo;
+  - 4 facturas leídas completas.
+- [VERIFIED] El cobro pasó a **por horas** entre mediados y finales de septiembre de 2026: la INV-00077 (15-sep) es de precio fijo; la INV-00091 (30-sep) ya es por hora.
+- [DECIDED — OWNER] «Yo digo que lo unifiques» (23:14 CST): un tipo de trabajo, una tarifa. Las diferencias observadas eran inconsistencias, no intención.
+- [PROPOSED — valores de la unificación; el propietario puede cambiarlos]
+
+  | Tipo de trabajo | Tarifa por hora | Origen |
+  |---|---|---|
+  | General, drywall, carpintería, pisos, acarreo, instalaciones simples | $35 | catálogo + INV-00098/00099 |
+  | Instalación de electrodomésticos | $40 | INV-00098 |
+  | Plomería, techos (incluye el piloto del calentador de agua, antes $40) | $45 | catálogo + INV-00099 |
+  | HVAC: diagnóstico, reparación e inspección de calefacción (antes $45/$50) | $50 | Beta 3 + INV-00091 |
+  | Cerrajería | $65 | catálogo |
+  | Eléctrico | $75 | catálogo |
+  | Materiales y partes | línea aparte, al costo del material | todas |
+
+- [PROPOSED] Office guarda el tarifario con historia: tipo, tarifa, vigencia desde y origen. Una factura usa la tarifa vigente en la fecha del trabajo. Un tipo de trabajo dudoso abre una pregunta en la bandeja; nunca se inventa una tarifa.
+- [OPEN] Índice completo del historial: leer las 97 facturas con un script. Sirve para verificar la tabla y medir rangos.
+
+### O-03 — No se cobra un trabajo sin terminar (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Prefiero no cobrar hasta terminar un trabajo que empezar a tener esa mala costumbre de cobrar algo sin acabar» (23:16 CST). Algunas facturas viejas esperan una conversación en persona con el cliente; una corresponde a un trabajo detenido por el inquilino.
+- [PROPOSED] Regla en Office:
+  - Una factura puede prepararse como borrador en cualquier momento.
+  - **Para emitirla o enviarla, su trabajo de Work debe estar en `DONE`.**
+  - Un trabajo en `WAITING` (por ejemplo, «bloqueo del inquilino») deja la factura retenida, con el motivo visible.
+  - Excepción explícita: que el propietario lo apruebe para esa factura, con su motivo.
+- [PROPOSED] Las facturas viejas pendientes no se tocan desde Ariel OS hasta que el propietario hable con el cliente. Esa decisión es suya.
