@@ -279,3 +279,24 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `job_hours` y `company_hours` cuentan solo las visitas `COMPLETE` e informan cuántas quedan incompletas, para que un total nunca sea parcial en silencio.
   - La compañía es la del trabajo (W3a).
 
+### PR-01 — Progressive Retrieval R0–R4 para todos los dominios (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] Antes de W6, el propietario pidió que ningún agente se sature de contexto: debe saber qué hay y dónde buscarlo, y extraer solo lo necesario. Aprobó la propuesta («Me gustó así», 17:22 CST).
+- [VERIFIED] Hallazgo previo: `foundation.bootstrap()` entregaba las reglas de todos los dominios más listas de hasta 50 filas. Con la base casi vacía eran 13,700 caracteres y crecía con los datos y con cada gate.
+- [PROPOSED → implementado en 020] Niveles, con la escala R0–R4 heredada de Beta 3:
+  - **R0** probe.
+  - **R1** `foundation.index()`: por área, para qué sirve, conteos abiertos, versión de las reglas y punteros por nombre; sin reglas ni filas. Tamaño acotado. Más `foundation.about(entidad)`, el mismo nivel acotado a una entidad.
+  - **R2** `foundation.contract(área)`: reglas y firmas exactas de un área, solo para escribir.
+  - **R3** listas con límite, solo con referencias.
+  - **R4** texto original exacto (`event_source`) y líneas de tiempo completas.
+- [PROPOSED → implementado en 020] Cada dominio se registra en `foundation.capability` (punteros `regprocedure`: no se puede registrar una función inexistente). Agregar un dominio es agregar filas, sin reescribir el índice.
+- [PROPOSED → implementado en 020] `sensitivity='SENSITIVE'`: el área aparece en el índice y en `about` sin conteos ni punteros («on request»). Las reglas de acceso de esos dominios vendrán con ellos.
+- [PROPOSED → implementado en 020] `foundation.bootstrap()` queda como alias del índice R1 (los agentes que lo aprendieron llegan al índice liviano). El probe pasa a `protocol_version` 3 y apunta a `foundation.index()`.
+- [VERIFIED — LOCAL] Medido:
+  - probe: 156 caracteres;
+  - índice con 6 áreas: unos 2,000 caracteres, y crece 2 caracteres con 60 trabajos más;
+  - índice con 11 áreas, una sensible: 2,912 caracteres;
+  - cada R2: entre 950 y 2,000 caracteres;
+  - `about(unidad)`: 346 caracteres.
+- [PROPOSED] **Límite conocido:** unos 180 caracteres por área. Pasadas unas 12 áreas, el índice tendrá que agruparse por dominio (R1 por dominio y luego por área) para seguir bajo 3,000. Fuera de alcance por ahora: permisos por agente y búsqueda semántica.
+

@@ -1,4 +1,6 @@
--- W1 contract (sql/013_multi_fact_items.sql + sql/014_agent_bootstrap.sql).
+-- W1 contract (sql/013_multi_fact_items.sql + sql/014_agent_bootstrap.sql),
+-- read through the Progressive Retrieval levels of sql/020 (R0 probe -> R1 index).
+-- Run after sql/020.
 -- All names are FICTIONAL. Mirrors a real pattern: one screenshot carries
 -- several facts about one unit (symptoms, what was done, next steps).
 -- Run after a fresh database executes sql/001...014 in order.
@@ -17,8 +19,8 @@ declare
    {"key":"bedroom-warm","category":"hvac","action":"report_symptom","summary":"Largest bedroom warmer than the rest","site":"Fictional Pine Row","unit":"9Z"}]}';
 begin
  v_probe:=public.ariel_os_probe();
- if v_probe->>'bootstrap'<>'select foundation.bootstrap();' then
-   raise exception 'W1 FAIL: probe does not point to bootstrap';
+ if v_probe->>'index'<>'select foundation.index();' then
+   raise exception 'W1 FAIL: probe does not point to the index';
  end if;
 
  v_site:=identity.register('site','Fictional Pine Row');
@@ -32,16 +34,16 @@ begin
    'SYNTHETIC FICTION: tenant says water is not hot enough and sometimes runs out; thermostat raised yesterday; wall thermostat stuck at 71-72; largest bedroom warmer.',
    '{"synthetic":true}'::jsonb,null,v_agent);
 
- -- 1. A context-free agent finds the event through bootstrap.
- v_boot:=foundation.bootstrap();
- if not (v_boot->'contract' ? 'capture') or not (v_boot->'contract' ? 'interpret')
-    or not exists(select 1 from jsonb_array_elements(v_boot#>'{state,needs_agent}') x
-                   where (x.value->>'event_id')::uuid=v_event
-                     and x.value->>'technical_state'='WAITING_INTERPRETATION'
-                     and x.value->>'text_excerpt' like 'SYNTHETIC FICTION: tenant%') then
-   raise exception 'W1 FAIL: bootstrap does not expose contract and waiting event';
+ -- 1. A context-free agent finds the event: R1 count -> R3 list -> R4 source.
+ v_boot:=foundation.index();
+ if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'needs_agent')::int<1
+    or not (foundation.contract('foundation.events')->'contract' ?& array['capture','interpret'])
+    or not exists(select 1 from foundation.event_list() x
+                   where x.event_id=v_event and x.technical_state='WAITING_INTERPRETATION')
+    or (select raw_text from foundation.event_source(v_event)) not like 'SYNTHETIC FICTION: tenant%' then
+   raise exception 'W1 FAIL: index/contract/list/source do not lead to the waiting event';
  end if;
- raise notice 'W1 BOOTSTRAP PASS: probe -> bootstrap -> contract + waiting event with excerpt';
+ raise notice 'W1 BOOTSTRAP PASS: probe -> index count -> R2 contract -> R3 event list -> R4 exact source';
 
  -- 2. Malformed v2 envelopes are rejected before anything is stored.
  foreach v_bad in array array[
@@ -142,12 +144,11 @@ begin
     or exists(select 1 from work.claim where source_event_id=v_event3) then
    raise exception 'W1 FAIL: shared alias in an item not surfaced';
  end if;
- v_boot:=foundation.bootstrap();
- if not exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_confirmations}') x
-                where (x.value->>'event_id')::uuid=v_event3)
-    or not exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_pending}') x
-                   where x.value->>'pending_key'='measure_outlet_temperature'
-                     and x.value->>'equipment'='Heater North') then
+ v_boot:=foundation.index();
+ if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'open_questions')::int<1
+    or not exists(select 1 from foundation.confirmation_inbox('OPEN') x where x.event_id=v_event3)
+    or not exists(select 1 from work.pending_board('OPEN') x
+                   where x.pending_key='measure_outlet_temperature' and x.equipment='Heater North') then
    raise exception 'W1 FAIL: bootstrap misses open question or open follow-up';
  end if;
  perform foundation.submit_interpretation(v_event3,'fictional:w1:s2','Agent X (unverified)',
@@ -162,12 +163,12 @@ begin
  end if;
  raise notice 'W1 ALIAS PASS: [drain] question in inbox and bootstrap; explicit revision ANSWERED and applied';
 
- -- 7. Bootstrap totals agree with the tables.
- v_boot:=foundation.bootstrap();
- if (v_boot#>>'{state,totals,work_claims}')::bigint<>(select count(*) from work.claim)
-    or (v_boot#>>'{state,totals,open_confirmations}')::bigint
+ -- 7. Index counts agree with the tables.
+ v_boot:=foundation.index();
+ if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'open_pending')::bigint<>(select count(*) from work.pending_typed where status='OPEN')
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'open_questions')::bigint
        <>(select count(*) from foundation.confirmation where status='OPEN')
-    or (v_boot#>>'{state,totals,events}')::bigint<>(select count(*) from foundation.event) then
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'events')::bigint<>(select count(*) from foundation.event) then
    raise exception 'W1 FAIL: bootstrap totals disagree with tables';
  end if;
  raise notice 'W1 PASS: bootstrap continuity + atomic multi-fact interpretation';

@@ -103,16 +103,13 @@ begin
            'options',jsonb_build_array('Flat','Eggshell'),'decider','Tenant','reason','Tenant preference'))))));
  select pending_id into v_p_route from work.pending_typed where source_event_id=v_e2 and pending_key='exhaust-route';
  select pending_id into v_p_finish from work.pending_typed where source_event_id=v_e2 and pending_key='paint-finish';
- v_boot:=foundation.bootstrap();
+ v_boot:=foundation.index();
  if (select internal_state from work.job_current where job_id=v_job)<>'WAITING'
     or (select count(*) from work.pending_board('OPEN','DECISION','Fictional Cedar Court','2A'))<>2
     or (select jsonb_array_length(options) from work.pending_typed where pending_id=v_p_route)<>3
     or (select decider from work.pending_typed where pending_id=v_p_route)<>'Client managers group'
     or (select pending_label from work.pending_typed where pending_id=v_p_route)<>'Exhaust vent route'
-    or (v_boot#>>'{state,totals,open_decisions}')::int<>2
-    or not exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_pending}') x
-                   where x.value->>'pending_id'=v_p_route::text and x.value->>'pending_type'='DECISION'
-                     and x.value->>'decider'='Client managers group')
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'open_decisions')::int<>2
     or not exists(select 1 from work.job_timeline(v_job) where entry_kind='pending_opened'
                    and detail->>'pending_type'='DECISION' and (detail->>'pending_id')::uuid=v_p_route) then
    raise exception 'W3b FAIL: decision follow-up with options and decider';
@@ -257,10 +254,10 @@ begin
  end if;
  raise notice 'W3b MULTIDAY PASS: patch -> coats -> partial visit -> decision wait -> decision -> resource -> done; hypotheses stay hypotheses';
 
- v_boot:=foundation.bootstrap();
- if not (v_boot->'contract' ? 'reasoning')
-    or (v_boot#>>'{state,totals,open_hypotheses}')::bigint<>(select count(*) from work.hypothesis_list())
-    or (v_boot#>>'{state,totals,open_decisions}')::int<>0 then
+ v_boot:=foundation.index();
+ if foundation.contract('work.facts')::text not like '%hypothesis_updates%'
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'live_hypotheses')::bigint<>(select count(*) from work.hypothesis_list())
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'open_decisions')::int<>0 then
    raise exception 'W3b FAIL: bootstrap reasoning contract/totals';
  end if;
  begin

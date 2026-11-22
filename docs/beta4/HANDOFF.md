@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** W5 fusionado (PR #43) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–019). **Work v1 completo con datos sintéticos (W1–W5). Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gate PR fusionado (PR #44) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–020). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -56,6 +56,16 @@
   `tests/w5/hours_smoke.sql`: 8 bloques PASS en cadena limpia 001–019 y en la regresión histórica. 6 mutaciones detectadas. La prueba de W4 se hizo independiente de los datos de otras pruebas (su sondeo de exclusión usa su propia visita); la mutación sin exclusión sigue detectándose.
 - [VERIFIED — CI PG17] [Run #44954014139](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44954014139): ambos jobs PASS con 001–019.
 - [VERIFIED — ALOJADO] **019 aplicada**; paridad 19/19; prueba W5 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-w5.md).
+
+- [VERIFIED — LOCAL PG16] **Gate PR:** `sql/020_progressive_retrieval.sql`, Progressive Retrieval R0–R4. Contenido:
+  - registro `foundation.capability`;
+  - `foundation.index()` (R1 acotado), `foundation.about(entidad)`, `foundation.contract(área)` (R2);
+  - `event_list` (R3, sin texto crudo) y `event_source` (R4);
+  - `bootstrap()` como alias del índice; el probe apunta al índice.
+
+  `tests/pr/retrieval_smoke.sql`: 7 bloques PASS. Mide tamaños, punteros, que nada se pierde, la separación R3/R4, el volumen, 11 dominios con uno sensible y `about`. 5 mutaciones detectadas. Las pruebas W1–W5 se reescribieron para leer por niveles y, en la regresión histórica, corren después de la 020. Todo PASS en las dos cadenas.
+- [VERIFIED — CI PG17] [Run #44961958550](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44961958550): ambos jobs PASS con 001–020.
+- [VERIFIED — ALOJADO] **020 aplicada**; paridad 20/20; índice R1 en alojado de 2,017 caracteres (antes 13,700); prueba PR en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr.md).
 
 ## 2. Qué quedó a medias
 

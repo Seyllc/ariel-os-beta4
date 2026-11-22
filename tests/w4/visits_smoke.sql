@@ -267,17 +267,16 @@ begin
  perform foundation.submit_interpretation(v_e9,'fictional:w4:done:1','Agent M (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: visit done','job',j2||'{"state":{"state":"DONE"}}',
      'visit',jsonb_build_object('key','v1','state','DONE')));
- v_boot:=foundation.bootstrap();
+ v_boot:=foundation.index();
  if (select state||'/'||window_start::text from work.visit_current where visit_id=v_v2)
       <>'DONE/'||'2026-12-01T13:00:00-06:00'::timestamptz::text
     or not exists(select 1 from work.visit_booking where visit_id=v_v2)
     or exists(select 1 from work.calendar_task t where t.visit_id=v_v2 and t.action='DELETE')
     or (select count(*) from work.job_timeline(v_j1) where entry_kind='visit')<>5
     or (select count(*) from work.job_timeline(v_j1) where entry_kind='calendar')<>3
-    or not (v_boot->'contract' ? 'visits')
-    or (v_boot#>>'{state,totals,active_visits}')::int<>(select count(*) from work.visit_list())
-    or (v_boot#>>'{state,totals,calendar_pending}')::int<>(select count(*) from work.calendar_queue(200))
-    or jsonb_array_length(v_boot#>'{state,calendar_queue}')<>(select count(*) from work.calendar_queue(20)) then
+    or not (foundation.contract('work.visits')->'contract' ? 'envelope')
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.visits')->>'active_visits')::int<>(select count(*) from work.visit_list())
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.visits')->>'calendar_pending')::int<>(select count(*) from work.calendar_queue(200)) then
    raise exception 'W4 FAIL: done / timeline / bootstrap';
  end if;
  begin

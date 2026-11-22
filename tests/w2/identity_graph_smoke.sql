@@ -154,13 +154,11 @@ begin
      {"key":"patch","category":"drywall","action":"patch_ceiling","summary":"Patched ceiling","site":"Fictional Cedar Lane","unit":"C","pending":["texture_and_paint"]}]}');
  select proposal_id into v_prop from identity.proposal_inbox('OPEN')
   where entity_kind='unit' and label='C' and proposed_by='server:missing-scope' and source_event_id=v_work;
- v_boot:=foundation.bootstrap();
+ v_boot:=foundation.index();
  if v_prop is null
     or (select technical_state from foundation.event_processing where event_id=v_work)<>'WAITING_IDENTITY'
-    or not exists(select 1 from jsonb_array_elements(v_boot#>'{state,open_proposals}') x
-                   where (x.value->>'proposal_id')::uuid=v_prop)
-    or (v_boot#>>'{state,totals,open_proposals}')::bigint<>(select count(*) from identity.proposal where status='OPEN')
-    or not (v_boot->'contract' ? 'identity') then
+    or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='identity')->>'open_proposals')::bigint<>(select count(*) from identity.proposal where status='OPEN')
+    or not (foundation.contract('identity')->'contract' ? 'write') then
    raise exception 'W2 FAIL: unknown unit did not open a visible proposal';
  end if;
  select event_id into v_conf from foundation.capture_event_internal('owner_confirmation','fictional:w2:conf-unit-c',
