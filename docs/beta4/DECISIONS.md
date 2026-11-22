@@ -524,3 +524,15 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - los bloques se reparten entre las líneas por mayor residuo, así que dividir por tipo de trabajo nunca añade tiempo;
   - una línea que se queda sin bloque se rechaza, para pedir que se una a otra.
 - [VERIFIED] El redondeo es solo de la factura. **Work conserva los minutos exactos** (W5-01, «sin redondeo»); las dos decisiones son compatibles.
+
+### O5-01 — A quién se factura: contactos en Identity (2026-11-22) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] El propietario factura los trabajos de su cliente principal **a la persona que coordina** (Stephen Jones), no a la empresa: «se los cargo a Stephen Jones directamente, no a la empresa como tal». 🟢 a la propuesta (10:44 CST).
+- [PROPOSED → implementado en 028] Los contactos viven en Identity (015):
+  - personas y organizaciones, con teléfono y correo como identificadores;
+  - relaciones `coordinates_for` y `manages`;
+  - nuevo: `identity.contact_address` (append-only; vale la más reciente), que es dato de contacto y **nunca** identificador.
+- [PROPOSED → implementado en 028] En la factura:
+  - `bill_to_entity_id` liga la factura a una persona u organización de Identity;
+  - el bloque «Billed To» se arma desde Identity (nombre, dirección, teléfono, correo) y queda **fijo** en la factura: un cambio posterior no altera las facturas emitidas.
+- [PROPOSED → implementado en 028] `office.suggest_bill_to(trabajo)` propone a quién facturar, con el motivo: primero quien coordina para la organización que administra la propiedad, luego la organización. El agente propone y el propietario confirma.
