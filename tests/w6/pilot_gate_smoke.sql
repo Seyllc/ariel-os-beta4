@@ -8,8 +8,8 @@ declare
  v_bad jsonb; v_r jsonb; v_st text;
 begin
  -- 1. The gate is visible where agents read.
- if not exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and domains=array['work','identity'])
-    or foundation.index()->>'data_policy' not like '%pilot W6 (work, identity) open%'
+ if not exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and domains @> array['work','identity'])
+    or foundation.index()->>'data_policy' not like '%pilot W6 (work, identity%) open%'
     or foundation.contract('foundation.events')#>>'{contract,data_policy}' not like '%{"pilot":"W6"}%' then
    raise exception 'W6 FAIL: gate not visible';
  end if;

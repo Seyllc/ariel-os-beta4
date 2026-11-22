@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a** y **O1** fusionados (PR #44–#49) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–024). Office existe; solo acepta datos sintéticos hasta que el propietario abra un piloto que lo incluya. **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a**, **O1** y **W6b** fusionados (PR #44–#50) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–025). **W6b** (025, PR #50) aplicado: el piloto real W6 cubre work, identity y office (W6b-01). Paridad 25/25. [Evidencia](evidence/2026-11-21-hosted-w6b.md). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -124,7 +124,7 @@
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
 0. Uso real: el propietario manda capturas de Work; el agente las captura con `{"pilot":"W6"}` (captura de pantalla: texto en `raw_text`, `image_sha256` en el payload). Observar con datos reales los umbrales de `browse` y las preguntas a la bandeja.
-1. **Gate O3** (factura desde Work): tarifario O-02 con vigencias; factura = horas confirmadas × tarifa del tipo de trabajo + materiales; no sale si el trabajo no está `DONE` (O-03); PDF con `tools/office/invoice_pdf.py`; correo como borrador en Gmail. Para facturas reales hace falta que el propietario abra un piloto que incluya `office`. Después, O2 (archivo en Drive).
+1. **Gate O3** (factura desde Work): tarifario O-02 con vigencias; factura = horas confirmadas × tarifa del tipo de trabajo + materiales; no sale si el trabajo no está `DONE` (O-03); PDF con `tools/office/invoice_pdf.py`; correo como borrador en Gmail. Las facturas reales entran con `{"pilot":"W6"}` (W6b-01). Después, O2 (archivo en Drive).
 2. Otros gates de W6, cada uno con aprobación: direcciones y traslado, y extracción confiable de capturas. El gateway por agente está pospuesto (P-E2E-03b-R1).
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
