@@ -30,7 +30,7 @@ begin
  begin perform office.open_case('o1-bad','OTHER','x',v_none);
    raise exception 'O1 FAIL: unmarked evidence accepted';
  exception when sqlstate '22023' then null; end;
- if exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null) then
+ if exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and not 'office'=any(domains)) then
    select event_id into v_real from foundation.capture_event_internal('o1-note','o1test:w6',
      'real-shaped','{"pilot":"W6"}'::jsonb,null,v_agent);
    begin perform office.open_case('o1-w6','OTHER','x',v_real);

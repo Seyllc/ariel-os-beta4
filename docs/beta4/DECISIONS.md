@@ -473,3 +473,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - efectos `work.jobs → office.cases` y `work.hours → office.cases`, preparando O3 y la regla O-03.
 - [OPEN] Siguientes gates: O2 (archivo en Drive), O3 (factura desde Work con el tarifario O-02 y la regla O-03).
 
+
+### W6b-01 — El piloto real W6 cubre también Office (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Yo digo que Office ya puede guardar también datos reales» (23:28 CST). Es autorización expresa para el dominio `office` (P-E2E-02, W6a-01) y para aplicar el cambio en alojado.
+- [PROPOSED → implementado en 025] Un piloto puede crecer, pero nunca reducirse:
+  - `foundation.widen_pilot(piloto, dominio, autorizado_por)` añade un dominio y deja constancia en `foundation.pilot_change` (append-only);
+  - sin esa constancia, la fila del piloto no cambia;
+  - cerrar el piloto sigue siendo el interruptor de apagado.
+- [PROPOSED → implementado en 025] Hay una sola marca para todo dato real: `{"pilot":"W6"}`. W6 cubre ahora `work`, `identity` y `office`. Los expedientes legales y de gobierno siguen siendo sensibles por defecto.
