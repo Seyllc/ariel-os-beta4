@@ -4,6 +4,12 @@
 -- job waits on a decision, the platform marks it Completed while the
 -- internal job is still open, and finally the job is done.
 -- Run after a fresh database executes sql/001...016 in order.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w3$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c005';
@@ -179,7 +185,7 @@ begin
  raise notice 'W3 INTERNAL PASS: job without ticket in unknown unit -> proposal -> owner YES -> job WAITING';
 
  -- 9. Bootstrap shows open jobs; everything stays append-only.
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if not (foundation.contract('work.jobs')->'contract' ? 'envelope')
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.jobs')->>'open_jobs')::bigint<>(select count(*) from work.job_list())
     or not exists(select 1 from work.job_list() where job_id=v_job2)

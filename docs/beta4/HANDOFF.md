@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR y PR2 fusionados (PR #44, #45) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–021). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2 y PR3 fusionados (PR #44, #45, #46) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–022). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -76,6 +76,18 @@
 - [VERIFIED — CI PG17] [Run #44974572228](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44974572228): ambos jobs PASS con 001–021.
 - [VERIFIED — ALOJADO] **021 aplicada**; paridad 21/21; prueba PR2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr2.md).
 
+- [VERIFIED — LOCAL PG16] **Gate PR3:** `sql/022_scope_provenance_domains.sql` (DECISIONS PR3-01). Contenido:
+  - R1 por dominio: `index()` mide 908 caracteres; con 8 dominios, 1,430.
+  - Mapa de efectos entre áreas.
+  - Procedencia uniforme en las filas R3.
+  - `same` y tope de 2,400 caracteres por página.
+  - Consultado / no consultado en `browse`, `about` e `index(dominio)`.
+
+  `tests/pr3/scope_smoke.sql`: 5 bloques PASS. Todas las pruebas anteriores, adaptadas a `index(dominio)`, PASS en ambos órdenes de CI. 8 de 9 mutaciones detectadas. La que no se detecta («plegar también la llave o el orden») es equivalente: llave y orden nunca se repiten en una página.
+  - Se corrigió una prueba frágil de PR: buscaba «555» en todo el JSON, incluido un UUID aleatorio.
+- [VERIFIED — CI PG17] [Run #44976980093](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44976980093): ambos jobs PASS con 001–022.
+- [VERIFIED — ALOJADO] **022 aplicada**; paridad 22/22; pruebas PR3 y PR2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr3.md).
+
 ## 2. Qué quedó a medias
 
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
@@ -89,13 +101,14 @@
 - Los claims anteriores a 017 no tienen `kind` y siguen apareciendo como hechos sin tipo.
 - La copia real a Google Calendar no se ha ejecutado: la cola y los recibos se probaron con IDs ficticios. Una prueba con un calendario real requiere autorización (son datos sintéticos en un calendario real).
 - El colchón de traslado es fijo (45 min); el cálculo por dirección espera a W6.
-- El índice R1 está al tope (12 áreas en la prueba ≈ 3,000 caracteres): el próximo dominio real requiere agrupar el R1 por dominio.
+- `confirmed` en la procedencia todavía no se asigna (PR3-01); las visitas admitidas por respuesta del propietario figuran como `reported`.
+- `about()` lista todas las áreas en su alcance; con muchos dominios convendrá resumirlo por dominio.
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. **Gate PR3** (autorizado, DECISIONS X-01): consultado / no consultado en las respuestas; procedencia uniforme en las filas R3; mapa de afectación entre áreas; R1 agrupado por dominio. Rama nueva desde `main`.
+0. Progressive Retrieval cerrado para Work (PR, PR2, PR3). El motor transversal espera a un segundo dominio real (X-01).
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.

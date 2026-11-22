@@ -4,6 +4,12 @@
 -- All names are FICTIONAL. Mirrors a real pattern: one screenshot carries
 -- several facts about one unit (symptoms, what was done, next steps).
 -- Run after a fresh database executes sql/001...014 in order.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w1$
 declare
  v_site uuid; v_unit uuid; v_north uuid; v_south uuid; v_stat uuid;
@@ -35,7 +41,7 @@ begin
    '{"synthetic":true}'::jsonb,null,v_agent);
 
  -- 1. A context-free agent finds the event: R1 count -> R3 list -> R4 source.
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'needs_agent')::int<1
     or not (foundation.contract('foundation.events')->'contract' ?& array['capture','interpret'])
     or not exists(select 1 from foundation.event_list() x
@@ -144,7 +150,7 @@ begin
     or exists(select 1 from work.claim where source_event_id=v_event3) then
    raise exception 'W1 FAIL: shared alias in an item not surfaced';
  end if;
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'open_questions')::int<1
     or not exists(select 1 from foundation.confirmation_inbox('OPEN') x where x.event_id=v_event3)
     or not exists(select 1 from work.pending_board('OPEN') x
@@ -164,7 +170,7 @@ begin
  raise notice 'W1 ALIAS PASS: [drain] question in inbox and bootstrap; explicit revision ANSWERED and applied';
 
  -- 7. Index counts agree with the tables.
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'open_pending')::bigint<>(select count(*) from work.pending_typed where status='OPEN')
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='foundation.events')->>'open_questions')::bigint
        <>(select count(*) from foundation.confirmation where status='OPEN')
