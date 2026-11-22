@@ -441,3 +441,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [PROPOSED] Office guarda el tarifario con historia: tipo, tarifa, vigencia desde y origen. Una factura usa la tarifa vigente en la fecha del trabajo. Un tipo de trabajo dudoso abre una pregunta en la bandeja; nunca se inventa una tarifa.
 - [OPEN] Índice completo del historial: leer las 97 facturas con un script. Sirve para verificar la tabla y medir rangos.
+
+### O-03 — No se cobra un trabajo sin terminar (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] «Prefiero no cobrar hasta terminar un trabajo que empezar a tener esa mala costumbre de cobrar algo sin acabar» (23:16 CST). Algunas facturas viejas esperan una conversación en persona con el cliente; una corresponde a un trabajo detenido por el inquilino.
+- [PROPOSED] Regla en Office:
+  - Una factura puede prepararse como borrador en cualquier momento.
+  - **Para emitirla o enviarla, su trabajo de Work debe estar en `DONE`.**
+  - Un trabajo en `WAITING` (por ejemplo, «bloqueo del inquilino») deja la factura retenida, con el motivo visible.
+  - Excepción explícita: que el propietario lo apruebe para esa factura, con su motivo.
+- [PROPOSED] Las facturas viejas pendientes no se tocan desde Ariel OS hasta que el propietario hable con el cliente. Esa decisión es suya.
