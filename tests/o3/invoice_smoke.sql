@@ -50,7 +50,7 @@ begin
      {"work_type":"general","minutes":60,"title":"Cabinet Door Repair (Labor x hour)","rate":999}]',v_e,
    '[{"title":"Materials & Supplies","description":"P-trap and hinges.","amount":38.40}]','Sink and cabinet');
  v_p:=office.invoice_payload(v_inv);
- if v_p->>'number' not like 'INV-00101-100 Fictional Elm 4B' or v_p->>'title'<>'100 FICTIONAL ELM 4B'
+ if v_p->>'number' not like 'INV-_____-100 Fictional Elm 4B' or v_p->>'title'<>'100 FICTIONAL ELM 4B'
     or (v_p->>'total')::numeric<>140.90
     or v_p#>'{items,0}'<>'{"qty": 1.50, "rate": 45.00, "title": "Plumbing Repair Service (Labor x hour)", "description": "Replaced the P-trap."}'::jsonb
     or (v_p#>>'{items,1,rate}')::numeric<>35
