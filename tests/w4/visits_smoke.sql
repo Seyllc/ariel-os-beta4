@@ -2,6 +2,12 @@
 -- no overlapping confirmed visits (45 min travel buffer) and an idempotent
 -- calendar outbox. Synthetic data only. Run after sql/018. Counts only its own
 -- site's calendar tasks, so other tests' data does not interfere.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w4$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c007';
@@ -268,7 +274,7 @@ begin
  perform foundation.submit_interpretation(v_e9,'fictional:w4:done:1','Agent M (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: visit done','job',j2||'{"state":{"state":"DONE"}}',
      'visit',jsonb_build_object('key','v1','state','DONE')));
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if (select state||'/'||window_start::text from work.visit_current where visit_id=v_v2)
       <>'DONE/'||'2026-12-01T13:00:00-06:00'::timestamptz::text
     or not exists(select 1 from work.visit_booking where visit_id=v_v2)

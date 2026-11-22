@@ -1,6 +1,12 @@
 -- W3b acceptance (docs/beta4/WORK_V1.md, gate W3): typed facts, hypotheses
 -- with evidence, typed follow-ups and third-party decisions on a fictional
 -- multi-day job. Synthetic data only. Run after sql/017.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w3b$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c006';
@@ -103,7 +109,7 @@ begin
            'options',jsonb_build_array('Flat','Eggshell'),'decider','Tenant','reason','Tenant preference'))))));
  select pending_id into v_p_route from work.pending_typed where source_event_id=v_e2 and pending_key='exhaust-route';
  select pending_id into v_p_finish from work.pending_typed where source_event_id=v_e2 and pending_key='paint-finish';
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if (select internal_state from work.job_current where job_id=v_job)<>'WAITING'
     or (select count(*) from work.pending_board('OPEN','DECISION','Fictional Cedar Court','2A'))<>2
     or (select jsonb_array_length(options) from work.pending_typed where pending_id=v_p_route)<>3
@@ -254,7 +260,7 @@ begin
  end if;
  raise notice 'W3b MULTIDAY PASS: patch -> coats -> partial visit -> decision wait -> decision -> resource -> done; hypotheses stay hypotheses';
 
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if foundation.contract('work.facts')::text not like '%hypothesis_updates%'
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'live_hypotheses')::bigint<>(select count(*) from work.hypothesis_list())
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.facts')->>'open_decisions')::int<>0 then

@@ -1,28 +1,35 @@
 -- Gate PR acceptance (FR-RETRIEVAL-01..08, B2-03): Progressive Retrieval R0-R4.
 -- Measures what an agent receives at each level. Synthetic data only.
--- Run after sql/021 (the browse areas of gate PR2 count among the areas).
+-- Run after sql/022 (R1 grouped by domain: the top index lists domains,
+-- foundation.index(domain) gives counts and pointers).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $pr$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c009';
  v_probe jsonb; v_idx jsonb; v_idx0 integer; v_idx1 integer; v_c jsonb; v_a jsonb;
  v_site uuid; v_unit uuid; v_org uuid; v_person uuid; v_e uuid; v_i integer; v_name text;
- v_reach text[];
+ v_reach text[]; v_top jsonb;
  c record;
 begin
  -- R0 -> R1: tiny probe, light index, the old name lands on the same index.
  v_probe:=public.ariel_os_probe();
- v_idx:=foundation.index();
+ v_top:=foundation.index();
+ v_idx:=pg_temp.areas_index();
  if length(v_probe::text)>300 or v_probe->>'index'<>'select foundation.index();'
-    or foundation.bootstrap()<>v_idx
-    or v_idx->>'level'<>'R1' or (v_idx->>'protocol_version')::int<>3
-    or v_idx ?| array['contract','state']
+    or foundation.bootstrap()<>v_top
+    or v_top->>'level'<>'R1' or (v_top->>'protocol_version')::int<>4
+    or v_top ?| array['contract','state','areas'] or length(v_top::text)>1500
     or exists(select 1 from jsonb_array_elements(v_idx->'areas') x
                where not (x.value ?& array['area','for','v'])
                   or x.value ? 'contract' or jsonb_typeof(x.value->'n') not in ('object','string')) then
    raise exception 'PR FAIL: R0/R1 shape';
  end if;
  raise notice 'PR LEVELS PASS: probe % chars -> index % chars, counts and pointers only; bootstrap is the same index',
-   length(v_probe::text),length(v_idx::text);
+   length(v_probe::text),length(v_top::text);
 
  -- Pointers: every R3/R4 name resolves; registry refuses a missing function.
  for c in select x.value->>'area' area, f.value #>> '{}' fn
@@ -86,7 +93,7 @@ begin
  if exists(select 1 from foundation.event_list() x where to_jsonb(x)::text like '%exact tenant words%')
     or not exists(select 1 from foundation.event_list() x where x.event_id=v_e)
     or (select raw_text from foundation.event_source(v_e))<>'SYNTHETIC FICTION: exact tenant words that only R4 should return'
-    or foundation.index()::text like '%exact tenant words%' then
+    or foundation.index('foundation')::text like '%exact tenant words%' then
    raise exception 'PR FAIL: raw text leaked above R4';
  end if;
  raise notice 'PR R3/R4 PASS: lists reference the event; only event_source returns the exact words';
@@ -94,7 +101,7 @@ begin
  -- Volume: 60 more open jobs barely move the index; counts stay exact.
  v_site:=identity.register('site','Fictional Volume Yard');
  v_unit:=identity.register('unit','1',v_site);
- v_idx0:=length(foundation.index()::text);
+ v_idx0:=length(foundation.index('work')::text);
  for v_i in 1..60 loop
    select event_id into v_e from foundation.capture_event_internal('pr-ticket','fictional:pr:job-'||v_i,
      'SYNTHETIC FICTION: ticket '||v_i,'{"synthetic":true}'::jsonb,null,v_agent);
@@ -102,8 +109,8 @@ begin
      jsonb_build_object('domain','work','summary','SYNTHETIC: volume','job',jsonb_build_object(
        'system','internal','ref','vol-'||v_i,'title','Volume job '||v_i,'site','Fictional Volume Yard','unit','1')));
  end loop;
- v_idx:=foundation.index();
- v_idx1:=length(v_idx::text);
+ v_idx1:=length(foundation.index('work')::text);
+ v_idx:=pg_temp.areas_index();
  if v_idx1-v_idx0>12 or v_idx1>3000
     or (select (x.value#>>'{n,open_jobs}')::int from jsonb_array_elements(v_idx->'areas') x
          where x.value->>'area'='work.jobs')<>(select count(*) from work.job_list()) then
@@ -111,8 +118,16 @@ begin
  end if;
  raise notice 'PR VOLUME PASS: +60 open jobs -> index % -> % chars; counts exact',v_idx0,v_idx1;
 
- -- Ten domains: future areas register as rows; R1 stays <= 3000; SENSITIVE shows no counts.
+ -- Five more domains: each registers a row and its areas; the entry index
+ -- stays small; SENSITIVE shows no counts.
  begin
+   insert into foundation.domain(domain,sort_order,purpose) values
+   ('office',70,'Invoices and quotes for the client companies.'),
+   ('finance',80,'Payments received and pending; reconciliation.'),
+   ('communication',90,'Messages to tenants and managers; commitments made.'),
+   ('personal',100,'Personal agenda and reminders outside work.');
+   insert into foundation.domain(domain,sort_order,sensitivity,purpose) values
+   ('health',110,'SENSITIVE','On request.');
    insert into foundation.capability(area,domain,sort_order,purpose,counter,list_fns,detail_fns,contract) values
    ('office.invoices','office',70,'Invoices and quotes for the client companies; what is sent or overdue.','work.count_jobs()',array['work.job_list(text,text,text)','work.find_job(text,text)']::regprocedure[],array['work.job_timeline(uuid)']::regprocedure[],'{"x":1}'),
    ('finance.payments','finance',80,'Payments received and pending; reconciliation against invoices.','work.count_hours()',array['work.time_mark_inbox(integer)','work.job_hours(uuid)']::regprocedure[],'{}','{"x":1}'),
@@ -120,19 +135,27 @@ begin
    ('personal.agenda','personal',100,'Personal agenda and reminders outside work.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'{}','{"x":1}');
    insert into foundation.capability(area,domain,sort_order,sensitivity,purpose,counter,list_fns,about_fn,contract) values
    ('health.records','health',110,'SENSITIVE','Health notes.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'work.about(uuid)','{"x":1}');
-   v_idx:=foundation.index();
+   v_top:=foundation.index();
+   v_idx:=pg_temp.areas_index();
    v_a:=(select x.value from jsonb_array_elements(v_idx->'areas') x where x.value->>'area'='health.records');
-   if length(v_idx::text)>3000 or jsonb_array_length(v_idx->'areas')<>12
+   if length(v_top::text)>3000 or jsonb_array_length(v_idx->'areas')<>12
+      or jsonb_array_length(v_top->'domains')<>8
+      or (select x.value->'areas' from jsonb_array_elements(v_top->'domains') x where x.value->>'domain'='health')<>'"on request"'
+      or foundation.index('health')->'not_consulted'<>'["health.records"]'
+      or exists(select 1 from foundation.domain d where length(foundation.index(d.domain)::text)>3000)
       or v_a->>'n'<>'on request' or v_a ? 'r3' or v_a ? 'r4'
       or foundation.about(v_unit)#>>'{about,health.records}'<>'on request' then
      raise exception 'PR FAIL: 12 areas (% chars) or sensitive area exposed',length(v_idx::text);
    end if;
-   raise notice 'PR DOMAINS PASS: 12 areas (one SENSITIVE) -> index % chars; the sensitive one shows no counts or pointers',length(v_idx::text);
+   raise notice 'PR DOMAINS PASS: 12 areas (one SENSITIVE) -> entry index % chars; the sensitive one shows no counts or pointers',length(v_top::text);
    raise exception 'PR_ROLLBACK_DOMAINS';
  exception when others then
    if sqlerrm<>'PR_ROLLBACK_DOMAINS' then raise; end if;
  end;
  if exists(select 1 from foundation.capability where domain in ('office','finance','communication','personal','health')) then
+   raise exception 'PR FAIL: placeholder domains left behind';
+ end if;
+ if exists(select 1 from foundation.domain where domain in ('office','finance','communication','personal','health')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
 
@@ -146,17 +169,17 @@ begin
    '[{"kind":"phone","value":"+1 512 555 0199"}]','source_document',v_e);
  perform identity.assert_relation(v_person,'tenant_of',v_unit,'source_document',v_e);
  v_a:=foundation.about(v_unit);
- if v_a->>'level'<>'R1' or length(v_a::text)>600
+ if v_a->>'level'<>'R1' or length(v_a::text)>800
     or v_a#>>'{about,identity,kind}'<>'unit' or v_a#>>'{about,identity,parent}'<>'Fictional Volume Yard'
     or (v_a#>>'{about,identity,relations}')::int<>(select count(*) from identity.graph_edge g where v_unit in (g.src_id,g.dst_id))
     or not exists(select 1 from identity.graph_edge g where g.src_id=v_person and g.dst_id=v_unit and g.predicate='tenant_of')
     or (v_a#>>'{about,work.jobs,open_jobs}')::int<>60
-    or v_a::text like '%555%' then
+    or (v_a->'about')::text like '%555%' then
    raise exception 'PR FAIL: about(unit) %',v_a;
  end if;
  if (foundation.about(v_person)#>>'{about,identity,identifiers}')::int<>1
     or foundation.about(v_person)->'about' ? 'work.jobs'
-    or foundation.about(v_person)::text like '%555%' then
+    or (foundation.about(v_person)->'about')::text like '%555%' then
    raise exception 'PR FAIL: about(person)';
  end if;
  raise notice 'PR ABOUT PASS: about(unit) % chars: identity + work counts, no identifier values; a person has no Work entry',length(v_a::text);

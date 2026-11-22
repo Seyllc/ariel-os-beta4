@@ -344,3 +344,30 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - el descubrimiento lo hace el modelo con un presupuesto medible; la base da el terreno (grafo, `about`, mapa de afectación).
 - [PROPOSED] Nombres: los niveles R0–R4 significan **costo de carga**. Las categorías de ChatGPT (actual, relaciones, historia, fuentes) caben dentro de ellos. El contrato de escritura (`contract`) no es un nivel de recuperación: se documentará como «manual de escritura».
 
+### PR3-01 — Alcance, procedencia, efectos y R1 por dominio (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] Luz verde (X-01) para las cuatro piezas.
+- [PROPOSED → implementado en 022] **R1 por dominio.**
+  - `foundation.index()` lista solo los dominios (`foundation.domain`: nombre, para qué, sensibilidad) y los nombres de sus áreas.
+  - `foundation.index(dominio)` da los conteos y punteros de ese dominio (la forma que tenía el R1 completo).
+  - Un dominio nuevo es una fila; su área no puede registrarse sin él (llave foránea).
+  - Un dominio sensible muestra sus áreas como «on request».
+  - `protocol_version` pasa a 4.
+- [PROPOSED → implementado en 022] **Mapa de efectos** `foundation.area_effect(desde, hacia, por qué ≤ 60)`, declarado, no inferido.
+  - Aparece en R2 (`affects` / `affected_by`) y en `browse` como `scope.check_also`.
+  - 8 efectos iniciales en Work, por ejemplo «capturas sin procesar pueden cambiar trabajos» o «las horas se marcan en visitas».
+- [PROPOSED → implementado en 022] **Procedencia uniforme.**
+  - Cada fuente de `browse` declara qué columnas son `origin`, `at`, `certainty` y `ref`. `ref` es siempre el evento fuente, y abre `foundation.event_source(ref)`.
+  - Certeza: `captured`, `observed` o `reported`; `confirmed` queda reservado para confirmaciones del propietario.
+  - En trabajos, `ref` es la fuente del último cambio, y la referencia propia del trabajo pasa a llamarse `job_ref`.
+- [PROPOSED → implementado en 022] **Consultado / no consultado.**
+  - `browse` dice `consulted: [área]`, `not_consulted: "every other area"` y `check_also`.
+  - `about()` reparte cada área en consultada o no consultada.
+  - `index(dominio)` lista las áreas sensibles como no consultadas.
+- [PROPOSED → implementado en 022] **Medido, no estimado.** Con la procedencia, una página de 15 trabajos en el peor caso (cada fila de un canal distinto) medía 4,038 caracteres. Por eso:
+  - una columna igual en todas las filas se dice una vez, en `same`;
+  - una página se corta a 2,400 caracteres de filas, con cursor.
+
+  Peor caso medido: 9 de 15 filas por página, ≤ 2,813 caracteres. Caso normal: 15 filas, 2,106 caracteres.
+- [PROPOSED] Pendiente de W6: `confirmed` aún no se asigna a ninguna fila; las visitas admitidas por respuesta del propietario siguen como `reported`.
+

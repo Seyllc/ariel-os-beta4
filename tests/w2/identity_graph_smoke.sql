@@ -4,6 +4,12 @@
 -- confirming an inferred relation, a unit nobody registered yet, and the
 -- unit above another one.
 -- Run after a fresh database executes sql/001...015 in order.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w2$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c004';
@@ -154,7 +160,7 @@ begin
      {"key":"patch","category":"drywall","action":"patch_ceiling","summary":"Patched ceiling","site":"Fictional Cedar Lane","unit":"C","pending":["texture_and_paint"]}]}');
  select proposal_id into v_prop from identity.proposal_inbox('OPEN')
   where entity_kind='unit' and label='C' and proposed_by='server:missing-scope' and source_event_id=v_work;
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if v_prop is null
     or (select technical_state from foundation.event_processing where event_id=v_work)<>'WAITING_IDENTITY'
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='identity')->>'open_proposals')::bigint<>(select count(*) from identity.proposal where status='OPEN')

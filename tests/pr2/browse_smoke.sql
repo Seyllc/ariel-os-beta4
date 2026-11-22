@@ -2,9 +2,9 @@
 -- groups when many, at most two drills before rows, cursor pages, compact
 -- rows without raw text. Synthetic data only. Run after sql/021.
 -- Test helper: rows come as arrays under "cols"; expand them to objects.
-create function pg_temp.browse_rows(r jsonb) returns setof jsonb language sql immutable as $f$
+create or replace function pg_temp.browse_rows(r jsonb) returns setof jsonb language sql immutable as $f$
   select (select jsonb_object_agg(c.value #>> '{}',x.value->((c.ordinality-1)::int))
-            from jsonb_array_elements(r->'cols') with ordinality c)
+            from jsonb_array_elements(r->'cols') with ordinality c)||coalesce(r->'same','{}'::jsonb)
     from jsonb_array_elements(coalesce(r->'rows','[]'::jsonb)) x
 $f$;
 do $pr2$
@@ -12,7 +12,7 @@ declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c010';
  v_a uuid; v_b uuid; v_c uuid; v_e uuid; v_i integer; v_u text; v_r jsonb; v_r2 jsonb;
  v_seen uuid[]:='{}'; v_cursor text; v_pages integer:=0; v_bad jsonb; v_max integer:=0;
- v_cols text[]:=array['job_id','system','ref','title','site','unit','internal_state','external_status','last_change'];
+ v_cols text[]:=array['job_id','system','job_ref','title','site','unit','internal_state','external_status','last_change','ref','origin','certainty'];
 begin
  v_a:=identity.register('site','Fictional Ash Row');
  perform identity.register('unit','1',v_a); perform identity.register('unit','2',v_a); perform identity.register('unit','3',v_a);
@@ -35,7 +35,9 @@ begin
  v_r:=foundation.browse('work.jobs','{"site":"Fictional Cypress Lane"}');
  if v_r->>'mode'<>'rows' or (v_r->>'total')::int<>5 or jsonb_array_length(v_r->'rows')<>5
     or v_r ? 'next_cursor'
-    or (select array_agg(c #>> '{}') from jsonb_array_elements(v_r->'cols') c)<>array_remove(v_cols,'site')
+    or (select array_agg(c order by c) from (select c #>> '{}' c from jsonb_array_elements(v_r->'cols') c
+         union all select jsonb_object_keys(coalesce(v_r->'same','{}'::jsonb))) u)
+       <>(select array_agg(c order by c) from unnest(array_remove(v_cols,'site')) c)
     or v_r::text like '%raw ticket words%' then
    raise exception 'PR2 FAIL: few -> rows %',left(v_r::text,300);
  end if;
@@ -157,7 +159,7 @@ begin
  exception when sqlstate '22023' then null; end;
  begin perform foundation.browse('work.jobs','{}','not-a-cursor'); raise exception 'PR2 FAIL: bad cursor';
  exception when sqlstate '22023' then null; end;
- if not exists(select 1 from jsonb_array_elements(foundation.index()->'areas') x
+ if not exists(select 1 from jsonb_array_elements(foundation.index('work')->'areas') x
                 where x.value->>'area'='work.jobs' and x.value->'browse'='true'::jsonb)
     or v_max>3000 then
    raise exception 'PR2 FAIL: index mark or page size %',v_max;

@@ -1,6 +1,12 @@
 -- W5 acceptance (docs/beta4/WORK_V1.md): arrival/departure marks with their
 -- origin, owner confirmation of estimates, hours per visit, job and company
 -- (time on site, no travel, no rounding). Synthetic data only. Run after sql/019.
+-- Area entries of every domain (PR3 groups the R1 index by domain).
+create or replace function pg_temp.areas_index() returns jsonb language sql stable as $f$
+  select jsonb_build_object('areas',coalesce(jsonb_agg(a.value order by d.ordinality,a.ordinality),'[]'::jsonb))
+    from jsonb_array_elements(foundation.index()->'domains') with ordinality d,
+         jsonb_array_elements(foundation.index(d.value->>'domain')->'areas') with ordinality a
+$f$;
 do $w5$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c008';
@@ -94,7 +100,7 @@ begin
  select visit_id into v_a2 from work.visit_current where job_id=v_ja and visit_key='v2';
  select time_mark_id into v_m_arr from work.time_mark_inbox() where visit_id=v_a2 and kind='ARRIVAL';
  select time_mark_id into v_m_dep from work.time_mark_inbox() where visit_id=v_a2 and kind='DEPARTURE';
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if (select hours_status from work.visit_hours where visit_id=v_a2)<>'PENDING_CONFIRMATION'
     or (select minutes from work.visit_hours where visit_id=v_a2) is not null
     or v_m_arr is null or v_m_dep is null
@@ -237,7 +243,7 @@ begin
        jsonb_build_object('visit_key','v2','kind','ARRIVAL','at','2026-12-10T09:00:00-06:00','origin','STATED'))));
    raise exception 'W5 FAIL: time on a cancelled visit';
  exception when sqlstate '22023' then null; end;
- v_boot:=foundation.index();
+ v_boot:=pg_temp.areas_index();
  if (select count(*) from work.job_timeline(v_ja) where entry_kind='time_mark')<>6
     or not (foundation.contract('work.hours')->'contract' ? 'envelope')
     or ((select x.value->'n' from jsonb_array_elements(v_boot->'areas') x where x.value->>'area'='work.hours')->>'pending_time_marks')::int<>0
