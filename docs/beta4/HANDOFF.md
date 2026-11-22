@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a** y **O1** fusionados (PR #44–#49) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–024). Office existe. Rama `w6b/office-real-data`: W6b (025) extiende el piloto real W6 a Office por decisión del propietario (W6b-01). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a**, **O1** y **W6b** fusionados (PR #44–#50) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–025). **W6b** (025, PR #50) aplicado: el piloto real W6 cubre work, identity y office (W6b-01). Paridad 25/25. [Evidencia](evidence/2026-11-21-hosted-w6b.md). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
