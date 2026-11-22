@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gate PR fusionado (PR #44) y aplicado en alojado `lgobfwjdtdnbwcarnlil` (001–020). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR y PR2 fusionados (PR #44, #45) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–021). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -66,6 +66,15 @@
   `tests/pr/retrieval_smoke.sql`: 7 bloques PASS. Mide tamaños, punteros, que nada se pierde, la separación R3/R4, el volumen, 11 dominios con uno sensible y `about`. 5 mutaciones detectadas. Las pruebas W1–W5 se reescribieron para leer por niveles y, en la regresión histórica, corren después de la 020. Todo PASS en las dos cadenas.
 - [VERIFIED — CI PG17] [Run #44961958550](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44961958550): ambos jobs PASS con 001–020.
 - [VERIFIED — ALOJADO] **020 aplicada**; paridad 20/20; índice R1 en alojado de 2,017 caracteres (antes 13,700); prueba PR en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr.md).
+- [VERIFIED — LOCAL PG16] **Gate PR2:** `sql/021_adaptive_browse.sql`. Contenido:
+  - `foundation.browse(área, filtros, cursor, límite)`: filas si son pocas, grupos si son muchas, máximo dos niveles de filtro y luego páginas con cursor;
+  - registro `foundation.browse_source`;
+  - vistas sin texto crudo `event_brief` y `fact_brief`;
+  - nueva área `work.history`.
+
+  `tests/pr2/browse_smoke.sql`: 8 bloques PASS y 6 mutaciones detectadas. La prueba PR ahora espera 12 áreas, y el índice queda en 2,988 de 3,000 caracteres. La prueba de W4 se hizo independiente de los datos de otras pruebas (cuenta solo sus tareas de calendario). Las dos cadenas pasan.
+- [VERIFIED — CI PG17] [Run #44974572228](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44974572228): ambos jobs PASS con 001–021.
+- [VERIFIED — ALOJADO] **021 aplicada**; paridad 21/21; prueba PR2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr2.md).
 
 ## 2. Qué quedó a medias
 
@@ -80,11 +89,13 @@
 - Los claims anteriores a 017 no tienen `kind` y siguen apareciendo como hechos sin tipo.
 - La copia real a Google Calendar no se ha ejecutado: la cola y los recibos se probaron con IDs ficticios. Una prueba con un calendario real requiere autorización (son datos sintéticos en un calendario real).
 - El colchón de traslado es fijo (45 min); el cálculo por dirección espera a W6.
+- El índice R1 está al tope (12 áreas en la prueba ≈ 3,000 caracteres): el próximo dominio real requiere agrupar el R1 por dominio.
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
+0. **Gate PR3** (autorizado, DECISIONS X-01): consultado / no consultado en las respuestas; procedencia uniforme en las filas R3; mapa de afectación entre áreas; R1 agrupado por dominio. Rama nueva desde `main`.
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
