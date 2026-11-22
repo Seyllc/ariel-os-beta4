@@ -536,3 +536,17 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `bill_to_entity_id` liga la factura a una persona u organización de Identity;
   - el bloque «Billed To» se arma desde Identity (nombre, dirección, teléfono, correo) y queda **fijo** en la factura: un cambio posterior no altera las facturas emitidas.
 - [PROPOSED → implementado en 028] `office.suggest_bill_to(trabajo)` propone a quién facturar, con el motivo: primero quien coordina para la organización que administra la propiedad, luego la organización. El agente propone y el propietario confirma.
+
+### P4-01 — Reglas del propietario para los agentes, por capas (2026-11-22) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] El propietario quiere que sus reglas de comportamiento («cómo trabajar conmigo») las sigan todos los agentes. Los modos que usaba con GPT se conservan, pero **más abajo**, en su dominio: el modo terapeuta en Therapy y lo de trabajo al entrar en Work, o cuando algo es de trabajo (una captura).
+- [DECIDED — OWNER] Regla de capturas de Work:
+  - si **no fue el último** en responder, quiere ayuda para contestar: profesional, casual, corto, sin sonar formal;
+  - si **fue el último**, la captura es para informar (antecedente, plan, agenda): se registra en Work.
+- [VERIFIED — Beta 3, solo lectura] `personal.preferences` tiene 17 preferencias, entre ellas los modos (terapeuta, mentor, regulación rápida, foco, etc.), la regla de diagnóstico de reparar o reemplazar, la confirmación por escrito de acuerdos de trabajo, las advertencias de seguridad una sola vez y el formato apto para dictado y lectura en voz alta. Las personales y terapéuticas se migran **cuando existan esos dominios**.
+- [PROPOSED → implementado en 029] `foundation.owner_rule`, append-only y versionado:
+  - alcance `global` (viaja con R1) o un dominio (viaja con `index(dominio)`);
+  - solo un evento `owner_confirmation` puede escribir una regla;
+  - las reglas globales tienen un tope de 1,300 caracteres en total, y cada regla, de 240.
+- [PROPOSED → implementado en 029] `foundation.domain.open_when` dice cuándo abrir cada dominio. R0 indica que primero se lee el índice y se siguen sus reglas. `protocol_version` pasa a 5.
+- [PROPOSED] Los textos de las reglas son datos del propietario: se escriben en tiempo de ejecución, tras su aprobación, nunca en Git. Lo que no puede romperse se implementa como candado en la base, no como regla.

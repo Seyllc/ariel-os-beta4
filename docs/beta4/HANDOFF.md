@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a**, **O1**, **W6b**, **O3**, **O4** y **O5** fusionados (PR #44–#54) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–028). **W6b** (025, PR #50) aplicado: el piloto real W6 cubre work, identity y office (W6b-01). Paridad 25/25. [Evidencia](evidence/2026-11-21-hosted-w6b.md). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a**, **O1**, **W6b**, **O3**, **O4**, **O5** y **P4** fusionados (PR #44–#55) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–029). Las reglas del propietario para los agentes (P4-01) están cargadas: 12 globales en R1 y 4 de Work. [Evidencia P4](evidence/2026-11-22-hosted-p4.md). **W6b** (025, PR #50) aplicado: el piloto real W6 cubre work, identity y office (W6b-01). Paridad 25/25. [Evidencia](evidence/2026-11-21-hosted-w6b.md). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 

@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..028 then O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations
+    name: Fresh PG17 | apply 001..029 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -32,13 +32,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..028, no gaps, from a blank database
+      - name: Canonical migration chain 001..029, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "28" ]] || { echo "Expected 28 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "29" ]] || { echo "Expected 29 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -54,7 +54,8 @@ jobs:
             -v "$PWD:/workspace:ro" -w /workspace \
             postgres:17 psql -X -h 127.0.0.1 -U postgres \
               -d ariel_clean_from_zero -v ON_ERROR_STOP=1 \
-              "${args[@]}" -f tests/o5/bill_to_smoke.sql \
+              "${args[@]}" -f tests/p4/owner_rules_smoke.sql \
+              -f tests/o5/bill_to_smoke.sql \
               -f tests/o4/charges_rounding_smoke.sql \
               -f tests/o3/invoice_smoke.sql \
               -f tests/w6b/office_pilot_smoke.sql \
@@ -88,6 +89,7 @@ jobs:
           grep -F "O3 PASS" test-artifacts/*.log
           grep -F "O4 PASS" test-artifacts/*.log
           grep -F "O5 PASS" test-artifacts/*.log
+          grep -F "P4 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - name: Archive complete proof log
@@ -172,6 +174,8 @@ jobs:
               -f tests/o4/charges_rounding_smoke.sql \
               -f sql/028_office_bill_to.sql \
               -f tests/o5/bill_to_smoke.sql \
+              -f sql/029_owner_rules.sql \
+              -f tests/p4/owner_rules_smoke.sql \
               -f tests/pr2/browse_smoke.sql \
               -f tests/pr/retrieval_smoke.sql \
               -f tests/w1/multifact_bootstrap_smoke.sql \
@@ -198,6 +202,7 @@ jobs:
           grep -F "O3 PASS" test-artifacts/*.log
           grep -F "O4 PASS" test-artifacts/*.log
           grep -F "O5 PASS" test-artifacts/*.log
+          grep -F "P4 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence

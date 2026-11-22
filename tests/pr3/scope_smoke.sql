@@ -22,7 +22,7 @@ begin
     or exists(select 1 from foundation.capability c where not exists(
           select 1 from jsonb_array_elements(v_top->'domains') d
            where d.value->>'domain'=c.domain and d.value->'areas' ? c.area))
-    or length(v_top::text)>1500 then
+    or length(v_top::text)>3000 then
    raise exception 'PR3 FAIL: entry index %',left(v_top::text,300);
  end if;
  begin perform foundation.index('no_such'); raise exception 'PR3 FAIL: unknown domain';
