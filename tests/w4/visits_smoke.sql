@@ -1,6 +1,7 @@
 -- W4 acceptance (docs/beta4/WORK_V1.md): visits, deterministic admission,
 -- no overlapping confirmed visits (45 min travel buffer) and an idempotent
--- calendar outbox. Synthetic data only. Run after sql/018.
+-- calendar outbox. Synthetic data only. Run after sql/018. Counts only its own
+-- site's calendar tasks, so other tests' data does not interfere.
 do $w4$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c007';
@@ -89,13 +90,13 @@ begin
     or v_r.travel_buffer_minutes<>45
     or (select upper(slot) from work.visit_booking where visit_id=v_v1)<>'2026-12-01T12:45:00-06:00'::timestamptz
     or (select count(*) from work.claim where source_event_id=v_e2)<>1
-    or (select count(*) from work.calendar_queue())<>1 then
+    or (select count(*) from (select q.* from work.calendar_queue(200) q join work.visit_current c on c.visit_id=q.visit_id where c.site='Fictional Elm Yard') mine)<>1 then
    raise exception 'W4 FAIL: answered NEEDS_DATA';
  end if;
  raise notice 'W4 NEEDS_DATA PASS: no end -> question to the owner, revision held; answer -> CONFIRMED with 45 min buffer and one calendar task';
 
  -- Calendar outbox is idempotent.
- select task_id into v_task from work.calendar_queue();
+ select task_id into v_task from (select q.* from work.calendar_queue(200) q join work.visit_current c on c.visit_id=q.visit_id where c.site='Fictional Elm Yard') mine;
  perform foundation.submit_interpretation(v_e2,'fictional:w4:ten-am:2','Agent M (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: tenant confirms 10am; owner: two hours','job',j1,
      'visit',jsonb_build_object('key','v1','state','CONFIRMED','start','2026-12-01T10:00:00-06:00','end','2026-12-01T12:00:00-06:00'),
@@ -120,7 +121,7 @@ begin
  if v_r.receipt_status<>'RECORDED' then raise exception 'W4 FAIL: first DONE receipt'; end if;
  select receipt_status into v_r from work.record_calendar_receipt(v_task,'DONE','gcal-fict-1','primary',null,'Agent N');
  if v_r.receipt_status<>'DUPLICATE' then raise exception 'W4 FAIL: replayed DONE receipt'; end if;
- if exists(select 1 from work.calendar_queue())
+ if exists(select 1 from (select q.* from work.calendar_queue(200) q join work.visit_current c on c.visit_id=q.visit_id where c.site='Fictional Elm Yard') mine)
     or (select calendar_event_id from work.visit_current where visit_id=v_v1)<>'gcal-fict-1' then
    raise exception 'W4 FAIL: calendar receipt';
  end if;
@@ -183,7 +184,7 @@ begin
     or (select state from work.visit_current where visit_id=v_v2)<>'CONFIRMED'
     or exists(select 1 from foundation.confirmation_inbox('OPEN') c where c.event_id=v_e3)
     or (select count(*) from work.claim where source_event_id=v_e3)<>1
-    or (select count(*) from work.calendar_queue())<>1 then
+    or (select count(*) from (select q.* from work.calendar_queue(200) q join work.visit_current c on c.visit_id=q.visit_id where c.site='Fictional Elm Yard') mine)<>1 then
    raise exception 'W4 FAIL: conflict answered';
  end if;
  raise notice 'W4 CONFLICT PASS: 12:30 inside 12:00+45 min -> CONFLICT in the inbox, revision held, DB exclusion backs it; 13:00 accepted';

@@ -1,6 +1,6 @@
 -- Gate PR acceptance (FR-RETRIEVAL-01..08, B2-03): Progressive Retrieval R0-R4.
 -- Measures what an agent receives at each level. Synthetic data only.
--- Run after sql/020.
+-- Run after sql/021 (the browse areas of gate PR2 count among the areas).
 do $pr$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c009';
@@ -57,9 +57,15 @@ begin
  select array_agg(f.value #>> '{}') into v_reach
    from jsonb_array_elements(v_idx->'areas') x,
         jsonb_array_elements(coalesce(x.value->'r3','[]')||coalesce(x.value->'r4','[]')) f;
- foreach v_name in array array['foundation.event_list','foundation.confirmation_inbox','foundation.event_source',
-   'identity.proposal_inbox','work.pending_board','work.hypothesis_list','work.current_claims','work.job_list',
-   'work.job_timeline','work.visit_list','work.calendar_queue','work.time_mark_inbox','work.job_hours',
+ -- Lists of events, follow-ups, jobs and visits are reached through browse (PR2).
+ if (select count(*) from jsonb_array_elements(v_idx->'areas') x
+      where x.value->>'area' in ('foundation.events','work.facts','work.jobs','work.visits','work.history')
+        and x.value->'browse'='true'::jsonb)<>5 then
+   raise exception 'PR FAIL: a browsable area is not marked in the index';
+ end if;
+ foreach v_name in array array['foundation.confirmation_inbox','foundation.event_source',
+   'identity.proposal_inbox','work.hypothesis_list','work.current_claims','work.history',
+   'work.job_timeline','work.calendar_queue','work.time_mark_inbox','work.job_hours',
    'work.company_hours','work.operational_receipts'] loop
    if not v_name=any(v_reach) then
      raise exception 'PR FAIL: % not reachable from the index',v_name;
@@ -116,12 +122,12 @@ begin
    ('health.records','health',110,'SENSITIVE','Health notes.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'work.about(uuid)','{"x":1}');
    v_idx:=foundation.index();
    v_a:=(select x.value from jsonb_array_elements(v_idx->'areas') x where x.value->>'area'='health.records');
-   if length(v_idx::text)>3000 or jsonb_array_length(v_idx->'areas')<>11
+   if length(v_idx::text)>3000 or jsonb_array_length(v_idx->'areas')<>12
       or v_a->>'n'<>'on request' or v_a ? 'r3' or v_a ? 'r4'
       or foundation.about(v_unit)#>>'{about,health.records}'<>'on request' then
-     raise exception 'PR FAIL: 11 areas (% chars) or sensitive area exposed',length(v_idx::text);
+     raise exception 'PR FAIL: 12 areas (% chars) or sensitive area exposed',length(v_idx::text);
    end if;
-   raise notice 'PR DOMAINS PASS: 11 areas (one SENSITIVE) -> index % chars; the sensitive one shows no counts or pointers',length(v_idx::text);
+   raise notice 'PR DOMAINS PASS: 12 areas (one SENSITIVE) -> index % chars; the sensitive one shows no counts or pointers',length(v_idx::text);
    raise exception 'PR_ROLLBACK_DOMAINS';
  exception when others then
    if sqlerrm<>'PR_ROLLBACK_DOMAINS' then raise; end if;

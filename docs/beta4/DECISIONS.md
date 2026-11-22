@@ -300,3 +300,29 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `about(unidad)`: 346 caracteres.
 - [PROPOSED] **Límite conocido:** unos 180 caracteres por área. Pasadas unas 12 áreas, el índice tendrá que agruparse por dominio (R1 por dominio y luego por área) para seguir bajo 3,000. Fuera de alcance por ahora: permisos por agente y búsqueda semántica.
 
+### PR2-01 — R3 adaptativo dentro de cada área (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] Luz verde (20:00 CST) para que la carga dentro del dominio siga siendo paulatina: un índice de lo que contiene, por dirección o por fecha, sin cargarlo todo.
+- [VERIFIED] Hallazgo previo: `work.job_list()` no tenía límite y devolvía todas las columnas. Con 200 trabajos eran unos 50,000 caracteres en una llamada.
+- [PROPOSED → implementado en 021] `foundation.browse(área, filtros, cursor, límite)`, una sola llamada que se adapta a cuánto hay:
+  - **pocas filas** (≤ 15 por defecto): filas compactas;
+  - **muchas**: grupos con conteo por la primera dimensión que realmente divide (propiedad → unidad, estado, mes, día…);
+  - **después de dos niveles de filtro**: páginas con cursor.
+- [PROPOSED → implementado en 021] Detalles:
+  - Las dimensiones que no dividen (un solo valor) se saltan.
+  - Los grupos tienen un tope de 30.
+  - Un JSON null quita un filtro por defecto («solo abiertos»).
+- [PROPOSED → implementado en 021] Formato compacto:
+  - los nombres de columna van una sola vez en `cols`;
+  - las columnas que fija un filtro no se repiten en cada fila;
+  - nunca hay texto crudo (las vistas de referencia `event_brief` y `fact_brief` no lo tienen; eso es R4).
+- [PROPOSED → implementado en 021] Cada área declara en `foundation.browse_source` qué se puede explorar (vista, columnas, dimensiones, filtros por defecto). Un dominio futuro agrega una fila, no una función.
+  - Áreas registradas: `foundation.events`, `work.facts` (pendientes), `work.jobs`, `work.visits` y `work.history` (nueva área: hechos por lugar y fecha).
+  - El índice R1 marca `"browse":true` y la respuesta de `browse` dice sus dimensiones.
+  - Las listas que `browse` cubre salen de los punteros R1, pero siguen existiendo.
+- [VERIFIED — LOCAL] **Corrección de una estimación del agente:** había dicho que unas 25 filas eran unos 2,500 caracteres; medido, con el formato de objeto eran unos 280 caracteres por fila. Con el formato de columnas:
+  - una página llena de 15 filas: unos 2,300 caracteres;
+  - 45 trabajos agrupados por propiedad: 392 caracteres.
+- [VERIFIED — LOCAL] **El índice R1 llega al tope:** 7 áreas reales más 5 de prueba dan 12 áreas y 2,988 caracteres, de un tope de 3,000. El próximo dominio real (Office, Finance…) requerirá **agrupar el R1 por dominio** antes de registrarse.
+- [PROPOSED] Los umbrales (15 filas, 30 grupos, 2 niveles de filtro) son un punto de partida razonable, no un óptimo medido; se afinan con datos reales (W6).
+
