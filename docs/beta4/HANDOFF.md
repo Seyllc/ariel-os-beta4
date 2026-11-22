@@ -98,6 +98,7 @@
 
   `tests/w6/pilot_gate_smoke.sql`: 7 bloques PASS. Todas las pruebas anteriores PASS en ambos órdenes de CI. 7 de 7 mutaciones detectadas.
 - [VERIFIED — CI PG17] [Run #44982568563](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44982568563): ambos jobs PASS con 001–023.
+- [VERIFIED — LOCAL PG16] **O1:** `sql/024_office_cases_documents.sql` (DECISIONS O1-01): núcleo de Office. `tests/o1/office_smoke.sql`: 7 bloques PASS; todas las pruebas anteriores PASS en ambos órdenes de CI; 10 de 10 mutaciones detectadas. **NO VERIFICADO:** CI PG17 de la rama y aplicación de la 024 en alojado.
 - [VERIFIED — ALOJADO] **023 aplicada**; paridad 23/23; prueba W6 en alojado PASS con reversión por centinela y cero residuos; piloto W6 abierto. [Evidencia](evidence/2026-11-21-hosted-w6a.md).
 
 ## 2. Qué quedó a medias

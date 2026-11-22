@@ -122,14 +122,14 @@ begin
  -- stays small; SENSITIVE shows no counts.
  begin
    insert into foundation.domain(domain,sort_order,purpose) values
-   ('office',70,'Invoices and quotes for the client companies.'),
+   ('travel',70,'Trips, bookings and itineraries.'),
    ('finance',80,'Payments received and pending; reconciliation.'),
    ('communication',90,'Messages to tenants and managers; commitments made.'),
    ('personal',100,'Personal agenda and reminders outside work.');
    insert into foundation.domain(domain,sort_order,sensitivity,purpose) values
    ('health',110,'SENSITIVE','On request.');
    insert into foundation.capability(area,domain,sort_order,purpose,counter,list_fns,detail_fns,contract) values
-   ('office.invoices','office',70,'Invoices and quotes for the client companies; what is sent or overdue.','work.count_jobs()',array['work.job_list(text,text,text)','work.find_job(text,text)']::regprocedure[],array['work.job_timeline(uuid)']::regprocedure[],'{"x":1}'),
+   ('travel.trips','travel',70,'Invoices and quotes for the client companies; what is sent or overdue.','work.count_jobs()',array['work.job_list(text,text,text)','work.find_job(text,text)']::regprocedure[],array['work.job_timeline(uuid)']::regprocedure[],'{"x":1}'),
    ('finance.payments','finance',80,'Payments received and pending; reconciliation against invoices.','work.count_hours()',array['work.time_mark_inbox(integer)','work.job_hours(uuid)']::regprocedure[],'{}','{"x":1}'),
    ('communication.messages','communication',90,'Drafts and messages sent to tenants and managers; commitments made.','work.count_visits()',array['work.visit_list(text,timestamp with time zone,timestamp with time zone)','work.calendar_queue(integer)']::regprocedure[],'{}','{"x":1}'),
    ('personal.agenda','personal',100,'Personal agenda and reminders outside work.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'{}','{"x":1}');
@@ -138,24 +138,24 @@ begin
    v_top:=foundation.index();
    v_idx:=pg_temp.areas_index();
    v_a:=(select x.value from jsonb_array_elements(v_idx->'areas') x where x.value->>'area'='health.records');
-   if length(v_top::text)>3000 or jsonb_array_length(v_idx->'areas')<>12
-      or jsonb_array_length(v_top->'domains')<>8
+   if length(v_top::text)>3000 or jsonb_array_length(v_idx->'areas')<>(select count(*) from foundation.capability)
+      or jsonb_array_length(v_top->'domains')<>(select count(*) from foundation.domain)
       or (select x.value->'areas' from jsonb_array_elements(v_top->'domains') x where x.value->>'domain'='health')<>'"on request"'
       or foundation.index('health')->'not_consulted'<>'["health.records"]'
       or exists(select 1 from foundation.domain d where length(foundation.index(d.domain)::text)>3000)
       or v_a->>'n'<>'on request' or v_a ? 'r3' or v_a ? 'r4'
       or foundation.about(v_unit)#>>'{about,health.records}'<>'on request' then
-     raise exception 'PR FAIL: 12 areas (% chars) or sensitive area exposed',length(v_idx::text);
+     raise exception 'PR FAIL: five more domains (% chars) or sensitive area exposed',length(v_idx::text);
    end if;
-   raise notice 'PR DOMAINS PASS: 12 areas (one SENSITIVE) -> entry index % chars; the sensitive one shows no counts or pointers',length(v_top::text);
+   raise notice 'PR DOMAINS PASS: five more domains (one SENSITIVE) -> entry index % chars; the sensitive one shows no counts or pointers',length(v_top::text);
    raise exception 'PR_ROLLBACK_DOMAINS';
  exception when others then
    if sqlerrm<>'PR_ROLLBACK_DOMAINS' then raise; end if;
  end;
- if exists(select 1 from foundation.capability where domain in ('office','finance','communication','personal','health')) then
+ if exists(select 1 from foundation.capability where domain in ('travel','finance','communication','personal','health')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
- if exists(select 1 from foundation.domain where domain in ('office','finance','communication','personal','health')) then
+ if exists(select 1 from foundation.domain where domain in ('travel','finance','communication','personal','health')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
 

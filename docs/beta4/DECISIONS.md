@@ -392,3 +392,24 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `identity.entity.synthetic` deja de afirmarse en filas nuevas (NULL): una entidad la comparten evidencias reales y ficticias, y su origen está en sus eventos.
 - [OPEN] Siguientes gates de W6: almacenamiento privado (fotos de diagnóstico), direcciones y traslado, extracción confiable de capturas.
 
+### O1-01 — Núcleo de Office: expedientes y documentos (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 🟢 para O1 (23:17 CST).
+- [PROPOSED → implementado en 024] Esquema `office`, append-only; cada escritura nombra su evento fuente:
+  - expediente (`office.cases`) con estado `OPEN`/`WAITING` (con motivo)/`CLOSED`/`CANCELLED`;
+  - documento, enlazado a varios expedientes sin duplicarse;
+  - versión = su contenido (sha256): el mismo archivo otra vez es la misma versión;
+  - hitos `PREPARED` → `SUBMITTED` → `RESOLVED` (con resultado);
+  - requisitos y plazos.
+- [PROPOSED → implementado en 024] Reglas:
+  - Presentar exige una versión preparada; resolver exige una presentación y un resultado.
+  - Un requisito abierto impide cerrar el expediente, y cerrarlo exige otra evidencia.
+  - Un expediente cerrado no se reabre.
+- [PROPOSED → implementado en 024] Los expedientes `LEGAL` y `GOVERNMENT` son sensibles por defecto: se cuentan, nunca se listan.
+- [PROPOSED → implementado en 024] **Evidencia:** solo eventos sintéticos, o de un piloto que incluya `office`. El piloto W6 (work + identity) **no** escribe en Office: los datos reales de Office requieren una autorización aparte.
+- [PROPOSED → implementado en 024] Registro:
+  - dominio `office` en R1 y área `office.cases`;
+  - `browse` con procedencia;
+  - efectos `work.jobs → office.cases` y `work.hours → office.cases`, preparando O3 y la regla O-03.
+- [OPEN] Siguientes gates: O2 (archivo en Drive), O3 (factura desde Work con el tarifario O-02 y la regla O-03).
+
