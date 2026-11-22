@@ -116,7 +116,7 @@
 - El colchón de traslado es fijo (45 min); el cálculo por dirección espera a W6.
 - `confirmed` en la procedencia todavía no se asigna (PR3-01); las visitas admitidas por respuesta del propietario figuran como `reported`.
 - `about()` lista todas las áreas en su alcance; con muchos dominios convendrá resumirlo por dominio.
-- **Riesgo conocido con datos reales:** todavía no existe el gateway de agentes (P-E2E-03b). Cualquiera con acceso al proyecto Supabase (el conector MCP) lee y escribe todo. Las tablas están revocadas para `anon`/`authenticated`, así que la API pública no las expone.
+- **Riesgo aceptado** (P-E2E-03b-R1): el gateway por agente quedó pospuesto por decisión del propietario. Cualquiera con acceso al proyecto Supabase (el conector MCP) lee y escribe todo. Las tablas están revocadas para `anon`/`authenticated`, así que la API pública no las expone.
 - Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
 
 ## 3. Siguiente paso exacto
@@ -124,6 +124,7 @@
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
 0. Uso real: el propietario manda capturas de Work; el agente las captura con `{"pilot":"W6"}` (captura de pantalla: texto en `raw_text`, `image_sha256` en el payload). Observar con datos reales los umbrales de `browse` y las preguntas a la bandeja.
-1. Siguientes gates de W6 (cada uno con aprobación): direcciones y traslado; almacenamiento privado de fotos; extracción confiable de capturas; gateway de agentes (P-E2E-03b).
+1. Revisión del propietario de [OFFICE_V1](OFFICE_V1.md) (Office: expediente + documento; archivos en Drive con registro en la base) y sus preguntas abiertas. Después, gate O1.
+2. Otros gates de W6, cada uno con aprobación: direcciones y traslado, y extracción confiable de capturas. El gateway por agente está pospuesto (P-E2E-03b-R1).
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
