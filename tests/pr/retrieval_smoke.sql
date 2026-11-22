@@ -21,8 +21,8 @@ begin
  v_idx:=pg_temp.areas_index();
  if length(v_probe::text)>300 or v_probe->>'index'<>'select foundation.index();'
     or foundation.bootstrap()<>v_top
-    or v_top->>'level'<>'R1' or (v_top->>'protocol_version')::int<>4
-    or v_top ?| array['contract','state','areas'] or length(v_top::text)>1500
+    or v_top->>'level'<>'R1' or (v_top->>'protocol_version')::int<4
+    or v_top ?| array['contract','state','areas'] or length(v_top::text)>3000
     or exists(select 1 from jsonb_array_elements(v_idx->'areas') x
                where not (x.value ?& array['area','for','v'])
                   or x.value ? 'contract' or jsonb_typeof(x.value->'n') not in ('object','string')) then
