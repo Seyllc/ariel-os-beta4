@@ -326,3 +326,21 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [VERIFIED — LOCAL] **El índice R1 llega al tope:** 7 áreas reales más 5 de prueba dan 12 áreas y 2,988 caracteres, de un tope de 3,000. El próximo dominio real (Office, Finance…) requerirá **agrupar el R1 por dominio** antes de registrarse.
 - [PROPOSED] Los umbrales (15 filas, 30 grupos, 2 niveles de filtro) son un punto de partida razonable, no un óptimo medido; se afinan con datos reales (W6).
 
+### X-01 — Capa transversal futura: Context Engine (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] El propietario compartió una propuesta de ChatGPT (Context Engine: Retrieval Planning + Relevance Discovery, Context Pack con procedencia, «no encontré» frente a «no consulté»). Acordó:
+  - la mayoría ya existe con otros nombres (catálogo de capacidades, R0–R4, `browse`);
+  - **el motor transversal de descubrimiento espera hasta que exista al menos un segundo dominio real**, porque sin otro dominio no se puede probar;
+  - **todo lo que se desarrolle en Work debe contemplar que habrá una o dos capas transversales** que atraviesen todos los dominios.
+- [DECIDED — OWNER] Luz verde para el gate PR3, la parte barata y ya útil:
+  - las respuestas dicen qué áreas se consultaron y cuáles no (para no confundir «no hay» con «no se miró»);
+  - procedencia uniforme en las filas: origen, fecha, certeza y referencia;
+  - mapa declarado de «esta área puede afectar a esta otra»;
+  - agrupar el R1 por dominio, que ya está en su tope.
+- [PROPOSED] Restricciones para Work desde ahora, derivadas de X-01:
+  - toda fila nueva lleva origen y fecha;
+  - toda área nueva se registra en `capability`/`browse_source`;
+  - ningún dominio depende del motor transversal para funcionar;
+  - el descubrimiento lo hace el modelo con un presupuesto medible; la base da el terreno (grafo, `about`, mapa de afectación).
+- [PROPOSED] Nombres: los niveles R0–R4 significan **costo de carga**. Las categorías de ChatGPT (actual, relaciones, historia, fuentes) caben dentro de ellos. El contrato de escritura (`contract`) no es un nivel de recuperación: se documentará como «manual de escritura».
+
