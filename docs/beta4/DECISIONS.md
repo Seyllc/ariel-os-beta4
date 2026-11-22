@@ -482,3 +482,23 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - sin esa constancia, la fila del piloto no cambia;
   - cerrar el piloto sigue siendo el interruptor de apagado.
 - [PROPOSED → implementado en 025] Hay una sola marca para todo dato real: `{"pilot":"W6"}`. W6 cubre ahora `work`, `identity` y `office`. Los expedientes legales y de gobierno siguen siendo sensibles por defecto.
+
+### O3-01 — Factura desde Work (2026-11-21) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 🟢 para O3 (23:36 CST).
+- [PROPOSED → implementado en 026] **Tarifario** `office.rate` (append-only), con las seis tarifas de O-02:
+  - un agente nunca escribe la tarifa de una línea de mano de obra;
+  - vigencia: **desde el 2026-11-21**, la fecha de la decisión. Un trabajo anterior no tiene tarifa y genera una pregunta, nunca una suposición.
+- [PROPOSED → implementado en 026] **Horas desde Work.** Las líneas de mano de obra reparten exactamente los minutos confirmados del trabajo (`work.job_hours`), sin redondeo (W5-01).
+  - Una marca sin confirmar o una visita incompleta detiene el borrador y dice por qué.
+  - Office lee Work; nunca lo cambia.
+- [PROPOSED → implementado en 026] Facturas:
+  - materiales en líneas aparte, con recibo opcional como documento de Office;
+  - una factura por trabajo;
+  - numeración `INV-<5 dígitos>-<lugar>`, que continúa en 101 (la última real era INV-00099, y INV-00100 es un borrador vacío en invoicer.ai).
+- [PROPOSED → implementado en 026] **Regla O-03.** `office.release_invoice` exige el trabajo en `DONE`, o una anulación del propietario, que debe ser un evento `owner_confirmation` y llevar motivo. Sin liberación no hay hito `SUBMITTED`, ni siquiera por la vía genérica. `office.invoice_status` muestra cada factura como HELD / READY / RELEASED.
+- [PROPOSED → implementado en 026] **PDF:** `office.invoice_payload()` da el JSON que dibuja `tools/office/invoice_pdf.py`, con el diseño del cliente. El bloque del emisor se guarda en tiempo de ejecución (`office.set_issuer`), nunca en Git.
+- [OPEN] Pendientes:
+  - envío como borrador de Gmail con el PDF adjunto (lo hace el agente; el propietario envía);
+  - O2, para archivar el PDF y los recibos en Drive;
+  - mientras se use invoicer.ai en paralelo, la numeración puede chocar: hay que decidir el corte.
