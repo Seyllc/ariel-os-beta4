@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR y PR2 fusionados (PR #44, #45) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–021). Rama `pr3/provenance-consulted`: gate PR3 (022) implementado, pendiente de CI, aprobación y alojado. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2 y PR3 fusionados (PR #44, #45, #46) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–022). Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -85,7 +85,8 @@
 
   `tests/pr3/scope_smoke.sql`: 5 bloques PASS. Todas las pruebas anteriores, adaptadas a `index(dominio)`, PASS en ambos órdenes de CI. 8 de 9 mutaciones detectadas. La que no se detecta («plegar también la llave o el orden») es equivalente: llave y orden nunca se repiten en una página.
   - Se corrigió una prueba frágil de PR: buscaba «555» en todo el JSON, incluido un UUID aleatorio.
-- **NO VERIFICADO:** CI PG17 de la rama PR3 y aplicación de la 022 en alojado.
+- [VERIFIED — CI PG17] [Run #44976980093](https://github.com/Seyllc/ariel-os-beta4/actions/runs/44976980093): ambos jobs PASS con 001–022.
+- [VERIFIED — ALOJADO] **022 aplicada**; paridad 22/22; pruebas PR3 y PR2 en alojado PASS con reversión por centinela y cero residuos. [Evidencia](evidence/2026-11-21-hosted-pr3.md).
 
 ## 2. Qué quedó a medias
 
@@ -108,6 +109,6 @@
 
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. PR de PR3 → CI PG17 → aprobación del propietario → aplicar 022 en alojado → paridad 22/22 → pruebas PR3 y PR2 con reversión por centinela → evidencia → fusionar.
+0. Progressive Retrieval cerrado para Work (PR, PR2, PR3). El motor transversal espera a un segundo dominio real (X-01).
 3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
 4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
