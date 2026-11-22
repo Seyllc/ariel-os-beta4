@@ -82,7 +82,7 @@ Si en el futuro el propietario obtiene acceso directo a la plataforma o a sus co
 
 1. ~~¿La compañía se liga a la propiedad o al trabajo?~~ **Resuelta (propietario, 2026-11-20):** hoy trabaja prácticamente con una sola compañía. Diseño: la compañía se guarda en cada **trabajo**, con un valor por defecto tomado del sitio, para no obligar a capturarla. Si vuelven a ser dos, no hace falta migrar.
 2. ~~¿Colchón de traslado fijo al inicio hasta que existan direcciones reales?~~ **Resuelta (propietario, 2026-11-21):** 45 min por defecto, ajustable por visita. Sin hora de fin, se pregunta siempre (W4-01).
-3. ¿Una captura debe guardarse como imagen (almacenamiento privado) o basta con el texto extraído más su hash? Afecta a W6.
+3. ~~¿Una captura debe guardarse como imagen o basta con el texto extraído más su hash?~~ **Resuelta (propietario, 2026-11-21):** texto + hash, sin imagen (W6a-01).
 4. ¿Qué estados de trabajo usas realmente? Los de la tabla son una propuesta.
 5. ~~Instrucciones de acceso~~ **Resuelta (propietario, 2026-11-20, revisada):** se guardan normalmente. Usan lockbox y los códigos se cambian seguido, así que guardarlos no representa un riesgo relevante. Diseño: el acceso es un hecho de la unidad o de la visita (tipo: lockbox, llave dejada, inquilino presente; detalle: código o lugar), **fechado y con procedencia**. Un código nuevo **reemplaza** al anterior en la vista actual sin borrar el historial. Sin tabla purgable ni redacción de `raw_text`.
 6. Fotos como evidencia de diagnóstico: entran con el almacenamiento privado de W6. Antes de eso, solo se guarda la descripción.
