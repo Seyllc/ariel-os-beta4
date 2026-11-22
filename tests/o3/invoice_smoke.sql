@@ -14,17 +14,17 @@ begin
  ja:=jsonb_build_object('system','portal','ref','o3-1','title','Sink and cabinet','site','Fictional Elm Court','unit','4B');
  perform foundation.submit_interpretation(v_e,'fictional:o3:job1:1','Agent I (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: job 1','job',ja||'{"state":{"state":"IN_PROGRESS"}}',
-     'visit',jsonb_build_object('key','v1','state','DONE','start','2026-12-03T09:00:00-06:00','end','2026-12-03T11:30:00-06:00'),
+     'visit',jsonb_build_object('key','v1','state','DONE','start','2027-04-03T09:00:00-06:00','end','2027-04-03T11:30:00-06:00'),
      'time_marks',jsonb_build_array(
-       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2026-12-03T09:00:00-06:00','origin','STATED'),
-       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2026-12-03T11:30:00-06:00','origin','STATED'))));
+       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2027-04-03T09:00:00-06:00','origin','STATED'),
+       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2027-04-03T11:30:00-06:00','origin','STATED'))));
  select job_id into v_job from work.job_current where system='portal' and ref='o3-1';
  select counted_minutes into v_before from work.job_hours(v_job);
  if v_before<>150 then raise exception 'O3 FAIL: setup hours %',v_before; end if;
 
  -- 1. The rate card is the owner's decision; append-only.
- if office.rate_on('hvac','2026-12-03')<>50 or office.rate_on('plumbing','2026-12-03')<>45
-    or office.rate_on('general','2026-12-03')<>35 or (select count(*) from office.rate)<>6 then
+ if office.rate_on('hvac','2027-04-03')<>50 or office.rate_on('plumbing','2027-04-03')<>45
+    or office.rate_on('general','2027-04-03')<>35 or (select count(*) from office.rate)<>6 then
    raise exception 'O3 FAIL: rate card';
  end if;
  begin perform office.rate_on('hvac','2026-10-01'); raise exception 'O3 FAIL: rate guessed before the card';
@@ -73,10 +73,10 @@ begin
  perform foundation.submit_interpretation(v_e2,'fictional:o3:job2:1','Agent I (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: job 2',
      'job',jsonb_build_object('system','portal','ref','o3-2','title','Outlet','site','Fictional Elm Court','unit','4B','state','{"state":"DONE"}'::jsonb),
-     'visit',jsonb_build_object('key','v1','state','DONE','start','2026-12-04T10:00:00-06:00','end','2026-12-04T12:30:00-06:00'),
+     'visit',jsonb_build_object('key','v1','state','DONE','start','2027-04-04T10:00:00-06:00','end','2027-04-04T12:30:00-06:00'),
      'time_marks',jsonb_build_array(
-       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2026-12-04T10:05:00-06:00','origin','MESSAGE_TIME','basis','"here"'),
-       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2026-12-04T12:10:00-06:00','origin','MESSAGE_TIME','basis','"done"'))));
+       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2027-04-04T10:05:00-06:00','origin','MESSAGE_TIME','basis','"here"'),
+       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2027-04-04T12:10:00-06:00','origin','MESSAGE_TIME','basis','"done"'))));
  select job_id into v_job2 from work.job_current where system='portal' and ref='o3-2';
  -- An earlier visit of the same job has stated (counted) hours: 60 minutes.
  select event_id into v_e2 from foundation.capture_event_internal('o3-chat','fictional:o3:job2-v0',
@@ -84,10 +84,10 @@ begin
  perform foundation.submit_interpretation(v_e2,'fictional:o3:job2-v0:1','Agent I (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: job 2 first visit',
      'job',jsonb_build_object('system','portal','ref','o3-2','site','Fictional Elm Court','unit','4B'),
-     'visit',jsonb_build_object('key','v0','state','DONE','start','2026-12-02T08:00:00-06:00','end','2026-12-02T09:00:00-06:00'),
+     'visit',jsonb_build_object('key','v0','state','DONE','start','2027-04-02T08:00:00-06:00','end','2027-04-02T09:00:00-06:00'),
      'time_marks',jsonb_build_array(
-       jsonb_build_object('visit_key','v0','kind','ARRIVAL','at','2026-12-02T08:00:00-06:00','origin','STATED'),
-       jsonb_build_object('visit_key','v0','kind','DEPARTURE','at','2026-12-02T09:00:00-06:00','origin','STATED'))));
+       jsonb_build_object('visit_key','v0','kind','ARRIVAL','at','2027-04-02T08:00:00-06:00','origin','STATED'),
+       jsonb_build_object('visit_key','v0','kind','DEPARTURE','at','2027-04-02T09:00:00-06:00','origin','STATED'))));
  if (select counted_minutes from work.job_hours(v_job2))<>60 then raise exception 'O3 FAIL: job 2 setup'; end if;
  -- Labor matches the 60 counted minutes, but another visit still waits: refused.
  begin perform office.draft_invoice(v_job2,'fictional-invoice-o3-2','x',array['x'],
@@ -109,7 +109,7 @@ begin
  select case_id into v_case from office.invoice where id=v_inv;
  perform office.link_document(v_case,v_doc,'invoice',v_e);
  perform office.add_version(v_doc,repeat('e',64),'INV-00101.pdf','application/pdf','APPROVED',v_e);
- perform office.record_milestone(v_case,'PREPARED','2026-12-05T10:00:00-06:00',v_e,v_doc,1);
+ perform office.record_milestone(v_case,'PREPARED','2027-04-05T10:00:00-06:00',v_e,v_doc,1);
  if (select status from office.invoice_status where invoice_id=v_inv)<>'HELD'
     or (foundation.index('office')#>>'{areas,0,n,invoices_held}')::int<1 then
    raise exception 'O3 FAIL: held invoice not visible';
@@ -118,7 +118,7 @@ begin
  exception when sqlstate '22023' then null; end;
  begin perform office.release_invoice(v_inv,v_e,'agent says so'); raise exception 'O3 FAIL: override without the owner';
  exception when sqlstate '22023' then null; end;
- begin perform office.record_milestone(v_case,'SUBMITTED','2026-12-05T11:00:00-06:00',v_e,v_doc,1);
+ begin perform office.record_milestone(v_case,'SUBMITTED','2027-04-05T11:00:00-06:00',v_e,v_doc,1);
    raise exception 'O3 FAIL: sent before release';
  exception when sqlstate '22023' then null; end;
  select event_id into v_e from foundation.capture_event_internal('o3-chat','fictional:o3:job1-done',
@@ -128,7 +128,7 @@ begin
  if office.release_invoice(v_inv,v_e)<>'JOB_DONE' or office.release_invoice(v_inv,v_e)<>'DUPLICATE' then
    raise exception 'O3 FAIL: release after DONE';
  end if;
- perform office.record_milestone(v_case,'SUBMITTED','2026-12-05T11:00:00-06:00',v_e,v_doc,1,null,'Gmail draft sent by the owner');
+ perform office.record_milestone(v_case,'SUBMITTED','2027-04-05T11:00:00-06:00',v_e,v_doc,1,null,'Gmail draft sent by the owner');
  if (select status||'/'||last_milestone from office.invoice_status where invoice_id=v_inv)<>'RELEASED/SUBMITTED' then
    raise exception 'O3 FAIL: status after sending';
  end if;
@@ -138,10 +138,10 @@ begin
  perform foundation.submit_interpretation(v_e2,'fictional:o3:job3:1','Agent I (unverified)',
    jsonb_build_object('domain','work','summary','SYNTHETIC: job 3',
      'job',jsonb_build_object('system','portal','ref','o3-3','title','Fence','site','Fictional Elm Court','unit','4B','state','{"state":"WAITING","reason":"tenant blocked access"}'::jsonb),
-     'visit',jsonb_build_object('key','v1','state','DONE','start','2026-12-06T08:00:00-06:00','end','2026-12-06T09:00:00-06:00'),
+     'visit',jsonb_build_object('key','v1','state','DONE','start','2027-04-06T08:00:00-06:00','end','2027-04-06T09:00:00-06:00'),
      'time_marks',jsonb_build_array(
-       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2026-12-06T08:00:00-06:00','origin','STATED'),
-       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2026-12-06T09:00:00-06:00','origin','STATED'))));
+       jsonb_build_object('visit_key','v1','kind','ARRIVAL','at','2027-04-06T08:00:00-06:00','origin','STATED'),
+       jsonb_build_object('visit_key','v1','kind','DEPARTURE','at','2027-04-06T09:00:00-06:00','origin','STATED'))));
  select job_id into v_job3 from work.job_current where system='portal' and ref='o3-3';
  v_inv3:=office.draft_invoice(v_job3,'fictional-invoice-o3-3','300 Fictional Elm',array['Fictional Manager'],
    '[{"work_type":"general","minutes":60,"title":"Fence repair, stage 1"}]',v_e2);
