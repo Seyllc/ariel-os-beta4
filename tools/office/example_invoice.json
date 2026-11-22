@@ -1,0 +1,9 @@
+{"title":"100 FICTIONAL LN",
+ "issuer":{"name":"Fictional Contractor","lines":["1 Example St","Suite A","Austin, Texas, 78701, United States","5550000000","contractor@example.test"]},
+ "billed_to":["Fictional Manager","2 Example Rd","Austin, Texas","78701","United States","5550000001","manager@example.test"],
+ "date_issued":"December 1, 2026","due_date":"December 31, 2026","number":"INV-00100-100 Fictional Ln","reference":"Kitchen sink leak",
+ "items":[{"title":"Plumbing Repair Service (Labor x hour)","description":"Replaced the P-trap and supply lines under the kitchen sink. Tested for leaks.","rate":45,"qty":2.5},
+          {"title":"Materials & Supplies","description":"P-trap, two supply lines, plumber's tape.","rate":38.4,"qty":1}],
+ "payments":[],
+ "notes":["Prices reflect labor, experience, tools, and warranty on workmanship."],
+ "attachments":[{"name":"receipt_hardware_store.jpg","url":"https://example.invalid/receipt"}]}

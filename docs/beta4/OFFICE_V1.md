@@ -55,7 +55,20 @@ Office prepara una factura desde las horas de Work, pero no las cambia. Tampoco 
 - es frecuente y de bajo riesgo;
 - **lee las horas de Work sin apropiarse de ellas**. Es la primera prueba de un dominio consultando a otro: lo que hace falta para diseñar la capa transversal (X-01) con datos y no en abstracto.
 
-Lo que falta para eso: tarifa (fija o por hora), periodo, a qué compañía se factura, numeración y quién aprueba antes de emitir.
+[DECIDED — OWNER, 2026-11-21] Casi todas las facturas van a la compañía cliente principal. Desde que aumentó el flujo de trabajo, se cobra **por horas**; antes era por proyecto. Hoy se emiten en un servicio de pago (invoicer.ai), y el propietario quiere reproducir el mismo diseño para no romper la continuidad con el cliente y dejar de pagar ese servicio.
+
+[VERIFIED — factura real y correo, solo lectura]
+- Una factura por propiedad. El título es la dirección y el número es consecutivo más la dirección: `INV-000NN-<dirección>`.
+- Líneas con título y descripción, tarifa y cantidad; los materiales van en una línea aparte.
+- Notas, y adjuntos como enlaces.
+- El cliente pidió corregir la dirección de una factura y pidió los recibos de materiales con cada factura.
+
+[PROPOSED] El cliente parece llenar su sistema con lo que viene en el PDF, pero no está verificado. Por eso el generador (`tools/office/invoice_pdf.py`) reproduce la posición **y el orden del texto** del PDF de referencia: `pdftotext -layout` y `-raw` dan resultados idénticos.
+
+Pendientes de esta parte:
+- correo de envío (hoy sale de invoicer.ai);
+- tarifas por tipo de trabajo;
+- enlaces de adjuntos (hoy apuntan a invoicer.ai; con O2 apuntarían a Drive).
 
 ## 5. Sensibilidad
 
