@@ -1,5 +1,5 @@
 -- Canonical clean-build migration 030 / Ariel OS Beta 4.
--- Gate F1, Finance minimum (owner 2026-11-23/24, prompt 2026-11-24 030-032):
+-- Gate FN1, Finance minimum (owner 2026-11-23/24, prompt 2026-11-24 030-032):
 -- money received, applied to Office invoices.
 --   * Domain rule: Office never takes a payment for granted. A payment exists
 --     only when Finance records it with its evidence event (and, optionally,
