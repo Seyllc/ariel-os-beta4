@@ -52,13 +52,22 @@ begin
    raise exception 'FN1 FAIL: setup balances';
  end if;
 
- -- Evidence: a real (pilot) event cannot write Finance while no pilot covers it.
+ -- Evidence: a real (pilot) event writes Finance only while its pilot covers finance (033 widens W6).
  select event_id into v_real from foundation.capture_event_internal('fn1-chat','fictional:fn1:pilot-event',
-   'pilot marker, finance not covered','{"pilot":"W6"}'::jsonb,null,v_agent);
- begin perform finance.record_payment('Fictional Payer A',70,v_today,v_real);
-   raise exception 'FN1 FAIL: pilot event wrote finance';
- exception when sqlstate '22023' then null; end;
- raise notice 'FN1 EVIDENCE PASS: finance takes synthetic events; a pilot event needs a pilot that covers finance';
+   'pilot marker','{"pilot":"W6"}'::jsonb,null,v_agent);
+ if exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and 'finance'=any(domains)) then
+   begin
+     perform finance.record_payment('Fictional Payer A',70,v_today,v_real);
+     raise exception 'FN1 SENTINEL';
+   exception when others then
+     if sqlerrm<>'FN1 SENTINEL' then raise exception 'FN1 FAIL: W6 covers finance but refused: %',sqlerrm; end if;
+   end;
+ else
+   begin perform finance.record_payment('Fictional Payer A',70,v_today,v_real);
+     raise exception 'FN1 FAIL: pilot event wrote finance';
+   exception when sqlstate '22023' then null; end;
+ end if;
+ raise notice 'FN1 EVIDENCE PASS: finance takes synthetic events; a pilot event only when its pilot covers finance';
 
  -- 1. One check, one invoice: PAID, balance 0; the payload shows it.
  select payment_id,receipt_status into v_pay,v_st from finance.record_check_for_invoice(v_i1,70,'1001',v_today,v_e);
