@@ -121,6 +121,8 @@
 
 ## 3. Siguiente paso exacto
 
+**→ Siguiente bloque (2026-11-24, propietario):** ejecutar [`prompts/2026-11-24-codex-finance-office-030-032.md`](prompts/2026-11-24-codex-finance-office-030-032.md). Contiene Finance 030, Office personal 031 y correcciones de factura 032. Contexto: la primera factura real **INV-00101-606B Bracewood** (`office.invoice` 270f4568-…) se emitió el 2026-11-23. Ese mismo día el propietario decidió que el cliente sea **Clear River**, no Stephen (evento `chat:2026-11-24:inv-00101-rebill-clearriver`); 032 debe reemitirla. Mientras esté en piloto, el envío oficial sigue saliendo por Invoicer. Destinatarios: regla `work/clearriver_invoice_email` v2.
+
 1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
 2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
 0. Uso real: el propietario manda capturas de Work; el agente las captura con `{"pilot":"W6"}` (captura de pantalla: texto en `raw_text`, `image_sha256` en el payload). Observar con datos reales los umbrales de `browse` y las preguntas a la bandeja.
