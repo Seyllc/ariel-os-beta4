@@ -4,6 +4,7 @@ on:
     paths:
       - "sql/**"
       - "tests/**"
+      - "tools/office/**"
       - "docs/beta4/ACCEPTANCE_THREE_LOCATIONS.md"
       - "docs/beta4/HANDOFF.md"
       - "docs/beta4/ROADMAP.md"
@@ -15,7 +16,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..029 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations
+    name: Fresh PG17 | apply 001..033 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -32,13 +33,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..029, no gaps, from a blank database
+      - name: Canonical migration chain 001..033, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "29" ]] || { echo "Expected 29 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "33" ]] || { echo "Expected 33 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -72,6 +73,9 @@ jobs:
               -f tests/w1/multifact_bootstrap_smoke.sql \
               -f tests/b2/confirmation_inbox_smoke.sql \
               -f tests/acceptance/three_fictional_locations.sql \
+              -f tests/fn1/payments_smoke.sql \
+              -f tests/o6/personal_cases_smoke.sql \
+              -f tests/o7/invoice_corrections_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -90,6 +94,9 @@ jobs:
           grep -F "O4 PASS" test-artifacts/*.log
           grep -F "O5 PASS" test-artifacts/*.log
           grep -F "P4 PASS" test-artifacts/*.log
+          grep -F "FN1 PASS" test-artifacts/*.log
+          grep -F "O6 PASS" test-artifacts/*.log
+          grep -F "O7 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - name: Archive complete proof log
@@ -185,6 +192,13 @@ jobs:
               -f tests/w4/visits_smoke.sql \
               -f tests/w5/hours_smoke.sql \
               -f tests/acceptance/three_fictional_locations.sql \
+              -f sql/030_finance_payments.sql \
+              -f tests/fn1/payments_smoke.sql \
+              -f sql/031_office_personal_cases.sql \
+              -f tests/o6/personal_cases_smoke.sql \
+              -f sql/032_office_invoice_corrections.sql \
+              -f tests/o7/invoice_corrections_smoke.sql \
+              -f sql/033_pilot_widen_finance.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -203,6 +217,9 @@ jobs:
           grep -F "O4 PASS" test-artifacts/*.log
           grep -F "O5 PASS" test-artifacts/*.log
           grep -F "P4 PASS" test-artifacts/*.log
+          grep -F "FN1 PASS" test-artifacts/*.log
+          grep -F "O6 PASS" test-artifacts/*.log
+          grep -F "O7 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence

@@ -1,4 +1,5 @@
 -- Gate PR acceptance (FR-RETRIEVAL-01..08, B2-03): Progressive Retrieval R0-R4.
+-- 030 made finance a real domain: the placeholder domain is "savings".
 -- Measures what an agent receives at each level. Synthetic data only.
 -- Run after sql/022 (R1 grouped by domain: the top index lists domains,
 -- foundation.index(domain) gives counts and pointers).
@@ -123,14 +124,14 @@ begin
  begin
    insert into foundation.domain(domain,sort_order,purpose) values
    ('travel',70,'Trips, bookings and itineraries.'),
-   ('finance',80,'Payments received and pending; reconciliation.'),
+   ('savings',80,'Savings goals and accounts; placeholder.'),
    ('communication',90,'Messages to tenants and managers; commitments made.'),
    ('personal',100,'Personal agenda and reminders outside work.');
    insert into foundation.domain(domain,sort_order,sensitivity,purpose) values
    ('health',110,'SENSITIVE','On request.');
    insert into foundation.capability(area,domain,sort_order,purpose,counter,list_fns,detail_fns,contract) values
    ('travel.trips','travel',70,'Invoices and quotes for the client companies; what is sent or overdue.','work.count_jobs()',array['work.job_list(text,text,text)','work.find_job(text,text)']::regprocedure[],array['work.job_timeline(uuid)']::regprocedure[],'{"x":1}'),
-   ('finance.payments','finance',80,'Payments received and pending; reconciliation against invoices.','work.count_hours()',array['work.time_mark_inbox(integer)','work.job_hours(uuid)']::regprocedure[],'{}','{"x":1}'),
+   ('savings.accounts','savings',80,'Savings goals and accounts; placeholder for the volume test.','work.count_hours()',array['work.time_mark_inbox(integer)','work.job_hours(uuid)']::regprocedure[],'{}','{"x":1}'),
    ('communication.messages','communication',90,'Drafts and messages sent to tenants and managers; commitments made.','work.count_visits()',array['work.visit_list(text,timestamp with time zone,timestamp with time zone)','work.calendar_queue(integer)']::regprocedure[],'{}','{"x":1}'),
    ('personal.agenda','personal',100,'Personal agenda and reminders outside work.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'{}','{"x":1}');
    insert into foundation.capability(area,domain,sort_order,sensitivity,purpose,counter,list_fns,about_fn,contract) values
@@ -152,10 +153,10 @@ begin
  exception when others then
    if sqlerrm<>'PR_ROLLBACK_DOMAINS' then raise; end if;
  end;
- if exists(select 1 from foundation.capability where domain in ('travel','finance','communication','personal','health')) then
+ if exists(select 1 from foundation.capability where domain in ('travel','savings','communication','personal','health')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
- if exists(select 1 from foundation.domain where domain in ('travel','finance','communication','personal','health')) then
+ if exists(select 1 from foundation.domain where domain in ('travel','savings','communication','personal','health')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
 

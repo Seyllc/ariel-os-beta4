@@ -4,12 +4,12 @@
 do $w6b$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c014';
- v_e uuid; v_case uuid; v_d uuid;
+ v_e uuid; v_case uuid; v_d uuid; v_n bigint; v_dom text[];
 begin
- if (select domains from foundation.pilot where pilot='W6')<>array['work','identity','office']
+ if not (select domains from foundation.pilot where pilot='W6') @> array['work','identity','office']
     or not exists(select 1 from foundation.pilot_change where pilot='W6' and added_domain='office'
                    and authorized_by like '%Office ya puede guardar%')
-    or foundation.index()->>'data_policy' not like '%pilot W6 (work, identity, office) open%'
+    or foundation.index()->>'data_policy' not like '%pilot W6 (work, identity, office%) open%'
     or foundation.contract('office.cases')#>>'{contract,data_policy}' not like 'Real data under pilot W6%' then
    raise exception 'W6b FAIL: W6 does not visibly cover office';
  end if;
@@ -41,8 +41,11 @@ begin
  begin delete from foundation.pilot_change where pilot='W6';
    raise exception 'W6b FAIL: authorization record deleted';
  exception when sqlstate '55000' then null; end;
- if foundation.widen_pilot('W6','office','again')<>array['work','identity','office']
-    or (select count(*) from foundation.pilot_change where pilot='W6')<>1 then
+ -- Widening again is idempotent (033 added finance later: compare with what is there, not a fixed list).
+ v_n:=(select count(*) from foundation.pilot_change where pilot='W6');
+ v_dom:=(select domains from foundation.pilot where pilot='W6');
+ if foundation.widen_pilot('W6','office','again')<>v_dom
+    or (select count(*) from foundation.pilot_change where pilot='W6')<>v_n then
    raise exception 'W6b FAIL: widening is not idempotent';
  end if;
  begin
