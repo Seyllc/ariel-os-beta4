@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-24 05:00 (America/Chicago) por Claude Opus 5.5, rama `office/030-032-finance-personal-corrections` (PR #57, sin fusionar).** En `main`: gates hasta **P4** (001–029). En la rama: **FN1** (030 Finance), **O6** (031 Office personal), **O7** (032 correcciones de factura) y **033** (W6 cubre Finance), verificados en CI PG17. En alojado `lgobfwjdtdnbwcarnlil`: **001–031 aplicadas** con paridad exacta; **032 y 033 pendientes** (Supabase pide confirmación del propietario para 032 por sus `drop`). Piloto real W6 abierto: work, identity, office; finance al aplicar 033. Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-24 11:05 (America/Chicago) por Claude Opus 5.5, rama `office/030-032-finance-personal-corrections` (PR #57, sin fusionar).** En `main`: gates hasta **P4** (001–029). En la rama: **FN1** (030 Finance), **O6** (031 Office personal), **O7** (032 correcciones de factura) y **033** (W6 cubre Finance), verificados en CI PG17. En alojado `lgobfwjdtdnbwcarnlil`: **001–033 aplicadas** con paridad exacta; FN1/O6/O7 PASS en alojado con cero residuos. Piloto real W6 abierto: work, identity, office y **finance**. INV-00101 reemitida a Clear River (mismo número); `vendor_for` creado (Mark Jones → Clear River). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
 
@@ -10,7 +10,7 @@
   - `sql/032_office_invoice_corrections.sql` + `tests/o7/invoice_corrections_smoke.sql`: anular/reemitir (mismo número si nunca se envió), una factura vigente por trabajo, líneas FLAT, tipos de relación nuevos (`identity.propose_predicate`), destinatarios. Nueva área `office.invoices`; `office.cases` conserva el proceso de papeles. PDF: cantidades con dos decimales.
   - `sql/033_pilot_widen_finance.sql`: W6 cubre Finance (propietario, 2026-11-24 04:17 CST: «si»).
   - Cambios a pruebas anteriores, justificados: PR usa el dominio ficticio `savings` (finance ya es real); W6b compara con los dominios actuales del piloto.
-- [VERIFIED — ALOJADO] **030 y 031 aplicadas** el 2026-11-24 con paridad exacta (sha256 `b8026d8f…` y `fdbea86d…` = archivos). [Evidencia](evidence/2026-11-24-hosted-fn1-o6-o7.md).
+- [VERIFIED — ALOJADO] **030–033 aplicadas** el 2026-11-24 con paridad exacta (sha256 = archivos). FN1, O6 y O7 PASS en alojado con reversión por centinela y cero residuos. Operaciones reales: INV-00101 reemitida a Clear River (e824ef27, mismo número; la original 270f4568 queda VOIDED), destinatarios según la regla v2, tipo `vendor_for` y Mark Jones → Clear River. [Evidencia](evidence/2026-11-24-hosted-fn1-o6-o7.md).
 
 - [VERIFIED] Repositorio cambiado a **privado** el 2026-11-20 a petición del propietario (confirmado por la API de GitHub: `private=true`).
 
@@ -111,8 +111,6 @@
 
 ## 2. Qué quedó a medias
 
-- **032 y 033 sin aplicar en alojado.** Dos intentos de `apply_migration` de 032 (2026-11-24 ~03:00 y ~04:20 CST) expiraron esperando la confirmación del propietario en Supabase; la base no cambió (verificado). Hasta aplicarlas, la INV-00101 sigue a nombre de Stephen en Beta 4 (en Invoicer ya va a Clear River).
-- Pruebas FN1/O6/O7 en alojado con reversión por centinela: **NO VERIFICADO** (dependen de 032/033).
 - La antigüedad agrupa por *Billed To*. Si todas las facturas van a Clear River, no distingue por dueño de propiedad; para eso habría que ligar cada sitio a su dueño.
 - `office.agenda` deja fuera los casos sensibles salvo `include_sensitive=>true`; `case_brief` sí los abre cuando se pide el caso por su clave.
 - Una factura anulada sin reemitir bloquea un borrador nuevo para ese trabajo: se corrige con `office.reissue_invoice`. Reemitir no cambia líneas; para eso hace falta otra decisión.
@@ -135,11 +133,7 @@
 
 ## 3. Siguiente paso exacto
 
-1. **Aplicar 032 y luego 033 en alojado**, con el propietario presente para aceptar la confirmación de Supabase. Verificar la paridad (sha256 del texto guardado = archivo) y correr FN1, O6 y O7 en alojado con reversión por centinela y cero residuos.
-2. **Operaciones reales, en este orden y con estos eventos:**
-   1. Reemitir la INV-00101 (`office.invoice` 270f4568-f73f-4cb4-9454-b2c175e3ae78) a Clear River (`6b6efa84-…`): `office.reissue_invoice(…, '{"reason":"Owner: bill Clear River, not Stephen","bill_to":"6b6efa84-cd7a-4f89-ad51-781980237747"}', evento 45761cc6-…)`. Nunca se marcó SUBMITTED, así que conserva el número.
-   2. Destinatarios de la reemitida según `work/clearriver_invoice_email` v2: para crrebookkeeping@gmail.com; copia a awilsonrealestate05@gmail.com, legacyre2000@yahoo.com y stephenjones1961@gmail.com (evento 5387cf84-…).
-   3. `vendor_for` (person|organization → organization), con un evento `owner_confirmation` que cite al propietario (2026-11-23 21:07 CST: «también es un vendor para Clear River»). Después, `identity.assert_relation(Mark Jones 440ce0f6-…, 'vendor_for', Clear River, 'owner_stated', evento 6aacc0db-…)`.
-3. Evidencia alojada, HANDOFF y revisión del PR #57; **fusionar solo con 🟢 del propietario**.
-4. Uso real: el primer cheque de Clear River se registra con `finance.record_check_for_invoice` sobre la factura **vigente** (la reemitida), con `{"pilot":"W6"}`.
-5. Después: O2 (conexión real a Drive), dominio Therapy (decidido para después de Office), otros gates de W6 con aprobación (direcciones y traslado). El gateway por agente sigue pospuesto (P-E2E-03b-R1).
+1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
+2. Uso real: cuando llegue el cheque de Clear River por la INV-00101, registrarlo sobre la factura **vigente** e824ef27 con `finance.record_check_for_invoice(invoice, 227.50, número, fecha, evento {"pilot":"W6"})`, con la foto como documento de Office si la hay.
+3. Las facturas nuevas de Clear River se emiten con `bill_to` = Clear River (6b6efa84-…) y destinatarios según `work/clearriver_invoice_email`.
+4. Después: O2 (conexión real a Drive), dominio Therapy (decidido para después de Office) y otros gates de W6 con aprobación (direcciones y traslado). Ligar cada sitio a su dueño si se quiere la antigüedad por dueño. El gateway por agente sigue pospuesto (P-E2E-03b-R1).
