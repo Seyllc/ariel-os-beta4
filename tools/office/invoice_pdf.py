@@ -43,8 +43,8 @@ def money(v):
 
 
 def qty(v):
-    v = Decimal(str(v))
-    return str(v.normalize()) if v != v.to_integral() else str(int(v))
+    # Two decimals, as Invoicer prints them (6.50, 1.00); compared 2026-11-23 on INV-00101.
+    return '{:.2f}'.format(Decimal(str(v)).quantize(Decimal('0.01'), ROUND_HALF_UP))
 
 
 class Doc:
