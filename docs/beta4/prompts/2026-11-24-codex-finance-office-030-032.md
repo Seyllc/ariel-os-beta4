@@ -1,7 +1,7 @@
 # Bloque para Codex — Ariel OS Beta 4: Finance mínimo + Office personal
 
 Proyecto Supabase: `Ariel OS Beta 4` (ref `lgobfwjdtdnbwcarnlil`). Última migración aplicada: `canonical_029_owner_rules`.
-Este bloque añade **dos migraciones**: `canonical_030_finance_payments` y `canonical_031_office_personal_cases`.
+Este bloque añade **tres migraciones**: `canonical_030_finance_payments`, `canonical_031_office_personal_cases` y `canonical_032_office_invoice_corrections` (Parte C). Ejecutado por Claude el 2026-11-24 en el PR #57, más la 033 (W6 cubre Finance).
 No tocar Beta 3. No modificar `draft_invoice` ni `release_invoice` salvo lo indicado.
 
 ## Convenciones existentes (respetarlas)
@@ -112,7 +112,7 @@ Contexto: se emitió la primera factura real, INV-00101-606B Bracewood (`office.
 - Proponer un predicado sin confirmación → queda `OPEN`. Con `owner_confirmation` → se crea y la relación se puede usar.
 
 ## Entrega esperada
-- Las dos migraciones en `sql/` siguiendo la numeración canónica, aplicadas en Supabase Beta 4.
+- Las tres migraciones en `sql/` siguiendo la numeración canónica, aplicadas en Supabase Beta 4.
 - Pruebas sintéticas en CI PG17 (PASS/FAIL por escenario) y un archivo de evidencia en `docs/beta4/evidence/`.
 - Una entrada en `docs/beta4/HISTORY.md` y una actualización de `OFFICE_DOMAIN.md`: Finance mínimo existe; Office cubre facturas y trámites personales.
 - Lista explícita de lo que **no** se hizo: conexión real con Drive (solo se guarda el locator), lectura de cheques por OCR, recordatorios automáticos al teléfono.

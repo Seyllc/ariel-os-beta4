@@ -550,3 +550,21 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - las reglas globales tienen un tope de 1,300 caracteres en total, y cada regla, de 240.
 - [PROPOSED → implementado en 029] `foundation.domain.open_when` dice cuándo abrir cada dominio. R0 indica que primero se lee el índice y se siguen sus reglas. `protocol_version` pasa a 5.
 - [PROPOSED] Los textos de las reglas son datos del propietario: se escriben en tiempo de ejecución, tras su aprobación, nunca en Git. Lo que no puede romperse se implementa como candado en la base, no como regla.
+
+### FN1-01 — Finance mínimo: pagos aplicados a facturas (2026-11-24) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] ClearRiver paga con cheque, normalmente uno por factura y nunca parcial hasta ahora; el tiempo de pago varía por trabajo y dueño. Office no da un pago por hecho: lo registra Finance con su evidencia.
+- [DECIDED — OWNER] 2026-11-24 04:17 CST («si»): el piloto W6 cubre Finance para registrar los cheques reales (033).
+- [PROPOSED → implementado en 030] `finance.payment` + `finance.payment_allocation` + `finance.payment_void`, append-only. Un cheque es el mismo cuando coinciden método, pagador (sin importar mayúsculas ni espacios) y número; capturarlo otra vez da `DUPLICATE`. Solo las facturas liberadas reciben pagos; sobrepagar exige `allow_overpayment` y una razón. El estado se calcula (`finance.invoice_balance`, `finance.receivables_aging`); no se guarda.
+- [PROPOSED] Limitación: la antigüedad agrupa por *Billed To*; no separa por dueño de la propiedad mientras todo se facture a Clear River.
+
+### O6-01 — Office como oficina personal (2026-11-24) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] No hay papeles personales pendientes hoy; se diseña con casos hipotéticos (2026-11-23).
+- [PROPOSED → implementado en 031] Los originales viven en Drive o en papel; Supabase guarda referencia, hash y campos extraídos (`office.document_location`, `office.document_extract`). Un extracto de agente queda sin confirmar hasta que el propietario lo confirma en otra fila. Los plazos terminan con `office.deadline_outcome`; MOVED crea el nuevo plazo ligado. Una renovación cumplida **propone** la siguiente (`office.renewal_proposal`) y solo el propietario la acepta. `office.agenda` y `office.case_brief` son lo que lee un agente; la agenda omite casos sensibles salvo que se pidan.
+
+### O7-01 — Correcciones de factura (2026-11-24) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-24 01:23 CST: la INV-00101-606B Bracewood pasa a Clear River (evento `chat:2026-11-24:inv-00101-rebill-clearriver`). Destinatarios: regla `work/clearriver_invoice_email` v2. Mark Jones es proveedor de Clear River (2026-11-23 21:07 CST).
+- [PROPOSED → implementado en 032] Anular y reemitir son decisiones del propietario (`owner_confirmation`). La reemitida queda en el mismo expediente y conserva el número si la original nunca se marcó SUBMITTED. Pasa a haber **una factura vigente por trabajo**. Las líneas FLAT tienen precio fijo; un trabajo sin horas se factura con FLAT y LABOR sigue exigiendo minutos confirmados. Los tipos de relación nuevos se crean directo con palabras del propietario, o quedan OPEN si son inferidos; un tipo admite varios tipos de sujeto (`person|organization`). Los destinatarios se registran con la versión de la regla; el envío real sigue por Invoicer.
+- [PROPOSED → implementado en 032] Las facturas pasan a su propia área `office.invoices`, porque el contrato R2 de `office.cases` estaba cerca del tope de 2,500 caracteres.

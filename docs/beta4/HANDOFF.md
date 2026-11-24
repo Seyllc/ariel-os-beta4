@@ -1,8 +1,16 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-21 (America/Chicago) por Claude Opus 5.5.** Gates PR, PR2, PR3, **W6a**, **O1**, **W6b**, **O3**, **O4**, **O5** y **P4** fusionados (PR #44–#55) y aplicados en alojado `lgobfwjdtdnbwcarnlil` (001–029). Las reglas del propietario para los agentes (P4-01) están cargadas: 12 globales en R1 y 4 de Work. [Evidencia P4](evidence/2026-11-22-hosted-p4.md). **W6b** (025, PR #50) aplicado: el piloto real W6 cubre work, identity y office (W6b-01). Paridad 25/25. [Evidencia](evidence/2026-11-21-hosted-w6b.md). **Piloto real W6 abierto para Work:** las capturas reales llevan `raw_payload {"pilot":"W6"}`. Work v1 completo con datos sintéticos (W1–W5); los agentes arrancan con `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-24 05:00 (America/Chicago) por Claude Opus 5.5, rama `office/030-032-finance-personal-corrections` (PR #57, sin fusionar).** En `main`: gates hasta **P4** (001–029). En la rama: **FN1** (030 Finance), **O6** (031 Office personal), **O7** (032 correcciones de factura) y **033** (W6 cubre Finance), verificados en CI PG17. En alojado `lgobfwjdtdnbwcarnlil`: **001–031 aplicadas** con paridad exacta; **032 y 033 pendientes** (Supabase pide confirmación del propietario para 032 por sus `drop`). Piloto real W6 abierto: work, identity, office; finance al aplicar 033. Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — CI PG17 + LOCAL PG16] **FN1 / O6 / O7 / 033** en la rama `office/030-032-finance-personal-corrections` (PR #57). Ambos jobs de CI PASS ([run de 4e955c8](https://github.com/Seyllc/ariel-os-beta4/actions?query=branch%3Aoffice%2F030-032-finance-personal-corrections)); 20 pruebas PASS en la cadena limpia 001–033; 12 de 12 mutaciones detectadas (más una equivalente, documentada en la evidencia).
+  - `sql/030_finance_payments.sql` + `tests/fn1/payments_smoke.sql`: pagos, asignaciones, anulaciones, saldo calculado (`finance.invoice_balance`), antigüedad por *Billed To* (`finance.receivables_aging`), `payments` y `balance_due` en el payload.
+  - `sql/031_office_personal_cases.sql` + `tests/o6/personal_cases_smoke.sql`: ubicación del original, extractos que confirma el propietario, desenlace de plazos, renovaciones propuestas, `office.agenda`, `office.case_brief`. Solo casos hipotéticos.
+  - `sql/032_office_invoice_corrections.sql` + `tests/o7/invoice_corrections_smoke.sql`: anular/reemitir (mismo número si nunca se envió), una factura vigente por trabajo, líneas FLAT, tipos de relación nuevos (`identity.propose_predicate`), destinatarios. Nueva área `office.invoices`; `office.cases` conserva el proceso de papeles. PDF: cantidades con dos decimales.
+  - `sql/033_pilot_widen_finance.sql`: W6 cubre Finance (propietario, 2026-11-24 04:17 CST: «si»).
+  - Cambios a pruebas anteriores, justificados: PR usa el dominio ficticio `savings` (finance ya es real); W6b compara con los dominios actuales del piloto.
+- [VERIFIED — ALOJADO] **030 y 031 aplicadas** el 2026-11-24 con paridad exacta (sha256 `b8026d8f…` y `fdbea86d…` = archivos). [Evidencia](evidence/2026-11-24-hosted-fn1-o6-o7.md).
 
 - [VERIFIED] Repositorio cambiado a **privado** el 2026-11-20 a petición del propietario (confirmado por la API de GitHub: `private=true`).
 
@@ -103,6 +111,12 @@
 
 ## 2. Qué quedó a medias
 
+- **032 y 033 sin aplicar en alojado.** Dos intentos de `apply_migration` de 032 (2026-11-24 ~03:00 y ~04:20 CST) expiraron esperando la confirmación del propietario en Supabase; la base no cambió (verificado). Hasta aplicarlas, la INV-00101 sigue a nombre de Stephen en Beta 4 (en Invoicer ya va a Clear River).
+- Pruebas FN1/O6/O7 en alojado con reversión por centinela: **NO VERIFICADO** (dependen de 032/033).
+- La antigüedad agrupa por *Billed To*. Si todas las facturas van a Clear River, no distingue por dueño de propiedad; para eso habría que ligar cada sitio a su dueño.
+- `office.agenda` deja fuera los casos sensibles salvo `include_sensitive=>true`; `case_brief` sí los abre cuando se pide el caso por su clave.
+- Una factura anulada sin reemitir bloquea un borrador nuevo para ese trabajo: se corrige con `office.reissue_invoice`. Reemitir no cambia líneas; para eso hace falta otra decisión.
+
 - La detección por servidor cubre alias compartidos solo en interpretaciones versionadas. Las capturas con `raw_payload.work` y sin interpretación no abren pregunta: siguen el camino histórico `WAITING_IDENTITY`. Un alias único **no** se resuelve automáticamente; eso requeriría una regla aprobada.
 - La pregunta original de la revisión 1 alojada no se migra a la bandeja (el evento ya está `DONE`).
 
@@ -121,12 +135,11 @@
 
 ## 3. Siguiente paso exacto
 
-**→ Siguiente bloque (2026-11-24, propietario):** ejecutar [`prompts/2026-11-24-codex-finance-office-030-032.md`](prompts/2026-11-24-codex-finance-office-030-032.md). Contiene Finance 030, Office personal 031 y correcciones de factura 032. Contexto: la primera factura real **INV-00101-606B Bracewood** (`office.invoice` 270f4568-…) se emitió el 2026-11-23. Ese mismo día el propietario decidió que el cliente sea **Clear River**, no Stephen (evento `chat:2026-11-24:inv-00101-rebill-clearriver`); 032 debe reemitirla. Mientras esté en piloto, el envío oficial sigue saliendo por Invoicer. Destinatarios: regla `work/clearriver_invoice_email` v2.
-
-1. ~~Criterio 4 del Bloque 2~~ **PASS 2026-11-21** ([evidencia](evidence/2026-11-21-b2-criterion4-context-free-agent.md)); Bloque 2 cerrado. El probe no se cambia: detenerse antes del bootstrap es Progressive Retrieval (B2-03).
-2. Opcional, para probar la bandeja de punta a punta: desde ChatGPT, capturar un evento ficticio que diga solo «el calentador» en LAB-A y comprobar que otro agente encuentra la pregunta en `confirmation_inbox()`.
-0. Uso real: el propietario manda capturas de Work; el agente las captura con `{"pilot":"W6"}` (captura de pantalla: texto en `raw_text`, `image_sha256` en el payload). Observar con datos reales los umbrales de `browse` y las preguntas a la bandeja.
-1. **Gate O3** (factura desde Work) **aplicado** (026, PR #51, DECISIONS O3-01; paridad 26/26, [evidencia](evidence/2026-11-21-hosted-o3.md)). **O4** (027, PR #53, DECISIONS O-04) aplicado: cargos fijos propuestos al propietario y cobro en tramos de 30 minutos; paridad 27/27 ([evidencia](evidence/2026-11-22-hosted-o4.md)). **O5** (028, PR #54, O5-01) aplicado: factura ligada a una persona de Identity; paridad 28/28 ([evidencia](evidence/2026-11-22-hosted-o5.md)). Falta para el uso real: el propietario guarda el emisor (`office.set_issuer`), decide el corte con invoicer.ai y se arma el borrador de Gmail con el PDF. Diseño original: tarifario O-02 con vigencias; factura = horas confirmadas × tarifa del tipo de trabajo + materiales; no sale si el trabajo no está `DONE` (O-03); PDF con `tools/office/invoice_pdf.py`; correo como borrador en Gmail. Las facturas reales entran con `{"pilot":"W6"}` (W6b-01). Después, O2 (archivo en Drive).
-2. Otros gates de W6, cada uno con aprobación: direcciones y traslado, y extracción confiable de capturas. El gateway por agente está pospuesto (P-E2E-03b-R1).
-3. Siguiente gate: **W6** (datos reales). Requiere **autorización expresa separada** del propietario.
-4. Datos y direcciones reales siguen **bloqueados** hasta autorización expresa separada.
+1. **Aplicar 032 y luego 033 en alojado**, con el propietario presente para aceptar la confirmación de Supabase. Verificar la paridad (sha256 del texto guardado = archivo) y correr FN1, O6 y O7 en alojado con reversión por centinela y cero residuos.
+2. **Operaciones reales, en este orden y con estos eventos:**
+   1. Reemitir la INV-00101 (`office.invoice` 270f4568-f73f-4cb4-9454-b2c175e3ae78) a Clear River (`6b6efa84-…`): `office.reissue_invoice(…, '{"reason":"Owner: bill Clear River, not Stephen","bill_to":"6b6efa84-cd7a-4f89-ad51-781980237747"}', evento 45761cc6-…)`. Nunca se marcó SUBMITTED, así que conserva el número.
+   2. Destinatarios de la reemitida según `work/clearriver_invoice_email` v2: para crrebookkeeping@gmail.com; copia a awilsonrealestate05@gmail.com, legacyre2000@yahoo.com y stephenjones1961@gmail.com (evento 5387cf84-…).
+   3. `vendor_for` (person|organization → organization), con un evento `owner_confirmation` que cite al propietario (2026-11-23 21:07 CST: «también es un vendor para Clear River»). Después, `identity.assert_relation(Mark Jones 440ce0f6-…, 'vendor_for', Clear River, 'owner_stated', evento 6aacc0db-…)`.
+3. Evidencia alojada, HANDOFF y revisión del PR #57; **fusionar solo con 🟢 del propietario**.
+4. Uso real: el primer cheque de Clear River se registra con `finance.record_check_for_invoice` sobre la factura **vigente** (la reemitida), con `{"pilot":"W6"}`.
+5. Después: O2 (conexión real a Drive), dominio Therapy (decidido para después de Office), otros gates de W6 con aprobación (direcciones y traslado). El gateway por agente sigue pospuesto (P-E2E-03b-R1).
