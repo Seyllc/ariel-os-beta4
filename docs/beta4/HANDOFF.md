@@ -1,6 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-24 20:00 (America/Chicago) por Claude Opus 5.5.** `main` = `ab4ae8c` (PR #57 fusionado): gates hasta **FN1 / O6 / O7 + 033**, migraciones 001–033, **iguales en alojado** `lgobfwjdtdnbwcarnlil` (paridad exacta). Piloto W6 abierto: work, identity, office, finance. Rama `office/034-editable-draft-invoices` (PR #58, **034 aplicada en alojado** con 🟢 del propietario 21:03 CST, paridad exacta, O8 PASS en alojado; PR sin fusionar): gate **O8**, borradores editables hasta enviarse y facturas solo de cargos, respuesta a `prompts/OFFICE_INVOICE_FEEDBACK_2026-11-24.md` (problemas 1 y 2). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-24 (America/Chicago) por Claude Opus 5.5.** `main` = `f217cc4` (PR #58 fusionado): migraciones 001–034, **iguales en alojado** `lgobfwjdtdnbwcarnlil`. Piloto W6 abierto: work, identity, office, finance. Rama `office/035-price-list-and-invoice-email`: gate **O9** (035, **NO aplicada en alojado**), precios que solo fija el propietario, con historia, y correo de factura generado en la base (problemas 3 y 5 del reporte; el 4 lo descartó el propietario). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+
+## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — LOCAL PG16; CI en el PR] **O9 (035, PROPUESTO):** `sql/035_office_prices_and_invoice_email.sql` + `tests/o9/prices_email_smoke.sql`. Suite completa PASS en la cadena limpia 001–035; 8 de 8 mutaciones detectadas. El fixture de O8 usa `office.set_charge` cuando existe. Ver DECISIONS O9-01.
 
 ## 1. Qué quedó hecho y verificado
 
@@ -135,7 +139,7 @@
 
 ## 3. Siguiente paso exacto
 
-0. **O8:** fusionar el PR #58 con 🟢 del propietario. La INV-00102 la corrige la instancia que la generó, con `office.edit_invoice` (solo descripciones = texto). INV-00103: decisión pendiente del propietario (de FLAT a cargo `diagnostic_visual`, mismo total $60, con `owner_confirmation` y después `decide_charge`). Luego, los problemas 3 a 5 del reporte.
+0. **O9:** con 🟢 del propietario, aplicar la 035 en alojado, correr O9 con reversión por centinela y fusionar. Después de aplicarla: nota con `office.note_price` sobre el texto viejo de `diagnostic_standard`, y el propietario decide si los tres diagnósticos pasan a tipo DIAGNOSTIC (precio nuevo desde una fecha). Antes (O8, ya fusionado): La INV-00102 la corrige la instancia que la generó, con `office.edit_invoice` (solo descripciones = texto). INV-00103: decisión pendiente del propietario (de FLAT a cargo `diagnostic_visual`, mismo total $60, con `owner_confirmation` y después `decide_charge`). Luego, los problemas 3 a 5 del reporte.
 1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
 2. Uso real: cuando llegue el cheque de Clear River por la INV-00101, registrarlo sobre la factura **vigente** e824ef27 con `finance.record_check_for_invoice(invoice, 227.50, número, fecha, evento {"pilot":"W6"})`, con la foto como documento de Office si la hay.
 3. Las facturas nuevas de Clear River se emiten con `bill_to` = Clear River (6b6efa84-…) y destinatarios según `work/clearriver_invoice_email`.
