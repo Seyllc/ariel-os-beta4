@@ -1,5 +1,5 @@
 -- Canonical clean-build migration 034 / Ariel OS Beta 4.
--- Gate O8 (PROPOSED, not applied to hosted): editable draft invoices and
+-- Gate O8 (owner approved 2026-11-24 21:03 CST): editable draft invoices and
 -- charge-only invoices. Source: docs/beta4/prompts/OFFICE_INVOICE_FEEDBACK_2026-11-24.md,
 -- problems 1 and 2 (INV-00102 went out of draft_invoice without descriptions
 -- and nothing could fix it; INV-00103 had only charges and had to fake one as FLAT).
