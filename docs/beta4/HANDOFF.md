@@ -1,8 +1,10 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-24 11:05 (America/Chicago) por Claude Opus 5.5, rama `office/030-032-finance-personal-corrections` (PR #57, sin fusionar).** En `main`: gates hasta **P4** (001–029). En la rama: **FN1** (030 Finance), **O6** (031 Office personal), **O7** (032 correcciones de factura) y **033** (W6 cubre Finance), verificados en CI PG17. En alojado `lgobfwjdtdnbwcarnlil`: **001–033 aplicadas** con paridad exacta; FN1/O6/O7 PASS en alojado con cero residuos. Piloto real W6 abierto: work, identity, office y **finance**. INV-00101 reemitida a Clear River (mismo número); `vendor_for` creado (Mark Jones → Clear River). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
+**Actualizado 2026-11-24 20:00 (America/Chicago) por Claude Opus 5.5.** `main` = `ab4ae8c` (PR #57 fusionado): gates hasta **FN1 / O6 / O7 + 033**, migraciones 001–033, **iguales en alojado** `lgobfwjdtdnbwcarnlil` (paridad exacta). Piloto W6 abierto: work, identity, office, finance. Rama `office/034-editable-draft-invoices` (PR abierto, **sin aplicar en alojado**): gate **O8**, borradores editables hasta enviarse y facturas solo de cargos, respuesta a `prompts/OFFICE_INVOICE_FEEDBACK_2026-11-24.md` (problemas 1 y 2). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — LOCAL PG16; CI en el PR] **O8 (034, PROPUESTO):** `sql/034_office_editable_draft_invoices.sql` + `tests/o8/editable_drafts_smoke.sql`. Las 21 pruebas pasan en la cadena limpia 001–034; 8 de 8 mutaciones detectadas. Ver DECISIONS O8-01. **No aplicado en alojado:** espera la revisión del propietario.
 
 - [VERIFIED — CI PG17 + LOCAL PG16] **FN1 / O6 / O7 / 033** en la rama `office/030-032-finance-personal-corrections` (PR #57). Ambos jobs de CI PASS ([run de 4e955c8](https://github.com/Seyllc/ariel-os-beta4/actions?query=branch%3Aoffice%2F030-032-finance-personal-corrections)); 20 pruebas PASS en la cadena limpia 001–033; 12 de 12 mutaciones detectadas (más una equivalente, documentada en la evidencia).
   - `sql/030_finance_payments.sql` + `tests/fn1/payments_smoke.sql`: pagos, asignaciones, anulaciones, saldo calculado (`finance.invoice_balance`), antigüedad por *Billed To* (`finance.receivables_aging`), `payments` y `balance_due` en el payload.
@@ -133,6 +135,7 @@
 
 ## 3. Siguiente paso exacto
 
+0. **Revisión de O8 por el propietario** (PR de `office/034-editable-draft-invoices`): confirmar que lo que cierra la edición es "enviado" (SUBMITTED) y que el dinero exige `owner_confirmation`. Con su 🟢: aplicar 034 en alojado (paridad + O8 con reversión por centinela) y corregir con `office.edit_invoice` la INV-00102 (descripciones; texto, sin dinero) y la INV-00103 (diagnóstico de FLAT a cargo `diagnostic_visual`; mismo total $60, con `owner_confirmation`). Después, decidir el cargo nuevo. Luego, los problemas 3 a 5 del reporte.
 1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
 2. Uso real: cuando llegue el cheque de Clear River por la INV-00101, registrarlo sobre la factura **vigente** e824ef27 con `finance.record_check_for_invoice(invoice, 227.50, número, fecha, evento {"pilot":"W6"})`, con la foto como documento de Office si la hay.
 3. Las facturas nuevas de Clear River se emiten con `bill_to` = Clear River (6b6efa84-…) y destinatarios según `work/clearriver_invoice_email`.
