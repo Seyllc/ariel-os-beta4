@@ -50,11 +50,17 @@ begin
  if not exists(select 1 from office.issuer) then
    perform office.set_issuer('Fictional Contractor',array['1 Example St','Austin, Texas'],v_e);
  end if;
- -- A fictional diagnostic charge (the real ones live only in hosted).
- insert into office.charge(code,kind,label,amount,effective_from,source)
- values ('fictional_diag_basic','OTHER','Diagnostic - Level 1 (fictional)',25,'2026-01-01','O8 fixture'),
-        ('fictional_diag_mid','OTHER','Diagnostic - Level 2 (fictional)',50,'2026-01-01','O8 fixture')
- on conflict do nothing;
+ -- A fictional diagnostic charge (the real ones live only in hosted). From 035 on,
+ -- prices go only through office.set_charge (owner event).
+ if to_regprocedure('office.set_charge(text,text,text,numeric,date,uuid,text)') is not null then
+   execute 'select office.set_charge($1,$2,$3,$4,$5,$6,$7)' using 'fictional_diag_basic','OTHER','Diagnostic - Level 1 (fictional)',25::numeric,'2026-01-01'::date,v_own,'O8 fixture';
+   execute 'select office.set_charge($1,$2,$3,$4,$5,$6,$7)' using 'fictional_diag_mid','OTHER','Diagnostic - Level 2 (fictional)',50::numeric,'2026-01-01'::date,v_own,'O8 fixture';
+ else
+   insert into office.charge(code,kind,label,amount,effective_from,source)
+   values ('fictional_diag_basic','OTHER','Diagnostic - Level 1 (fictional)',25,'2026-01-01','O8 fixture'),
+          ('fictional_diag_mid','OTHER','Diagnostic - Level 2 (fictional)',50,'2026-01-01','O8 fixture')
+   on conflict do nothing;
+ end if;
 
  -- 1. Charge-only invoice (service call + diagnostic, no hours): accepted. Nothing at all: refused.
  v_j1:=pg_temp.o8_job('1',null,0);
