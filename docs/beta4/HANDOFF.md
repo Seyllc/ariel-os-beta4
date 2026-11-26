@@ -143,11 +143,11 @@
 - `WAITING_INTERPRETATION` sigue contando los eventos usados por Office, Finance o Identity: el estado técnico no se reescribe. Lo que necesita atención es `foundation.event_attention(24)`.
 - **218 Teasley resuelto (2026-11-26 01:12 CST):** válvula reabierta → DONE 19:30–23:10 (inicio confirmado por el propietario); diagnóstico DONE 17:03–17:24 con el Maps Timeline que compartió el propietario (evento `f4162d8c…`, texto + sha256 de la imagen). `event_attention(0)` = 0, `overdue_visits(0)` = 0.
 - La cola de calendario conserva un UPSERT viejo del diagnóstico de Teasley (17:00–19:00): una visita que pasa de CONFIRMED a DONE no anula la tarea de calendario pendiente. Revisar en el próximo bloque.
-- `work.time_mark_inbox()`: 8 marcas por confirmar (las 4 anteriores más las de los eventos reabiertos: 815C 18:50/19:00, Rolling Oaks 12:09, Teasley 23:10).
+- [VERIFIED — ALOJADO] 2026-11-26 01:15 CST: el propietario confirmó las 8 marcas de hora («Si están bien»), un evento `owner_confirmation` por marca. Bandejas en cero: `event_attention`, `overdue_visits`, `time_mark_inbox`, `confirmation_inbox`.
 
 ## 3. Siguiente paso exacto
 
-**→ W6-exit (2026-11-26):** 1) el propietario revisa el PR #60 y lo fusiona con su 🟢 (ya está aplicado en alojado); 2) cerrar Teasley con sus horas reales; 3) confirmar las 4 marcas de hora; 4) adoptar los criterios de salida de Work propuestos en W7-01 y marcar Work como **estable** en ROADMAP cuando se cumplan. Un agente que empiece una sesión de Work lee primero `foundation.event_attention(24)` y `work.overdue_visits(12)`.
+**→ W6-exit (2026-11-26):** 1) el propietario revisa el PR #60 y lo fusiona con su 🟢 (ya está aplicado en alojado); 2) ~~Teasley~~ y ~~marcas de hora~~ hechos; 3) adoptar los criterios de salida de Work propuestos en W7-01 y marcar Work como **estable** en ROADMAP cuando se cumplan. Un agente que empiece una sesión de Work lee primero `foundation.event_attention(24)` y `work.overdue_visits(12)`.
 
 0. **O9:** aplicada y fusionada. Pendiente: nota con `office.note_price` sobre el texto viejo de `diagnostic_standard`, y el propietario decide si los tres diagnósticos pasan a tipo DIAGNOSTIC (precio nuevo desde una fecha). Antes (O8, ya fusionado): La INV-00102 la corrige la instancia que la generó, con `office.edit_invoice` (solo descripciones = texto). INV-00103: decisión pendiente del propietario (de FLAT a cargo `diagnostic_visual`, mismo total $60, con `owner_confirmation` y después `decide_charge`). Luego, los problemas 3 a 5 del reporte.
 1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
