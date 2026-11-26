@@ -141,8 +141,9 @@
 - **Riesgo aceptado** (P-E2E-03b-R1): el gateway por agente quedó pospuesto por decisión del propietario. Cualquiera con acceso al proyecto Supabase (el conector MCP) lee y escribe todo. Las tablas están revocadas para `anon`/`authenticated`, así que la API pública no las expone.
 - ~~Un evento en `INCIDENT` no se reprocesa~~ → resuelto en 036: `foundation.reopen_incident(evento, razón, agente)` después de corregir la causa.
 - `WAITING_INTERPRETATION` sigue contando los eventos usados por Office, Finance o Identity: el estado técnico no se reescribe. Lo que necesita atención es `foundation.event_attention(24)`.
-- **218 Teasley (`39f8aa32…`) sigue en INCIDENT a propósito.** El propietario dijo que el diagnóstico fue «a las 4 y cacho» de la tarde, no de 5 a 7; faltan la duración y la hora de inicio de la válvula. Con esos datos: una revisión del evento del diagnóstico (DONE con horas reales) y luego `reopen_incident` del de la válvula.
-- `work.time_mark_inbox()`: 4 marcas por confirmar (Rolling Oaks 10:19 y 16:09; 821B 10:04 y 10:09).
+- **218 Teasley resuelto (2026-11-26 01:12 CST):** válvula reabierta → DONE 19:30–23:10 (inicio confirmado por el propietario); diagnóstico DONE 17:03–17:24 con el Maps Timeline que compartió el propietario (evento `f4162d8c…`, texto + sha256 de la imagen). `event_attention(0)` = 0, `overdue_visits(0)` = 0.
+- La cola de calendario conserva un UPSERT viejo del diagnóstico de Teasley (17:00–19:00): una visita que pasa de CONFIRMED a DONE no anula la tarea de calendario pendiente. Revisar en el próximo bloque.
+- `work.time_mark_inbox()`: 8 marcas por confirmar (las 4 anteriores más las de los eventos reabiertos: 815C 18:50/19:00, Rolling Oaks 12:09, Teasley 23:10).
 
 ## 3. Siguiente paso exacto
 
