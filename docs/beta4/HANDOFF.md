@@ -1,8 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
+**Actualizado 2026-11-26 (America/Chicago) por Claude Opus 5.5.** Rama `fix/036-done-visits-event-attention` (PR #60, CI PG17 PASS): gate **W6-exit parte 1** (036), **aplicada en alojado** `lgobfwjdtdnbwcarnlil` con autorización del propietario (00:39 CST), paridad exacta 36/36. **Work validado con datos reales:** tres ciclos completos ticket → visita → horas → factura → cheque → PAID (INV-00101, 00103, 00104; cheques del 2026-11-25). Piloto W6 abierto: work, identity, office, finance. **No cerrar W6:** cerrarlo es el kill switch y apaga toda captura real.
+
 **Actualizado 2026-11-24 (America/Chicago) por Claude Opus 5.5.** `main` = `f217cc4` (PR #58 fusionado): migraciones 001–034, **iguales en alojado** `lgobfwjdtdnbwcarnlil`. Piloto W6 abierto: work, identity, office, finance. Rama `office/035-price-list-and-invoice-email`: gate **O9** (035, **aplicada en alojado** con 🟢 del propietario 21:36 CST, paridad exacta, O9 PASS en alojado con cero residuos), precios que solo fija el propietario, con historia, y correo de factura generado en la base (problemas 3 y 5 del reporte; el 4 lo descartó el propietario). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — CI PG17 + LOCAL PG17 + ALOJADO] **W6-exit parte 1 (036):** las visitas DONE dejan de reservar colchón y ya no caen bajo la exclusión (`visit_booking.firm`); `work.overdue_visits`; `foundation.event_uses`, `event_attention`, `close_as_context`, `event_note`, `reopen_incident`. Datos reales: 815C y Rolling Oaks mañana reabiertos → DONE; 8 eventos de contexto cerrados con nota; `event_attention(0)` = 1 (Teasley). Ver DECISIONS W7-01. [Evidencia](evidence/2026-11-26-hosted-036-w6-exit.md).
 
 - [VERIFIED — LOCAL PG16; CI en el PR] **O9 (035, PROPUESTO):** `sql/035_office_prices_and_invoice_email.sql` + `tests/o9/prices_email_smoke.sql`. Suite completa PASS en la cadena limpia 001–035; 8 de 8 mutaciones detectadas. El fixture de O8 usa `office.set_charge` cuando existe. Ver DECISIONS O9-01. [VERIFIED — ALOJADO] [Evidencia](evidence/2026-11-24-hosted-o9.md).
 
@@ -135,9 +139,15 @@
 - `confirmed` en la procedencia todavía no se asigna (PR3-01); las visitas admitidas por respuesta del propietario figuran como `reported`.
 - `about()` lista todas las áreas en su alcance; con muchos dominios convendrá resumirlo por dominio.
 - **Riesgo aceptado** (P-E2E-03b-R1): el gateway por agente quedó pospuesto por decisión del propietario. Cualquiera con acceso al proyecto Supabase (el conector MCP) lee y escribe todo. Las tablas están revocadas para `anon`/`authenticated`, así que la API pública no las expone.
-- Un evento en `INCIDENT` (por ejemplo, un ticket leído con la unidad equivocada) no se reprocesa con una nueva revisión sobre el mismo evento: hay que capturar de nuevo. Es el comportamiento heredado de F2; revisar si conviene permitir la reinterpretación de incidentes.
+- ~~Un evento en `INCIDENT` no se reprocesa~~ → resuelto en 036: `foundation.reopen_incident(evento, razón, agente)` después de corregir la causa.
+- `WAITING_INTERPRETATION` sigue contando los eventos usados por Office, Finance o Identity: el estado técnico no se reescribe. Lo que necesita atención es `foundation.event_attention(24)`.
+- **218 Teasley resuelto (2026-11-26 01:12 CST):** válvula reabierta → DONE 19:30–23:10 (inicio confirmado por el propietario); diagnóstico DONE 17:03–17:24 con el Maps Timeline que compartió el propietario (evento `f4162d8c…`, texto + sha256 de la imagen). `event_attention(0)` = 0, `overdue_visits(0)` = 0.
+- La cola de calendario conserva un UPSERT viejo del diagnóstico de Teasley (17:00–19:00): una visita que pasa de CONFIRMED a DONE no anula la tarea de calendario pendiente. Revisar en el próximo bloque.
+- [VERIFIED — ALOJADO] 2026-11-26 01:15 CST: el propietario confirmó las 8 marcas de hora («Si están bien»), un evento `owner_confirmation` por marca. Bandejas en cero: `event_attention`, `overdue_visits`, `time_mark_inbox`, `confirmation_inbox`.
 
 ## 3. Siguiente paso exacto
+
+**→ W6-exit (2026-11-26):** 1) el propietario revisa el PR #60 y lo fusiona con su 🟢 (ya está aplicado en alojado); 2) ~~Teasley~~ y ~~marcas de hora~~ hechos; 3) adoptar los criterios de salida de Work propuestos en W7-01 y marcar Work como **estable** en ROADMAP cuando se cumplan. Un agente que empiece una sesión de Work lee primero `foundation.event_attention(24)` y `work.overdue_visits(12)`.
 
 0. **O9:** aplicada y fusionada. Pendiente: nota con `office.note_price` sobre el texto viejo de `diagnostic_standard`, y el propietario decide si los tres diagnósticos pasan a tipo DIAGNOSTIC (precio nuevo desde una fecha). Antes (O8, ya fusionado): La INV-00102 la corrige la instancia que la generó, con `office.edit_invoice` (solo descripciones = texto). INV-00103: decisión pendiente del propietario (de FLAT a cargo `diagnostic_visual`, mismo total $60, con `owner_confirmation` y después `decide_charge`). Luego, los problemas 3 a 5 del reporte.
 1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
