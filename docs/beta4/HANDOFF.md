@@ -1,10 +1,14 @@
 # HANDOFF — Ariel OS Beta 4
 
+**Actualizado 2026-11-26 20:55 (America/Chicago) por Claude Opus 5.5.** Rama `claude/037-owner-identity`, encima de `fix/036-done-visits-event-attention` (PR #60): gate **W8**, nodo del propietario en el índice. **037 aplicada en alojado antes de Git** con autorización del propietario (20:38 CST); este PR la registra con paridad exacta 37/37. **038 (corrección de orden) NO aplicada** en alojado. Fusionar #60 antes que este PR.
+
 **Actualizado 2026-11-26 (America/Chicago) por Claude Opus 5.5.** Rama `fix/036-done-visits-event-attention` (PR #60, CI PG17 PASS): gate **W6-exit parte 1** (036), **aplicada en alojado** `lgobfwjdtdnbwcarnlil` con autorización del propietario (00:39 CST), paridad exacta 36/36. **Work validado con datos reales:** tres ciclos completos ticket → visita → horas → factura → cheque → PAID (INV-00101, 00103, 00104; cheques del 2026-11-25). Piloto W6 abierto: work, identity, office, finance. **No cerrar W6:** cerrarlo es el kill switch y apaga toda captura real.
 
 **Actualizado 2026-11-24 (America/Chicago) por Claude Opus 5.5.** `main` = `f217cc4` (PR #58 fusionado): migraciones 001–034, **iguales en alojado** `lgobfwjdtdnbwcarnlil`. Piloto W6 abierto: work, identity, office, finance. Rama `office/035-price-list-and-invoice-email`: gate **O9** (035, **aplicada en alojado** con 🟢 del propietario 21:36 CST, paridad exacta, O9 PASS en alojado con cero residuos), precios que solo fija el propietario, con historia, y correo de factura generado en la base (problemas 3 y 5 del reporte; el 4 lo descartó el propietario). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — LOCAL PG16 + ALOJADO (037)] **W8 (037–038):** `foundation.owner_identity`, `foundation.set_owner_identity`, `owner` en `foundation.index()`/`bootstrap()`; `tests/w8/owner_identity_smoke.sql`. Cadena limpia 001–038 y regresión por etapas PASS en local; la prueba encontró un defecto de 037 que corrige 038. CI PG17 NO VERIFICADO. Ver DECISIONS W8-01. [Evidencia](evidence/2026-11-26-hosted-037-owner-identity.md).
 
 - [VERIFIED — CI PG17 + LOCAL PG17 + ALOJADO] **W6-exit parte 1 (036):** las visitas DONE dejan de reservar colchón y ya no caen bajo la exclusión (`visit_booking.firm`); `work.overdue_visits`; `foundation.event_uses`, `event_attention`, `close_as_context`, `event_note`, `reopen_incident`. Datos reales: 815C y Rolling Oaks mañana reabiertos → DONE; 8 eventos de contexto cerrados con nota; `event_attention(0)` = 1 (Teasley). Ver DECISIONS W7-01. [Evidencia](evidence/2026-11-26-hosted-036-w6-exit.md).
 
@@ -121,6 +125,8 @@
 
 ## 2. Qué quedó a medias
 
+- **038 sin aplicar en alojado** y W8 sin correr en alojado (NO VERIFICADO). Sin efecto real hoy: hay una sola fila de propietario.
+
 - La antigüedad agrupa por *Billed To*. Si todas las facturas van a Clear River, no distingue por dueño de propiedad; para eso habría que ligar cada sitio a su dueño.
 - `office.agenda` deja fuera los casos sensibles salvo `include_sensitive=>true`; `case_brief` sí los abre cuando se pide el caso por su clave.
 - Una factura anulada sin reemitir bloquea un borrador nuevo para ese trabajo: se corrige con `office.reissue_invoice`. Reemitir no cambia líneas; para eso hace falta otra decisión.
@@ -146,6 +152,8 @@
 - [VERIFIED — ALOJADO] 2026-11-26 01:15 CST: el propietario confirmó las 8 marcas de hora («Si están bien»), un evento `owner_confirmation` por marca. Bandejas en cero: `event_attention`, `overdue_visits`, `time_mark_inbox`, `confirmation_inbox`.
 
 ## 3. Siguiente paso exacto
+
+1. Revisar CI de este PR. Con 🟢 del propietario: aplicar 038 en alojado (`canonical_038_owner_identity_order`), comprobar paridad 38/38 y correr W8 en alojado con reversión por centinela.
 
 **→ W6-exit (2026-11-26):** 1) el propietario revisa el PR #60 y lo fusiona con su 🟢 (ya está aplicado en alojado); 2) ~~Teasley~~ y ~~marcas de hora~~ hechos; 3) adoptar los criterios de salida de Work propuestos en W7-01 y marcar Work como **estable** en ROADMAP cuando se cumplan. Un agente que empiece una sesión de Work lee primero `foundation.event_attention(24)` y `work.overdue_visits(12)`.
 
