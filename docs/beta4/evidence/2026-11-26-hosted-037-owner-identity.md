@@ -14,7 +14,8 @@ Autorización: propietario, 2026-11-26 20:38 CST: «Sí, estoy de acuerdo. Y sí
 - Local PG16.15, regresión por etapas F0–F5 … 036 → 037 → 038 → W8: PASS (exit 0).
 - Mutación: sin 038, W8 falla con «latest owner row does not win» (defecto real de 037, ver DECISIONS W8-01).
 - CI PG17: ambos jobs PASS ([run 45930600927](https://github.com/Seyllc/ariel-os-beta4/actions/runs/45930600927)).
-- 038 en alojado: **NO APLICADA**. W8 en alojado: **NO VERIFICADO**.
+- 038 aplicada en alojado 2026-11-26 20:53 CST (propietario: «Si») como `canonical_038_owner_identity_order`; sha256 `52550900…39bd88` igual en archivo y alojado: **paridad 38/38**.
+- W8 en alojado con reversión por centinela (`W8_HOSTED_SENTINEL_ROLLBACK: W8 PASS`), sin `pg_sleep` entre las dos filas: PASS. Residuos: 0 eventos `fictional:w8:%`, 0 entidades W8; `owner_identity` sigue con 1 fila (el propietario real).
 
 ## Otras escrituras reales de la misma sesión (datos, sin esquema)
 
