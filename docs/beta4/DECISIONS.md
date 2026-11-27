@@ -598,3 +598,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED → 036] Un INCIDENT se reintenta con `foundation.reopen_incident` cuando la causa ya está corregida; la razón y el incidente anterior quedan en `foundation.event_note`. Antes había que capturar de nuevo.
 - [PROPOSED → 036] `work.overdue_visits(horas)`: visitas CONFIRMED cuya ventana ya pasó sin DONE ni CANCELLED.
 - [PROPOSED, no adoptado] Criterios para declarar Work **estable**: `event_attention(24)` vacío, `overdue_visits(12)` vacío, `time_mark_inbox()` vacío antes de facturar, y una semana real sin arreglos manuales en SQL.
+
+### W8-01 — Nodo del propietario en el índice (2026-11-26) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-26 20:35 CST: el propietario existe como nodo `person` en identidad, con sus datos de contacto, «útil para cualquier dominio y para cualquier agente» (por ejemplo, el punto de partida del futuro GPS). Las relaciones personales (amistad, familia) van en identidad, no en un dominio aparte.
+- [DECIDED — OWNER] 2026-11-26 20:38 CST: el índice debe decir cuál nodo es el propietario («tu solución me parece satisfactoria»). El propietario es `vendor_for` Clear River, igual que Mark Jones.
+- [PROPOSED → 037, aplicada] `foundation.owner_identity`, append-only (gana la fila más reciente). Solo `foundation.set_owner_identity(entidad, evento)` escribe: la entidad debe ser `person` y el evento `owner_confirmation`. `foundation.index()` y `foundation.bootstrap()` muestran `owner` {entity_id, label, note}. Sin propietario fijado, la clave no aparece.
+- [PROPOSED → 038, aplicada 2026-11-26 20:53 CST] Corrección encontrada por W8: `recorded_at` usaba `now()` (hora de la transacción); dos filas en la misma transacción empataban y «gana la más reciente» no era determinista. 038 usa `clock_timestamp()`. Aplicada con autorización del propietario; W8 PASS en alojado.
+- [DECIDED — OWNER, datos] Tipos de relación nuevos creados con eventos `owner_confirmation`: `friend_of`, `close_friend_of` (persona→persona), `general_contractor_for` (persona|organización→sitio), `hires` (persona|organización→persona), `uncle_of`, `father_figure_to` (persona→persona). Son datos (`identity.propose_predicate`), no esquema.
+- [NOTA] 037 se aplicó en alojado **antes** de existir en Git (sesión de Claude desde el chat, con autorización del propietario). Este PR la registra con paridad exacta y agrega la prueba. Repetir ese orden no es el proceso normal: Git primero.
