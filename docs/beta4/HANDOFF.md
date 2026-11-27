@@ -1,3 +1,5 @@
+**Actualizado 2026-11-26 21:30 (America/Chicago) por Claude Opus 5.5.** `main` = `fddaac1` (PR #60 y #61 fusionados), migraciones 001–038 iguales en alojado. Rama `office/o2-drive-archive`: gate **O2** sin migración; **Office v1 cerrado** (DECISIONS O2-01). Piloto W6 abierto: work, identity, office, finance.
+
 # HANDOFF — Ariel OS Beta 4
 
 **Actualizado 2026-11-26 20:55 (America/Chicago) por Claude Opus 5.5.** Rama `claude/037-owner-identity`, encima de `fix/036-done-visits-event-attention` (PR #60), PR #61: gate **W8**, nodo del propietario en el índice. **037 aplicada en alojado antes de Git** con autorización del propietario (20:38 CST); 038 (corrección de orden) aplicada con 🟢 (20:53 CST); paridad exacta 38/38; W8 PASS en alojado con cero residuos. Fusionar #60 antes que este PR.
@@ -7,6 +9,8 @@
 **Actualizado 2026-11-24 (America/Chicago) por Claude Opus 5.5.** `main` = `f217cc4` (PR #58 fusionado): migraciones 001–034, **iguales en alojado** `lgobfwjdtdnbwcarnlil`. Piloto W6 abierto: work, identity, office, finance. Rama `office/035-price-list-and-invoice-email`: gate **O9** (035, **aplicada en alojado** con 🟢 del propietario 21:36 CST, paridad exacta, O9 PASS en alojado con cero residuos), precios que solo fija el propietario, con historia, y correo de factura generado en la base (problemas 3 y 5 del reporte; el 4 lo descartó el propietario). Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();`. **Beta 3 intacto.**
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — ALOJADO + DRIVE] **O2 (sin migración):** los cuatro PDFs enviados están en Drive (`Ariel OS/Office/Invoices/2026`), con sha256 idéntico al de su versión, y registrados con `office.add_location` (GDRIVE). Regla de Office `drive_archive` v1. **Office v1 cerrado.** Ver DECISIONS O2-01. [Evidencia](evidence/2026-11-26-hosted-o2-drive-archive.md).
 
 - [VERIFIED — CI PG17 + LOCAL PG16 + ALOJADO] **W8 (037–038):** `foundation.owner_identity`, `foundation.set_owner_identity`, `owner` en `foundation.index()`/`bootstrap()`; `tests/w8/owner_identity_smoke.sql`. Cadena limpia 001–038 y regresión por etapas PASS en local; la prueba encontró un defecto de 037 que corrige 038. CI PG17 PASS ([run](https://github.com/Seyllc/ariel-os-beta4/actions/runs/45930600927)). Ver DECISIONS W8-01. [Evidencia](evidence/2026-11-26-hosted-037-owner-identity.md).
 
@@ -151,12 +155,8 @@
 
 ## 3. Siguiente paso exacto
 
-1. Fusionar #60 y después #61 (autorización del propietario). Alojado ya está en 038.
-
-**→ W6-exit (2026-11-26):** 1) el propietario revisa el PR #60 y lo fusiona con su 🟢 (ya está aplicado en alojado); 2) ~~Teasley~~ y ~~marcas de hora~~ hechos; 3) adoptar los criterios de salida de Work propuestos en W7-01 y marcar Work como **estable** en ROADMAP cuando se cumplan. Un agente que empiece una sesión de Work lee primero `foundation.event_attention(24)` y `work.overdue_visits(12)`.
-
-0. **O9:** aplicada y fusionada. Pendiente: nota con `office.note_price` sobre el texto viejo de `diagnostic_standard`, y el propietario decide si los tres diagnósticos pasan a tipo DIAGNOSTIC (precio nuevo desde una fecha). Antes (O8, ya fusionado): La INV-00102 la corrige la instancia que la generó, con `office.edit_invoice` (solo descripciones = texto). INV-00103: decisión pendiente del propietario (de FLAT a cargo `diagnostic_visual`, mismo total $60, con `owner_confirmation` y después `decide_charge`). Luego, los problemas 3 a 5 del reporte.
-1. **Revisión del PR #57 por el propietario; fusionar solo con su 🟢.** Todo lo del PR ya está aplicado y verificado en alojado.
-2. Uso real: cuando llegue el cheque de Clear River por la INV-00101, registrarlo sobre la factura **vigente** e824ef27 con `finance.record_check_for_invoice(invoice, 227.50, número, fecha, evento {"pilot":"W6"})`, con la foto como documento de Office si la hay.
-3. Las facturas nuevas de Clear River se emiten con `bill_to` = Clear River (6b6efa84-…) y destinatarios según `work/clearriver_invoice_email`.
-4. Después: O2 (conexión real a Drive), dominio Therapy (decidido para después de Office) y otros gates de W6 con aprobación (direcciones y traslado). Ligar cada sitio a su dueño si se quiere la antigüedad por dueño. El gateway por agente sigue pospuesto (P-E2E-03b-R1).
+1. El propietario revisa y fusiona el PR de `office/o2-drive-archive` (solo documentación; lo real ya está hecho).
+2. **Siguiente dominio: Therapy** (decidido para después de Office). Empezar por el diseño, sin migraciones, a partir de la visión que compartió el propietario el 2026-11-23; sin muros de acceso entre dominios (decisión del propietario).
+3. Work, en paralelo y solo con uso real: el propietario decide si adopta los criterios de estabilidad de W7-01. Agregar como criterio que la cola del calendario no quede con tareas viejas: hoy hay 3 tareas y 1 recibo (un DELETE del 2026-11-23 y el UPSERT viejo del diagnóstico de Teasley siguen pendientes). Teasley sigue abierto: cita el viernes, hora sin confirmar.
+4. Cada factura nueva: PDF → Drive → `office.add_location`, según la regla `drive_archive`.
+5. Después: GPS (direcciones y traslado) con aprobación; antigüedad por dueño de propiedad si se pide; gateway por agente sigue pospuesto (P-E2E-03b-R1).

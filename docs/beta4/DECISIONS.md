@@ -607,3 +607,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED → 038, aplicada 2026-11-26 20:53 CST] Corrección encontrada por W8: `recorded_at` usaba `now()` (hora de la transacción); dos filas en la misma transacción empataban y «gana la más reciente» no era determinista. 038 usa `clock_timestamp()`. Aplicada con autorización del propietario; W8 PASS en alojado.
 - [DECIDED — OWNER, datos] Tipos de relación nuevos creados con eventos `owner_confirmation`: `friend_of`, `close_friend_of` (persona→persona), `general_contractor_for` (persona|organización→sitio), `hires` (persona|organización→persona), `uncle_of`, `father_figure_to` (persona→persona). Son datos (`identity.propose_predicate`), no esquema.
 - [NOTA] 037 se aplicó en alojado **antes** de existir en Git (sesión de Claude desde el chat, con autorización del propietario). Este PR la registra con paridad exacta y agrega la prueba. Repetir ese orden no es el proceso normal: Git primero.
+
+### O2-01 — Archivo de facturas en Drive sin cola; cierre de Office v1 (2026-11-26) [DECIDED]
+
+- [DECIDED — OWNER] 2026-11-26 21:13 CST: terminar los pendientes de Office antes de Therapy.
+- [DECIDED — OWNER] 21:20 CST: carpeta `Ariel OS / Office / Invoices / <año>` («Me sirve esa carpeta»). Se reutiliza la carpeta «Ariel OS» que ya existía en Drive (agosto, con Archive, Architecture y Timeline).
+- [DECIDED — OWNER] 21:22 CST: plan O2 aprobado («Si»).
+- Sin cola ni recibos (el diseño original de O2 en OFFICE_V1). La cola del calendario mostró el riesgo: si ningún agente la vacía, se acumula (3 tareas, 1 recibo). El agente que genera el PDF lo sube en el mismo paso del envío y registra `office.add_location(documento, versión, 'GDRIVE', url, evento)`, que existe desde 031. **Sin migración.**
+- Regla de Office (`foundation.owner_rule`, scope `office`, clave `drive_archive`, v1): subir el PDF y sus recibos sin convertir, comprobar que el sha256 sea el de la versión y registrar el enlace. Solo se carga con `foundation.index('office')`.
+- Pospuesto: un aviso en `office.invoice_email` cuando a una factura le falta su copia en Drive. Se agrega solo si un agente se salta la regla.
+- **Office v1 cerrado** con estos criterios: facturación real desde Beta 4 (4 facturas con PDF y correo desde Gmail; 3 pagadas, INV-00102 vigente sin vencer); precios del propietario con historia y tipo DIAGNOSTIC (filas del 2026-11-25 y notas sobre el texto viejo: los pendientes de O9 en HANDOFF ya estaban hechos); archivo en Drive; papeles personales validados solo con casos hipotéticos (el propietario no tiene papeles pendientes) y aceptados así hasta el primer caso real.
