@@ -13,7 +13,7 @@ Autorización: propietario, 2026-11-26 20:38 CST: «Sí, estoy de acuerdo. Y sí
 - Local PG16.15, cadena limpia 001–038 + las 24 pruebas de la CI + `tests/w8/owner_identity_smoke.sql`: PASS (exit 0).
 - Local PG16.15, regresión por etapas F0–F5 … 036 → 037 → 038 → W8: PASS (exit 0).
 - Mutación: sin 038, W8 falla con «latest owner row does not win» (defecto real de 037, ver DECISIONS W8-01).
-- CI PG17: **NO VERIFICADO** al escribir esto (corre en el PR).
+- CI PG17: ambos jobs PASS ([run 45930600927](https://github.com/Seyllc/ariel-os-beta4/actions/runs/45930600927)).
 - 038 en alojado: **NO APLICADA**. W8 en alojado: **NO VERIFICADO**.
 
 ## Otras escrituras reales de la misma sesión (datos, sin esquema)
