@@ -121,8 +121,8 @@ begin
    raise exception 'O7 FAIL: invoice with no lines';
  exception when sqlstate '22023' then null; end;
  begin perform office.draft_invoice(v_j3,'fictional-invoice-o7-3','Fictional Cedar 3',array['x'],'[]',v_e,
-         p_flat=>'[{"title":"Cleanout","amount":0}]');
-   raise exception 'O7 FAIL: flat line of 0';
+         p_flat=>'[{"title":"Cleanout","amount":-1}]');
+   raise exception 'O7 FAIL: negative flat line';
  exception when sqlstate '22023' then null; end;
  v_f:=office.draft_invoice(v_j3,'fictional-invoice-o7-3','Fictional Cedar 3',null,'[]',v_e,
    '[{"title":"Disposal fee","amount":25}]',p_bill_to=>v_org,

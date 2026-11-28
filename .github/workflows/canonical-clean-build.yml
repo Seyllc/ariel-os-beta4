@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..038 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8
+    name: Fresh PG17 | apply 001..039 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -33,13 +33,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..038, no gaps, from a blank database
+      - name: Canonical migration chain 001..039, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "38" ]] || { echo "Expected 38 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "39" ]] || { echo "Expected 39 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -80,6 +80,7 @@ jobs:
               -f tests/o9/prices_email_smoke.sql \
               -f tests/w7/exit_smoke.sql \
               -f tests/w8/owner_identity_smoke.sql \
+              -f tests/o10/zero_amount_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -105,6 +106,7 @@ jobs:
           grep -F "O9 PASS" test-artifacts/*.log
           grep -F "W7 PASS" test-artifacts/*.log
           grep -F "W8 PASS" test-artifacts/*.log
+          grep -F "O10 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - name: Archive complete proof log
@@ -216,6 +218,8 @@ jobs:
               -f sql/037_owner_identity.sql \
               -f sql/038_owner_identity_order.sql \
               -f tests/w8/owner_identity_smoke.sql \
+              -f sql/039_office_zero_amount_lines.sql \
+              -f tests/o10/zero_amount_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -241,6 +245,7 @@ jobs:
           grep -F "O9 PASS" test-artifacts/*.log
           grep -F "W7 PASS" test-artifacts/*.log
           grep -F "W8 PASS" test-artifacts/*.log
+          grep -F "O10 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence

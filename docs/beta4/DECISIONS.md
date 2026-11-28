@@ -617,3 +617,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - Regla de Office (`foundation.owner_rule`, scope `office`, clave `drive_archive`, v1): subir el PDF y sus recibos sin convertir, comprobar que el sha256 sea el de la versión y registrar el enlace. Solo se carga con `foundation.index('office')`.
 - Pospuesto: un aviso en `office.invoice_email` cuando a una factura le falta su copia en Drive. Se agrega solo si un agente se salta la regla.
 - **Office v1 cerrado** con estos criterios: facturación real desde Beta 4 (4 facturas con PDF y correo desde Gmail; 3 pagadas, INV-00102 vigente sin vencer); precios del propietario con historia y tipo DIAGNOSTIC (filas del 2026-11-25 y notas sobre el texto viejo: los pendientes de O9 en HANDOFF ya estaban hechos); archivo en Drive; papeles personales validados solo con casos hipotéticos (el propietario no tiene papeles pendientes) y aceptados así hasta el primer caso real.
+
+### O10-01 — Trabajo perdonado: líneas FLAT en 0 (2026-11-27) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-27 14:26 CST: el relight del piloto del water heater en 313 Magnolia (el piloto se apagó al cerrar el gas para cambiar la válvula del furnace el 24) se factura como **invoice en $0**, no sin factura («Invoice en $0. Y de hecho, genéralo»).
+- [DECIDED — OWNER] 18:39–18:40 CST: sin Codex; el agente del chat hace el arreglo en Supabase y también en el repo («También a la repo»).
+- `sql/039_office_zero_amount_lines.sql`: una línea FLAT acepta monto 0 (trabajo hecho sin cargo); negativos rechazados; MATERIALS sigue exigiendo más de 0. Aplica a `office.draft_invoice` y `office.edit_invoice`. Se descartó un sistema de descuentos: lo más simple que cumple.
+- Defecto encontrado con datos reales: si todos los cargos de una factura se rechazan, `office.invoice_payload` devolvía `items` y `total` en JSON null y `office.invoice_email_body` fallaba («cannot extract elements from a scalar»). 039 devuelve `[]` y 0.
+- 039 parchea las funciones desde su definición viva y exige exactamente una coincidencia por reemplazo; si no, aborta.
+- O7 cambia una aserción, justificado: «FLAT de 0 rechazada» pasa a «FLAT negativa rechazada».
+- Pendiente, no decidido: el correo muestra la franja «PAID» cuando el saldo es 0, también para una factura en $0 que nunca se cobró.

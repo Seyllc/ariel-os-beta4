@@ -1,3 +1,5 @@
+**Actualizado 2026-11-27 19:00 (America/Chicago) por Claude Opus 5.5.** Rama `office/zero-amount-lines`: gate **O10** (039), líneas FLAT en 0 y factura sin líneas facturadas. **039 aplicada en alojado antes de Git** con autorización del propietario (18:40 CST); el texto aplicado es el del archivo sin el encabezado de comentarios (paridad de funciones, no de bytes del archivo: NO VERIFICADO byte a byte). Local PG16: cadena limpia 001–039 + todas las pruebas PASS; O10 falla sin 039. CI PG17: NO VERIFICADO hasta el PR. Dato real: INV-00105-313 Magnolia Dr en $0, línea FLAT 0, sin liberar ni destinatarios (el agente no pudo ejecutar `set_invoice_recipients` + `release_invoice`; queda para el propietario o su autorización). Ver DECISIONS O10-01.
+
 **Actualizado 2026-11-26 21:30 (America/Chicago) por Claude Opus 5.5.** `main` = `fddaac1` (PR #60 y #61 fusionados), migraciones 001–038 iguales en alojado. Rama `office/o2-drive-archive`: gate **O2** sin migración; **Office v1 cerrado** (DECISIONS O2-01). Piloto W6 abierto: work, identity, office, finance.
 
 # HANDOFF — Ariel OS Beta 4
