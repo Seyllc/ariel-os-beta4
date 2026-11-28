@@ -63,8 +63,14 @@ begin
  end if;
  begin perform therapy.open_episode('fictional-t1-real','x',
    (select event_id from foundation.capture_event_internal('t1-chat','fictional:t1:real','real-looking','{"pilot":"W6"}'::jsonb,null,v_agent)));
-   raise exception 'T1 FAIL: real event without a therapy pilot';
- exception when sqlstate '22023' then null; end;
+   if not exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and 'therapy'=any(domains)) then
+     raise exception 'T1 FAIL: real event without a therapy pilot';
+   end if;
+ exception when sqlstate '22023' then
+   if exists(select 1 from foundation.pilot where pilot='W6' and closed_at is null and 'therapy'=any(domains)) then
+     raise exception 'T1 FAIL: pilot W6 covers therapy but a real event was refused';
+   end if;
+ end;
  v_t:=therapy.episode_timeline(v_ep);
  if jsonb_array_length(v_t->'accounts')<>2 or jsonb_array_length(v_t->'statements')<>1
     or v_t#>>'{people,0,label}'<>'Fictional Friend T1' then
