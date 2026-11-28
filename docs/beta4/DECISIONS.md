@@ -628,3 +628,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - O7 cambia una aserción, justificado: «FLAT de 0 rechazada» pasa a «FLAT negativa rechazada».
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
+
+### P5-01 — Paridad: RLS en todas las tablas de dominio (2026-11-27) [DECIDED]
+
+- [DECIDED — OWNER] 2026-11-27: activar RLS en todas las tablas de dominio de Beta 4 que no lo tenían. Se aplicó en alojado como `canonical_039_enable_rls_all_domain_tables` (15:16 UTC), antes de Git; el bloque para Codex que la registraba no se ejecutó (Codex ya no participa).
+- **Conflicto de numeración, resuelto así:** el número 039 del repo ya lo ocupa `039_office_zero_amount_lines` (PR #63). La RLS entra al repo como `sql/041_enable_rls_all_domain_tables.sql`, mismo cuerpo. En el historial alojado el orden es RLS → 039 → 040; el efecto es el mismo en cualquier orden. No se renombra el historial alojado.
+- Sin políticas: `anon`/`authenticated` sin acceso; `postgres` y `service_role` no pasan por RLS. 74/74 tablas con RLS en local y en alojado.
+- Regla para migraciones nuevas (Therapy incluido): toda tabla de dominio se crea con `enable row level security`.
