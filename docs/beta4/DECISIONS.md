@@ -641,3 +641,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - **Conflicto de numeración, resuelto así:** el número 039 del repo ya lo ocupa `039_office_zero_amount_lines` (PR #63). La RLS entra al repo como `sql/041_enable_rls_all_domain_tables.sql`, mismo cuerpo. En el historial alojado el orden es RLS → 039 → 040; el efecto es el mismo en cualquier orden. No se renombra el historial alojado.
 - Sin políticas: `anon`/`authenticated` sin acceso; `postgres` y `service_role` no pasan por RLS. 74/74 tablas con RLS en local y en alojado.
 - Regla para migraciones nuevas (Therapy incluido): toda tabla de dominio se crea con `enable row level security`.
+
+### T1-01 — Therapy: episodios y afirmaciones (2026-11-27) [PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-27 19:33 CST (🟢): diseño THERAPY_V1 aprobado; empezar T1.
+- `sql/042_therapy_episodes.sql` + `tests/t1/episodes_smoke.sql`. Esquema `therapy` con RLS desde el inicio (P5-01). Episodio = unidad de evidencia: un evento cuenta a lo más un episodio; un relato repetido se enlaza (`link_account`), no abre otro. Afirmaciones con 6 clases cerradas y 8 casillas del marco; etiquetas aparte; corrección = afirmación nueva con `supersedes` (append-only). Personas solo desde Identity. `foundation.event_uses` incluye `therapy`. Dominio y área registrados con su contrato (escritura, clases, reglas de crisis y de cuándo no escribir, límite de salida).
+- Datos reales: **solo sintéticos** hasta que el propietario amplíe un piloto a `therapy` (`foundation.widen_pilot`). Las reglas del modo terapeuta (`owner_rule`, scope `therapy`) no se guardan hasta que el propietario apruebe su texto.
+- Fuera de T1: hipótesis (T3), intervenciones y aplicaciones (T2), vistas (T4).
