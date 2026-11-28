@@ -628,3 +628,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - O7 cambia una aserción, justificado: «FLAT de 0 rechazada» pasa a «FLAT negativa rechazada».
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
+
+### T0-01 — Therapy v1: diseño mínimo (2026-11-27) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-23: sin barreras de acceso entre dominios ni agentes, Therapy incluido; la idea «un agente Work no puede leer Therapy» queda sustituida por la regla de pertinencia (carga) y el límite de salida (terceros). FR-ROUTE-06, la fila «Agente Work sin permisos a Therapy», ARCHITECTURE RUN-I2 y S12 quedan marcados [SUSTITUIDO]/[REVISADO]; no se borran.
+- [DECIDED — OWNER] 2026-11-27 (mañana): diseño mínimo sobre Foundation/Identity: episodio como unidad de evidencia, afirmaciones de clase cerrada, hipótesis que exigen episodio y admiten contradicción con respaldo calculado, patrones y disparadores como vistas, intervención + aplicación con momento de conciencia. Sin migración de Beta 3 hasta que el dominio esté estable.
+- [DECIDED — OWNER] 2026-11-27 19:27 CST (🟢): (1) copiar de Beta 3 solo las **definiciones** de intervenciones como punto de partida, de base a base, fuera de Git; (2) **8** hipótesis activas como máximo, con estado dormida; (3) el **modo terapeuta** y la regla de crisis como reglas del dominio Therapy (`owner_rule`, scope `therapy`), cargadas solo con el dominio.
+- [PROPOSED] Diseño completo y gates T1–T5 en [THERAPY_V1](THERAPY_V1.md). El texto de cada regla del dominio lo aprueba el propietario antes de guardarse.

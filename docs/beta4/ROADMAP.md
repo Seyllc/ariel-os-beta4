@@ -40,7 +40,7 @@ Tres ciclos reales completos, de ticket a pagado (W6). Criterios de estabilidad 
 
 ## Siguiente dominio — Therapy
 
-Diseño primero, sin migraciones.
+Diseño propuesto: [THERAPY_V1](THERAPY_V1.md) (DECISIONS T0-01). Implementación por gates T1–T5; sin migración de datos de Beta 3 hasta que el dominio esté estable.
 
 ## Bloque 3 — datos reales
 
