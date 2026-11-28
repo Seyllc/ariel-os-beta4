@@ -32,6 +32,9 @@ def status_of(p):
         return 'VOID', '#fee2e2', '#991b1b'
     total = Decimal(str(p.get('total') or 0))
     due = Decimal(str(p.get('balance_due') if p.get('balance_due') is not None else total))
+    # Waived work (O10, sql/040): a total of 0 is not a payment.
+    if total <= 0:
+        return 'NO CHARGE', '#f3f4f6', '#374151'
     if due <= 0:
         return 'PAID', '#d1fae5', '#065f46'
     if due < total:
