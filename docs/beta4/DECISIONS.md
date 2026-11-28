@@ -635,3 +635,9 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 2026-11-27 (mañana): diseño mínimo sobre Foundation/Identity: episodio como unidad de evidencia, afirmaciones de clase cerrada, hipótesis que exigen episodio y admiten contradicción con respaldo calculado, patrones y disparadores como vistas, intervención + aplicación con momento de conciencia. Sin migración de Beta 3 hasta que el dominio esté estable.
 - [DECIDED — OWNER] 2026-11-27 19:27 CST (🟢): (1) copiar de Beta 3 solo las **definiciones** de intervenciones como punto de partida, de base a base, fuera de Git; (2) **8** hipótesis activas como máximo, con estado dormida; (3) el **modo terapeuta** y la regla de crisis como reglas del dominio Therapy (`owner_rule`, scope `therapy`), cargadas solo con el dominio.
 - [PROPOSED] Diseño completo y gates T1–T5 en [THERAPY_V1](THERAPY_V1.md). El texto de cada regla del dominio lo aprueba el propietario antes de guardarse.
+### P5-01 — Paridad: RLS en todas las tablas de dominio (2026-11-27) [DECIDED]
+
+- [DECIDED — OWNER] 2026-11-27: activar RLS en todas las tablas de dominio de Beta 4 que no lo tenían. Se aplicó en alojado como `canonical_039_enable_rls_all_domain_tables` (15:16 UTC), antes de Git; el bloque para Codex que la registraba no se ejecutó (Codex ya no participa).
+- **Conflicto de numeración, resuelto así:** el número 039 del repo ya lo ocupa `039_office_zero_amount_lines` (PR #63). La RLS entra al repo como `sql/041_enable_rls_all_domain_tables.sql`, mismo cuerpo. En el historial alojado el orden es RLS → 039 → 040; el efecto es el mismo en cualquier orden. No se renombra el historial alojado.
+- Sin políticas: `anon`/`authenticated` sin acceso; `postgres` y `service_role` no pasan por RLS. 74/74 tablas con RLS en local y en alojado.
+- Regla para migraciones nuevas (Therapy incluido): toda tabla de dominio se crea con `enable row level security`.
