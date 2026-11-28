@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..043 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + P5 + invoice tools
+    name: Fresh PG17 | apply 001..045 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + P5 + invoice tools
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -33,13 +33,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..043, no gaps, from a blank database
+      - name: Canonical migration chain 001..045, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "43" ]] || { echo "Expected 43 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "45" ]] || { echo "Expected 45 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -83,6 +83,8 @@ jobs:
               -f tests/o10/zero_amount_smoke.sql \
               -f tests/t1/episodes_smoke.sql \
               -f tests/t1/pilot_therapy_smoke.sql \
+              -f tests/w9/calendar_done_smoke.sql \
+              -f tests/fn2/unnumbered_checks_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -112,6 +114,8 @@ jobs:
           grep -F "O10 PASS" test-artifacts/*.log
           grep -F "T1 PASS" test-artifacts/*.log
           grep -F "T1P PASS" test-artifacts/*.log
+          grep -F "W9 PASS" test-artifacts/*.log
+          grep -F "FN2 PASS" test-artifacts/*.log
           grep -F "P5 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
@@ -140,7 +144,7 @@ jobs:
           if-no-files-found: warn
 
   staged-regression:
-    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..043 at its stage
+    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..045 at its stage
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -248,6 +252,10 @@ jobs:
               -f tests/o10/zero_amount_smoke.sql \
               -f sql/043_pilot_widen_therapy.sql \
               -f tests/t1/pilot_therapy_smoke.sql \
+              -f sql/044_calendar_follows_done_visits.sql \
+              -f tests/w9/calendar_done_smoke.sql \
+              -f sql/045_finance_unnumbered_checks_amount.sql \
+              -f tests/fn2/unnumbered_checks_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -277,6 +285,8 @@ jobs:
           grep -F "O10 PASS" test-artifacts/*.log
           grep -F "T1 PASS" test-artifacts/*.log
           grep -F "T1P PASS" test-artifacts/*.log
+          grep -F "W9 PASS" test-artifacts/*.log
+          grep -F "FN2 PASS" test-artifacts/*.log
           grep -F "P5 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log

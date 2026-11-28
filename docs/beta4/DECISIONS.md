@@ -657,3 +657,15 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [VERIFIED] Prueba **P5** (RLS en toda tabla de los esquemas de `foundation.domain`, más `foundation` y `public`) y **T1P** (piloto W6 con Therapy, 043). La regresión por etapas ahora aplica 043.
 - [VERIFIED] `tools/office/invoice_email.py` se alinea con `office.invoice_email_body`: un total de 0 es «NO CHARGE», no «PAID» (O10-01). La base es la autoridad del correo; el script es su referencia y una prueba de paridad lo vigila.
 - HANDOFF se reescribe con sus tres secciones; el anterior queda literal en HISTORY.
+
+### W9-01 — El calendario es una salida: sigue a las visitas DONE (2026-11-28) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-28 17:31 CST: «me gustaría que el calendario ajustara el evento a lo real, pero no como fuente de verdad. Eso ya quedaría como registro personal mío […] respecto a la base de datos o del lado del backend, realmente no debería importarle lo que hace Calendar. O sea, Calendar nomás sería un output de la base de datos.»
+- [PROPOSED] `sql/044_calendar_follows_done_visits.sql` + `tests/w9/calendar_done_smoke.sql`. Una visita DONE cuya última tarea de calendario es un UPSERT recibe un UPSERT nuevo con la ventana real si cambió (crear si nunca se sincronizó, actualizar si ya tiene evento). Una visita registrada directamente como DONE no se manda al calendario. `work.realign_done_calendar()` corrige las tareas atascadas (corre una vez en la migración; caso real: diagnóstico de Teasley). La base nunca lee Calendar.
+- [VERIFIED — ALOJADO] 2026-11-28: la cita del 23 nov de Red Sky (visita CANCELLED) se borró de Google Calendar con autorización del propietario («Sí, bórrala») y su tarea DELETE quedó con recibo DONE.
+
+### FN2-01 — Cheques sin número: el monto los distingue (2026-11-28) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-28 17:31 CST: «El monto cuenta» (propuesta de la adenda 2 del reporte del 2026-11-24/25).
+- [PROPOSED] `sql/045_finance_unnumbered_checks_amount.sql` + `tests/fn2/unnumbered_checks_smoke.sql`. Sin número de cheque, un pago es el mismo solo si coinciden pagador, método, captura **y monto**. Con número, nada cambia. Límite conocido: dos cheques sin número del mismo monto en una misma captura siguen contando como uno; se registran desde capturas separadas.
+- Registros reales del 2026-11-25 (un solo pago repartido entre tres facturas): corregirlos a un cheque por factura es una operación de dinero; se propone al propietario aparte.
