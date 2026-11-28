@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..043 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1
+    name: Fresh PG17 | apply 001..043 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + P5 + invoice tools
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -82,6 +82,8 @@ jobs:
               -f tests/w8/owner_identity_smoke.sql \
               -f tests/o10/zero_amount_smoke.sql \
               -f tests/t1/episodes_smoke.sql \
+              -f tests/t1/pilot_therapy_smoke.sql \
+              -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -109,8 +111,26 @@ jobs:
           grep -F "W8 PASS" test-artifacts/*.log
           grep -F "O10 PASS" test-artifacts/*.log
           grep -F "T1 PASS" test-artifacts/*.log
+          grep -F "T1P PASS" test-artifacts/*.log
+          grep -F "P5 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Invoice tools (PDF + email), with parity against the database email
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network host -e PGPASSWORD=fictional_only \
+            postgres:17 psql -X -h 127.0.0.1 -U postgres -d ariel_clean_from_zero -tA -v ON_ERROR_STOP=1 \
+            -c "select coalesce(json_agg(json_build_object('payload',p,'db',office.invoice_email_body(p))),'[]') from (select office.invoice_payload(id) p from office.invoice) x" \
+            > test-artifacts/invoice_payloads.json
+          python3 -m pip install --quiet reportlab==5.0.1 pypdf==6.17.0
+          ARIEL_INVOICE_PAYLOADS=test-artifacts/invoice_payloads.json \
+            python3 -m unittest discover -s tests/office_tools -v 2>&1 | tee test-artifacts/invoice-tools.log
+          grep -q "^OK" test-artifacts/invoice-tools.log
+          if grep -q "skipped" test-artifacts/invoice-tools.log; then echo "Database parity was skipped"; exit 1; fi
       - name: Archive complete proof log
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,7 +140,7 @@ jobs:
           if-no-files-found: warn
 
   staged-regression:
-    name: Fresh PG17 | full historical F0-F5 regression
+    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..043 at its stage
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -226,6 +246,9 @@ jobs:
               -f sql/042_therapy_episodes.sql \
               -f tests/t1/episodes_smoke.sql \
               -f tests/o10/zero_amount_smoke.sql \
+              -f sql/043_pilot_widen_therapy.sql \
+              -f tests/t1/pilot_therapy_smoke.sql \
+              -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -253,6 +276,8 @@ jobs:
           grep -F "W8 PASS" test-artifacts/*.log
           grep -F "O10 PASS" test-artifacts/*.log
           grep -F "T1 PASS" test-artifacts/*.log
+          grep -F "T1P PASS" test-artifacts/*.log
+          grep -F "P5 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence
