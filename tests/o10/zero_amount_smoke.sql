@@ -1,6 +1,6 @@
 -- Gate O10 acceptance (039): waived work billed as a FLAT line of 0, and an
 -- invoice with no billed line no longer breaks the payload or the email.
--- Synthetic data only. Run after sql/039.
+-- A $0 invoice reads NO CHARGE, not PAID (040). Synthetic data only. Run after sql/040.
 create or replace function pg_temp.o10_job(p_ref text) returns uuid language plpgsql as $f$
 declare v_agent constant uuid:='00000000-0000-4000-8000-00000000c0a0'; v_e uuid;
 begin
@@ -47,7 +47,9 @@ begin
    raise exception 'O10 FAIL: zero flat payload %',v_p;
  end if;
  v_m:=office.invoice_email(v_a);
- if v_m->>'html' not like '%service call waived%' then raise exception 'O10 FAIL: email body'; end if;
+ if v_m->>'html' not like '%service call waived%' or v_m->>'html' not like '%NO CHARGE%' or v_m->>'html' like '%>PAID<%' then
+   raise exception 'O10 FAIL: email body';
+ end if;
  raise notice 'O10 ZERO FLAT PASS: FLAT 0 drafts, totals 0 and renders; negative refused';
 
  -- 2. edit_invoice: FLAT may be set to 0 or added at 0; MATERIALS still needs above 0.

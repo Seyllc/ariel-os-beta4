@@ -626,4 +626,5 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - Defecto encontrado con datos reales: si todos los cargos de una factura se rechazan, `office.invoice_payload` devolvía `items` y `total` en JSON null y `office.invoice_email_body` fallaba («cannot extract elements from a scalar»). 039 devuelve `[]` y 0.
 - 039 parchea las funciones desde su definición viva y exige exactamente una coincidencia por reemplazo; si no, aborta.
 - O7 cambia una aserción, justificado: «FLAT de 0 rechazada» pasa a «FLAT negativa rechazada».
-- Pendiente, no decidido: el correo muestra la franja «PAID» cuando el saldo es 0, también para una factura en $0 que nunca se cobró.
+- [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
+- [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
