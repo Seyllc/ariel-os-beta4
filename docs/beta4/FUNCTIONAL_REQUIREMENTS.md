@@ -125,7 +125,7 @@
 
 **FR-ROUTE-05.** Cada dominio define si la unidad es registrable, mero contexto o información insuficiente. No duplicar hechos canónicos ni promover una inferencia o emoción incidental a patrón por coincidencia temática.
 
-**FR-ROUTE-06.** Aplicar aislamiento por agente, dominio, operación, finalidad y sensibilidad en cada salto. Datos sensibles de Therapy/Personal/Health/Finance nunca deben aparecer en Work ni en resultados no autorizados.
+**FR-ROUTE-06.** Aplicar aislamiento por agente, dominio, operación, finalidad y sensibilidad en cada salto. Datos sensibles de Therapy/Personal/Health/Finance nunca deben aparecer en Work ni en resultados no autorizados. **[REVISADO 2026-11-27]** Sin aislamiento por agente ni dominio (FR-RUN-03). Vale la regla de pertinencia: Therapy se carga solo si la conversación lo hace pertinente, y ningún dato de Therapy/Personal/Health sale en facturas, mensajes o documentos para terceros ni se vuelve hecho de Work. Ver [THERAPY_V1](THERAPY_V1.md).
 
 **FR-ROUTE-07.** Conservar ambigüedad de entidades y significado. No crear identidades ni atribuir eventos por suposición. Confirmación inmediata solo si bloquea, pendiente compartido si no bloquea y hay decisión humana real.
 
@@ -137,7 +137,7 @@
 | --- | --- |
 | Un mensaje menciona reparación, pago pendiente y frustración | Fragmentos diferenciados y dominios pertinentes; sin exigir Modo Trabajo/Terapeuta |
 | Emoción incidental sin regla de persistencia Therapy | Ningún patrón/hipótesis terapéutica inventado ni escritura automática |
-| Agente Work sin permisos a Therapy | No recibe datos terapéuticos ni por respuesta ni por contexto recuperado |
+| ~~Agente Work sin permisos a Therapy~~ **[SUSTITUIDO 2026-11-27]** Conversación de Work sin relación con Therapy | No carga contexto de Therapy (Progressive Retrieval); ninguna salida a terceros contiene datos de Therapy |
 | Unidades 701C ambiguas entre sitios | Ninguna creación/atribución silenciosa |
 | Una entrada contiene dos hechos registrables de dominios distintos | Cada autoridad valida su propia escritura y conserva correlación de origen |
 | Recuperación multidominio con permiso denegado | El contenido restringido se omite, no se aprovecha encubiertamente |
