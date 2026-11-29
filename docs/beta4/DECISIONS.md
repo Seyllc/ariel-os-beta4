@@ -670,3 +670,15 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED] `sql/045_finance_unnumbered_checks_amount.sql` + `tests/fn2/unnumbered_checks_smoke.sql`. Sin número de cheque, un pago es el mismo solo si coinciden pagador, método, captura **y monto**. Con número, nada cambia. Límite conocido: dos cheques sin número del mismo monto en una misma captura siguen contando como uno; se registran desde capturas separadas.
 - Registros reales del 2026-11-25 (un solo pago repartido entre tres facturas): corregirlos a un cheque por factura es una operación de dinero; se propone al propietario aparte.
 - [VERIFIED — ALOJADO] 2026-11-28: 044 y 045 aplicadas con autorización del propietario («Sí, todo»); Teasley con evento a la hora real; cheques del 2026-11-25 rehechos uno por factura («Sí, uno por factura»). [Evidencia](evidence/2026-11-28-hosted-044-045.md).
+
+### W10-01 — Visitas tentativas: evento de todo el día (2026-11-28) [DECIDED / VERIFIED]
+
+- [DECIDED — OWNER] 2026-11-28 22:01–22:02 CST: «cuando sean tentativos o que no tengan una hora exacta, dejarlos como un task en ese día en vez de como un evento con una hora determinada» — «Genera el cambio y te doy luz verde para hacer el registro también».
+- El conector de Google Calendar no crea Google Tasks; lo más cercano es un evento de todo el día. Visita PROPOSED o AWAITING_TENANT con fecha → evento de todo el día en ese día, título «Tentativo · …» con la hora aproximada si la hay; no aparta tiempo ni se revisa contra traslapes. Al confirmarla con ventana, el mismo evento pasa a tener hora; cancelada o sin fecha, se borra. Una tentativa que termina DONE queda con la ventana real (W9-01).
+- `sql/046_tentative_visits_all_day.sql` reemplaza `work.apply_visit` completo (036 + regla DONE de 044) y agrega al contrato de `work.visits` la regla y la instrucción `calendar` para quien ejecute la cola. `tests/w10/tentative_all_day_smoke.sql`; falla sin el cambio a `apply_visit`.
+
+### DATA-01 — Restos sintéticos borrados del alojado (2026-11-28) [VERIFIED — ALOJADO]
+
+- [DECIDED — OWNER] 2026-11-28 21:54 y 21:58 CST: «de los restos que quedó, que eran ficticios, ciérralos o elimínalos […] ya no son necesarios» — «si» (eliminar, permanente).
+- Borrados 105 registros en 11 tablas: los 9 eventos sintéticos del 2026-11-21, los 5 lugares ficticios con sus 4 equipos y todo lo que colgaba de ellos (interpretaciones, afirmaciones, revisiones, pendientes, alias). Cierre calculado por claves foráneas; ningún evento real en el cierre. Una transacción; los guardianes de solo-agregar se apagaron solo para el borrado y se volvieron a encender (0 triggers deshabilitados). Conteos antes y después cuadran tabla por tabla. Evento `owner_confirmation` `chat:2026-11-28:purge-synthetic-residue`.
+- Regla que queda: en alojado solo datos reales; las pruebas en alojado corren con reversión por centinela.

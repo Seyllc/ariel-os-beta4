@@ -1,11 +1,16 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-28 (America/Chicago) por Claude Opus 5.5.** `main` = `3d3c5b5` (PR #68). **044 y 045 aplicadas en alojado** con autorización del propietario; paridad byte a byte y esquema vivo idéntico a 001–045 ([evidencia](evidence/2026-11-28-hosted-044-045.md)). Pendientes de Work, Finance y calendario cerrados; bandejas en 0. Siguiente: Therapy T2.
+**Actualizado 2026-11-28 22:10 (America/Chicago) por Claude Opus 5.5.** `main` = `459ccc4` (PR #69). Rama `feat/046-tentative-visits-all-day`: gate **W10** (046), visitas tentativas como eventos de todo el día. 044 y 045 en alojado; 046 se aplica con la luz verde del propietario. Restos sintéticos borrados del alojado (DATA-01). Siguiente: Therapy T2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — LOCAL PG16; CI en el PR] **W10 (046):** visita tentativa → evento de todo el día («Tentativo · …», hora aproximada en el título), no aparta tiempo; al confirmarla el mismo evento pasa a tener hora; cancelada o sin fecha se borra. Local: cadena limpia 198 PASS, regresión por etapas 224 PASS. Ver DECISIONS W10-01.
+- [VERIFIED — ALOJADO] **Restos sintéticos borrados:** 105 registros en 11 tablas (eventos del 2026-11-21, lugares ficticios y lo que colgaba de ellos). Ningún dato real dependía de ellos. Ver DECISIONS DATA-01.
+- [VERIFIED — ALOJADO] **206 Craddock unidad 1:** termostato y triturador (garbage disposal) registrados como equipos (propuestas aceptadas por el propietario).
+- [VERIFIED — ALOJADO + GMAIL + DRIVE] **INV-00105 enviada** 2026-11-28 17:38 CST (mensaje `1a2248619f1fe5cb`, PDF sha256 `9ceb8639…`), hito SUBMITTED y PDF archivado en Drive.
+- [VERIFIED — GITHUB] Ramas: borradas las 43 viejas o sin fusionar (desde el navegador de la app de escritorio, con la sesión del propietario). Quedan `main` y 25 fusionadas de la última semana; 0 PR abiertos.
 - [VERIFIED — CI PG17 + ALOJADO] **W9 (044):** una visita DONE mueve su evento de calendario a la ventana real; la historia registrada como DONE no va al calendario; `work.realign_done_calendar()` corrige tareas atascadas. Falla sin el cambio a `apply_visit`. Ver DECISIONS W9-01.
 - [VERIFIED — CI PG17 + ALOJADO] **FN2 (045):** cheques sin número en una misma captura se distinguen por monto. Sin 045 la prueba reproduce el error real del 2026-11-25. Ver DECISIONS FN2-01.
 - Local: cadena limpia 191 PASS, regresión por etapas 217 PASS, 0 errores. W9 y FN2 PASS en alojado con reversión y cero residuos.
@@ -26,8 +31,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
-- **32 ramas fusionadas de más de una semana sin borrar** (más las de #67 y #68): el propietario lo autorizó, pero esta sesión no tiene permiso para borrar ramas en GitHub (403). La lista está en la [evidencia](evidence/2026-11-28-sync-audit.md#3-ramas-y-pr); las borra el propietario.
-- **INV-00105** (313 Magnolia Dr, $0): borrador en Gmail desde el 27 nov; el propietario la envía (2026-11-28). Después: `office.record_invoice_sent` y archivo en Drive (regla `drive_archive`).
+- **Pendientes de Work reales abiertos (12):** 206 Craddock (5), 815C (2: número de parte y compra del inductor), Teasley (2: diagnóstico de la fuga, probablemente ya hecho, y regreso por la tina), Red Sky (reagendar), Magnolia (referencia de Buildium), Rolling Oaks (cubeta de pegamento).
+- **Trabajo hecho sin factura:** Teasley (dos visitas DONE el 25 nov) y Rolling Oaks (piso de Stephen, tres visitas DONE). El propietario decide cuándo y si se facturan desde Beta 4.
+- El contador `needs_agent` de `foundation.index('foundation')` cuenta eventos en espera ya usados o cerrados como contexto; `event_attention` sí los descuenta. Corregir el contador.
 - `office.invoice_status` muestra `RELEASED` también en las facturas pagadas: el estado es de liberación; el pago está en `finance.invoice_balance`. No es un error, pero confunde al leerlo.
 - Criterios de estabilidad de Work (W7-01): propuestos, no adoptados.
 - Cobertura: 179 de 262 funciones se llaman por nombre en las pruebas; casi todo lo demás son triggers y ayudantes que se ejercitan de forma indirecta.
@@ -37,7 +43,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-1. Cuando el propietario envíe INV-00105: `office.record_invoice_sent` y archivo en Drive.
+1. Registrar las visitas del propietario: 610A domingo 29 a las 10:00, 413 Candlelight lunes 30 ~8:00 (tentativa) y 815C lunes 30 ~14:00 (tentativa).
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
    - El propietario elige cuáles de las 10 definiciones de Beta 3 (`therapy.interventions`, todas `active`) se copian. Según THERAPY_V1, una intervención es una herramienta del propietario; `comparative_hypothesis_refinement`, `mechanism_discrimination_protocol` y `session_structure` parecen protocolos del agente.
    - Beta 3 solo tiene `label` y `purpose` (3 sin `purpose`); «en qué consiste» se completa con el propietario o queda vacío.
