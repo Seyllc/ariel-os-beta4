@@ -2,7 +2,7 @@
 
 **Actualizado 2026-11-28. Un bloque cada vez, un criterio de aceptación.**
 
-**Estado (2026-11-28):** 43 migraciones en `main` y en alojado, esquema vivo idéntico ([auditoría](evidence/2026-11-28-sync-audit.md)). Datos reales bajo el piloto W6 en work, identity, office, finance y therapy. Work funcional, Office v1 cerrado, Finance en uso, Therapy T1 cerrado. En curso: W9 (calendario sigue a las visitas DONE) y FN2 (cheques sin número); después, T2.
+**Estado (2026-11-28):** 43 migraciones en `main` y en alojado, esquema vivo idéntico ([auditoría](evidence/2026-11-28-sync-audit.md)). Datos reales bajo el piloto W6 en work, identity, office, finance y therapy. Work funcional, Office v1 cerrado, Finance en uso, Therapy T1 cerrado. W9 (calendario sigue a las visitas DONE) y FN2 (cheques sin número) en alojado el 2026-11-28. Siguiente: T2.
 
 ## Bloque 1 — una sola verdad, instalación canónica desde cero
 
