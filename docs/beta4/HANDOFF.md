@@ -1,12 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-28 22:10 (America/Chicago) por Claude Opus 5.5.** `main` = `459ccc4` (PR #69). Rama `feat/046-tentative-visits-all-day`: gate **W10** (046), visitas tentativas como eventos de todo el día. 044 y 045 en alojado; 046 se aplica con la luz verde del propietario. Restos sintéticos borrados del alojado (DATA-01). Siguiente: Therapy T2.
+**Actualizado 2026-11-28 22:15 (America/Chicago) por Claude Opus 5.5.** `main` = `c6a0b9f` (PR #70). **046 aplicada en alojado** ([evidencia](evidence/2026-11-28-hosted-046.md)); visitas tentativas en el calendario como eventos de todo el día. Siguiente: Therapy T2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
-- [VERIFIED — LOCAL PG16; CI en el PR] **W10 (046):** visita tentativa → evento de todo el día («Tentativo · …», hora aproximada en el título), no aparta tiempo; al confirmarla el mismo evento pasa a tener hora; cancelada o sin fecha se borra. Local: cadena limpia 198 PASS, regresión por etapas 224 PASS. Ver DECISIONS W10-01.
+- [VERIFIED — CI PG17 + ALOJADO] **W10 (046):** visita tentativa → evento de todo el día («Tentativo · …», hora aproximada en el título), no aparta tiempo; al confirmarla el mismo evento pasa a tener hora; cancelada o sin fecha se borra. Local: cadena limpia 198 PASS, regresión por etapas 224 PASS. Ver DECISIONS W10-01.
 - [VERIFIED — ALOJADO] **Restos sintéticos borrados:** 105 registros en 11 tablas (eventos del 2026-11-21, lugares ficticios y lo que colgaba de ellos). Ningún dato real dependía de ellos. Ver DECISIONS DATA-01.
 - [VERIFIED — ALOJADO] **206 Craddock unidad 1:** termostato y triturador (garbage disposal) registrados como equipos (propuestas aceptadas por el propietario).
 - [VERIFIED — ALOJADO + GMAIL + DRIVE] **INV-00105 enviada** 2026-11-28 17:38 CST (mensaje `1a2248619f1fe5cb`, PDF sha256 `9ceb8639…`), hito SUBMITTED y PDF archivado en Drive.
@@ -43,7 +43,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-1. Registrar las visitas del propietario: 610A domingo 29 a las 10:00, 413 Candlelight lunes 30 ~8:00 (tentativa) y 815C lunes 30 ~14:00 (tentativa).
+1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
    - El propietario elige cuáles de las 10 definiciones de Beta 3 (`therapy.interventions`, todas `active`) se copian. Según THERAPY_V1, una intervención es una herramienta del propietario; `comparative_hypothesis_refinement`, `mechanism_discrimination_protocol` y `session_structure` parecen protocolos del agente.
    - Beta 3 solo tiene `label` y `purpose` (3 sin `purpose`); «en qué consiste» se completa con el propietario o queda vacío.
