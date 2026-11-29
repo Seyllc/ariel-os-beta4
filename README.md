@@ -6,10 +6,10 @@
 
 **Estado (2026-11-28):** Beta 4 funciona con datos reales en el proyecto Supabase dedicado `lgobfwjdtdnbwcarnlil` (Ohio, `us-east-2`), separado de Beta 3.
 
-- **Esquema:** 43 migraciones canónicas en [`sql/`](sql), aplicadas en alojado; el esquema vivo es idéntico a una base limpia construida desde el repo ([auditoría](docs/beta4/evidence/2026-11-28-sync-audit.md)).
+- **Esquema:** migraciones canónicas sin huecos en [`sql/`](sql); el HANDOFF dice cuáles están aplicadas en alojado. En la auditoría del 2026-11-28 el esquema vivo era idéntico a una base limpia construida desde el repo ([auditoría](docs/beta4/evidence/2026-11-28-sync-audit.md)).
 - **Dominios:** Foundation e Identity (núcleo), Work (funcional, tres ciclos reales de ticket a pagado), Office v1 (cerrado: facturas en PDF, correo desde Gmail, archivo en Drive), Finance (pagos y saldos), Therapy (T1 cerrado; siguiente T2).
 - **Datos reales:** bajo el piloto W6, que cubre work, identity, office, finance y therapy. Las pruebas usan solo datos ficticios.
-- **Pruebas:** CI PostgreSQL 17 en cada PR (cadena limpia 001–043 y regresión por etapas), más las pruebas de `tools/office`.
+- **Pruebas:** CI PostgreSQL 17 en cada PR (cadena limpia y regresión por etapas), más las pruebas de `tools/office`.
 
 Estado detallado y siguiente paso: [HANDOFF](docs/beta4/HANDOFF.md) · [ROADMAP](docs/beta4/ROADMAP.md).
 
@@ -37,7 +37,7 @@ Estado detallado y siguiente paso: [HANDOFF](docs/beta4/HANDOFF.md) · [ROADMAP]
 | `docs/beta4/SOURCES.md` | Fuentes verificadas de Beta 3 |
 | `docs/beta4/evidence/` | Evidencia de cada aplicación en alojado y de las auditorías |
 | `docs/beta4/HISTORY.md` | HANDOFF y ROADMAP anteriores, literales; no son instrucciones vigentes |
-| `sql/` | Migraciones canónicas 001–043, sin huecos |
+| `sql/` | Migraciones canónicas, sin huecos |
 | `tests/` | Pruebas por gate (SQL) y de `tools/office` (Python) |
 | `tools/office/` | PDF y correo de factura |
 
