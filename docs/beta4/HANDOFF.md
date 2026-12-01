@@ -43,6 +43,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
+0. **Health/Personal v1 (propuesta, 2026-11-30):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
+
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
    - El propietario elige cuáles de las 10 definiciones de Beta 3 (`therapy.interventions`, todas `active`) se copian. Según THERAPY_V1, una intervención es una herramienta del propietario; `comparative_hypothesis_refinement`, `mechanism_discrimination_protocol` y `session_structure` parecen protocolos del agente.
