@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-11-28 22:15 (America/Chicago) por Claude Opus 5.5.** `main` = `c6a0b9f` (PR #70). **046 aplicada en alojado** ([evidencia](evidence/2026-11-28-hosted-046.md)); visitas tentativas en el calendario como eventos de todo el día. Siguiente: Therapy T2.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `h1/health-core`: gate H1 (047 + 048) con pruebas H1/H1P PASS en local; pendiente CI, fusión y aplicación en alojado con autorización. Siguiente: P1.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
@@ -43,7 +43,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **Health/Personal v1 (propuesta, 2026-11-30):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
+0. **H1 (047 + 048):** tras CI y autorización del propietario, aplicar en alojado, guardar las reglas del dominio Health aprobadas y dar de alta el catálogo inicial (metanfetamina, unidad «fumada») con un evento W6. Después: P1.
+0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
