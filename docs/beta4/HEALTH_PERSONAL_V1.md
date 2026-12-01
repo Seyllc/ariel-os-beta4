@@ -1,6 +1,6 @@
 # Health y Personal v1 — diseño conjunto con Therapy (sin migraciones)
 
-**Estado:** PROPUESTO para revisión del propietario (2026-11-30). Ningún dato real de Health, Personal ni Therapy va en Git: este documento describe estructura y reglas, no contenido. Las preguntas abiertas están al final y bloquean la implementación hasta que el propietario las conteste.
+**Estado:** PROPUESTO para revisión del propietario (2026-11-30). Respuestas del propietario a P-1…P-5 incorporadas el mismo día (ver «Respuestas»). Ningún dato real de Health, Personal ni Therapy va en Git: este documento describe estructura y reglas, no contenido. Las preguntas abiertas están al final y bloquean la implementación hasta que el propietario las conteste.
 
 ## Por qué juntos
 
@@ -70,7 +70,15 @@ Ejemplo (ficticio): «Me fumé dos jalones porque me dolía la ciática y me pel
 
 Cada gate: migración nueva con prueba sintética, cadena limpia en CI, aplicación en alojado con autorización del propietario. La migración de datos de Beta 3 queda fuera de v1, como en Therapy.
 
-## Preguntas abiertas para el propietario
+## Respuestas del propietario (2026-11-30, 21:03 CST)
+
+- **P-1 → resumen para sus profesionales, canónico y pedido por él.** En Beta 3 los resúmenes semanales los pedía camino a terapia o porque su terapeuta preguntó algo concreto, y esa pregunta enfocaba el resumen. Así mantenía el límite: la información no pasa a otros dominios, pero puede sacar un condensado. **Propuesta:** función de lectura `therapy.session_brief(desde, hasta, enfoque)` que solo se llama cuando el propietario lo pide, devuelve el resumen **al propietario** (él decide qué lleva) y no escribe nada en otros dominios. El límite de salida sigue igual: Ariel OS no envía nada a terceros.
+- **P-2 → unidad: «fumadas» (también «baisas»).** Vía única: fumada; no se pregunta. El antojo 0–10 queda opcional (sin respuesta todavía).
+- **P-3 → el sueño importa,** pero ya lo mide su smartwatch (etapas, REM, despertares); falta el puente automático a la base. Health Connect está disponible en su teléfono (`SleepSessionRecord`), pero la consulta del 2026-11-28 al 2026-11-30 regresó **0 sesiones**: el reloj quizá no sincroniza con Health Connect. NO VERIFICADO cuál app usa el reloj. Medicamento y dolor: sin respuesta todavía.
+- **P-4 → Proyectos solo lo que es suyo y él decide** (Ariel OS, Genshin, un vehículo propio cuando lo tenga). Las ayudas a proyectos de otras personas (amigos, vehículos ajenos) no son proyectos suyos: **propuesta**, registrarlas en Personal como actividad enlazada a la persona en Identity, o en Work si se cobran.
+- **P-5 → Health primero** por urgencia; Personal también es importante y va después.
+
+## Preguntas abiertas (originales)
 
 - **P-1 Resúmenes para tus profesionales:** ¿se permite que, cuando tú lo pidas, se armen resúmenes de Health/Therapy para tu terapeuta o tu psiquiatra? (Hoy el límite de salida lo prohíbe.)
 - **P-2 Unidad del consumo:** ¿cuentas en jalones, en sesiones, en cantidad comprada, o en varias? ¿Te sirve el antojo de 0 a 10 antes y después?
