@@ -629,6 +629,11 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### X1-01 — Prueba de casos mixtos entre dominios (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-01 08:42 CST (🟢): después de P1, un gate X1 con una prueba ficticia de un mensaje que toca Work, Health y otros dominios; mide enrutamiento, enlace entre dominios, límite de salida a terceros y carga solo de lo pertinente. Criterio en [ROADMAP](ROADMAP.md).
+- [PROPOSED] En X1 se afilan las líneas `open_when` de cada dominio para devolver R1 por debajo de 3,000 caracteres (hoy 3,645 en alojado).
+
 ### H1-01 — Gate H1: consumo, antojos y dolor (2026-12-01) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-12-01 08:27 CST: orden H1 → P1 → ronda T2, H2, P2 (confirma la lectura «H1» de H0-01).

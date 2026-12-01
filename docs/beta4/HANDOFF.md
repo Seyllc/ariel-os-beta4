@@ -45,7 +45,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **P1** (Personal: metas, preferencias, acontecimientos de vida), según [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md). Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
+0. **P1** (Personal: metas, preferencias, acontecimientos de vida), según [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md); después **X1** (casos mixtos, DECISIONS X1-01). Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.

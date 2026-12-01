@@ -62,6 +62,17 @@ Diseño aprobado: [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md) (DECISIONS H0-01).
 | H2 — sueño y medicamento | Pendiente |
 | H3 — enlace Health ↔ Therapy | Pendiente |
 
+## X1 — casos mixtos entre dominios (después de P1)
+
+Aprobado por el propietario el 2026-12-01 08:42 CST (🟢). Prueba ficticia, como la de tres ubicaciones, con un mensaje que toca varios dominios (por ejemplo: una visita de trabajo, dolor de espalda al cargar equipo y un consumo en la tarde). Criterio:
+
+1. La visita y las horas quedan en Work.
+2. El dolor y el consumo quedan en Health, enlazados entre sí.
+3. Nada de Health, Therapy ni Personal aparece en facturas ni en mensajes para el cliente.
+4. Solo se abren los dominios que el mensaje toca (Progressive Retrieval).
+
+Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el índice R1 vuelva a quedar bajo 3,000 caracteres.
+
 ## Datos reales
 
 **Abiertos bajo el piloto W6** (autorizaciones del propietario por dominio: work e identity 2026-11-21, office 2026-11-21, finance 2026-11-24, therapy 2026-11-27). Cerrar W6 es el interruptor de apagado y detiene toda captura real. Direcciones reales, fotos, mensajes de terceros y datos de los dominios sensibles nunca entran en Git.
