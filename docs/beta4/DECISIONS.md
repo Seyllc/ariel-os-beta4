@@ -629,6 +629,17 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### H0-01 — Health y Personal v1: fronteras y orden (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-11-30: diseñar Health y Personal juntos con Therapy por compartir acontecimientos; construir cada uno con sus propios gates.
+- [DECIDED — OWNER] Fronteras: Health = hechos (consumo, antojo, dolor, sueño, medicamento, citas); Therapy = significado; Personal = vida (metas, gustos, acontecimientos, proyectos propios); personas en Identity. Un acontecimiento entra una vez y cada dominio escribe su parte enlazada.
+- [DECIDED — OWNER] Resumen para sus profesionales: solo a petición del propietario, con periodo y enfoque, entregado al propietario; Ariel OS no envía nada a terceros.
+- [DECIDED — OWNER] 2026-12-01: datos reales de Health autorizados; unidad «fumada»; catálogo de sustancias extensible (solo metanfetamina al inicio); antojo 0–10 antes y después, opcional; apartados de medicamento y dolor.
+- [DECIDED — OWNER] Orden: H1 → P1 → ronda T2, H2, P2 (T2 en pausa). Lectura «H1» del dictado «T1» pendiente de confirmación explícita.
+- [DECIDED — OWNER] 2026-12-01 08:24 CST (🟢): diseño aprobado para fusionar.
+- [PROPOSED] Puente de sueño Huawei → Health Connect → Beta 4: lectura durante conversaciones desde el teléfono; automatización sin conversación NO RESUELTA.
+- Diseño: [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md).
+
 ### T0-01 — Therapy v1: diseño mínimo (2026-11-27) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-11-23: sin barreras de acceso entre dominios ni agentes, Therapy incluido; la idea «un agente Work no puede leer Therapy» queda sustituida por la regla de pertinencia (carga) y el límite de salida (terceros). FR-ROUTE-06, la fila «Agente Work sin permisos a Therapy», ARCHITECTURE RUN-I2 y S12 quedan marcados [SUSTITUIDO]/[REVISADO]; no se borran.
