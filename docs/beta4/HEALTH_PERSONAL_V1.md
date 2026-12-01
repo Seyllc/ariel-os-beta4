@@ -84,6 +84,13 @@ Cada gate: migración nueva con prueba sintética, cadena limpia en CI, aplicaci
 - **Medicamento y dolor:** sí debe haber apartado de medicamento y registro de dolor desde el diseño. Hoy no hay un cambio que registrar; cuando la psiquiatra ajuste algo, el propietario lo registra. **Dolor** se agrega como pieza de Health (zona, intensidad 0–10 opcional, hora), enlazable a un consumo como contexto.
 - **Reloj:** Huawei Watch GT 5 (según el propietario) con la app Huawei Health. Huawei Health no escribe en Health Connect; hace falta una app puente de terceros (NO VERIFICADO cuál). Si los datos llegan a Health Connect, un agente en la app del teléfono puede leerlos durante una conversación; una tarea programada en la nube no tiene acceso al teléfono, así que la automatización completa sin conversación queda NO RESUELTA. Alternativa inmediata: exportación manual. El propietario quiere automatizarlo.
 
+### Respuestas del 2026-12-01 (08:22 CST)
+
+- **Datos reales de Health:** autorizados por el propietario («Te autorizo a uso de datos reales»). Se materializa en H1 extendiendo W6 a `health`, como 043 hizo con Therapy.
+- **Sustancias:** por ahora solo se crea metanfetamina, pero el catálogo debe permitir agregar desde el inicio otras sustancias, medicamentos, cafeína u otras cosas sin migración nueva.
+- **Antojo 0–10 antes y después:** sí, opcional; el propietario lo usó mucho al empezar y le sirve como escala.
+- **Orden (lectura del agente, confirmar):** H1 → P1 → ronda de T2, H2 y P2. Therapy T2 en pausa hasta entonces.
+
 ## Preguntas abiertas (originales)
 
 - **P-1 Resúmenes para tus profesionales:** ¿se permite que, cuando tú lo pidas, se armen resúmenes de Health/Therapy para tu terapeuta o tu psiquiatra? (Hoy el límite de salida lo prohíbe.)
