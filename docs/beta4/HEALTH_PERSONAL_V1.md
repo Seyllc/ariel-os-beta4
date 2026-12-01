@@ -47,6 +47,7 @@ Ejemplo (ficticio): «Me fumé dos jalones porque me dolía la ciática y me pel
 - **Antojo resistido:** un antojo que no terminó en consumo también se registra (hora, intensidad, qué hizo). Es la mitad del progreso y Beta 3 casi no lo tiene.
 - **Sueño:** inicio, fin o duración, calidad o puntuación si la hay.
 - **Medicamento:** nombre, dosis, horario y cambios con fecha y quién lo indicó (ajustes de la psiquiatra). Tomas opcionales.
+- **Dolor:** zona, intensidad 0–10 opcional, hora; enlazable a un consumo o a un episodio de Therapy.
 - **Síntoma / condición:** solo lo que el propietario nombra; nunca un diagnóstico inferido.
 - **Cita de salud:** con quién (Identity) y cuándo. El contenido de la sesión, si se cuenta, va a Therapy.
 
@@ -77,6 +78,11 @@ Cada gate: migración nueva con prueba sintética, cadena limpia en CI, aplicaci
 - **P-3 → el sueño importa,** pero ya lo mide su smartwatch (etapas, REM, despertares); falta el puente automático a la base. Health Connect está disponible en su teléfono (`SleepSessionRecord`), pero la consulta del 2026-11-28 al 2026-11-30 regresó **0 sesiones**: el reloj quizá no sincroniza con Health Connect. NO VERIFICADO cuál app usa el reloj. Medicamento y dolor: sin respuesta todavía.
 - **P-4 → Proyectos solo lo que es suyo y él decide** (Ariel OS, Genshin, un vehículo propio cuando lo tenga). Las ayudas a proyectos de otras personas (amigos, vehículos ajenos) no son proyectos suyos: **propuesta**, registrarlas en Personal como actividad enlazada a la persona en Identity, o en Work si se cobran.
 - **P-5 → Health primero** por urgencia; Personal también es importante y va después.
+
+### Respuestas del 2026-12-01 (08:00 CST)
+
+- **Medicamento y dolor:** sí debe haber apartado de medicamento y registro de dolor desde el diseño. Hoy no hay un cambio que registrar; cuando la psiquiatra ajuste algo, el propietario lo registra. **Dolor** se agrega como pieza de Health (zona, intensidad 0–10 opcional, hora), enlazable a un consumo como contexto.
+- **Reloj:** Huawei Watch GT 5 (según el propietario) con la app Huawei Health. Huawei Health no escribe en Health Connect; hace falta una app puente de terceros (NO VERIFICADO cuál). Si los datos llegan a Health Connect, un agente en la app del teléfono puede leerlos durante una conversación; una tarea programada en la nube no tiene acceso al teléfono, así que la automatización completa sin conversación queda NO RESUELTA. Alternativa inmediata: exportación manual. El propietario quiere automatizarlo.
 
 ## Preguntas abiertas (originales)
 
