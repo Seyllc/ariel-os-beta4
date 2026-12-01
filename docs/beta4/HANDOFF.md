@@ -1,10 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `h1/health-core`: gate H1 (047 + 048) con pruebas H1/H1P PASS en local; pendiente CI, fusión y aplicación en alojado con autorización. Siguiente: P1.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye H1 (047 + 048, PR #73), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-h1.md)): Health registra consumos, antojos y dolor con datos reales bajo W6. Siguiente: P1.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — CI PG17 + ALOJADO] **H1 (047 + 048):** dominio Health (catálogo extensible, consumos sumables, antojos resistidos, dolor, escalas 0–10, resumen por día del propietario); W6 cubre health; 5 reglas del dominio guardadas; catálogo inicial con una sustancia. Pruebas H1/H1P PASS en alojado con reversión.
 
 - [VERIFIED — CI PG17 + ALOJADO] **W10 (046):** visita tentativa → evento de todo el día («Tentativo · …», hora aproximada en el título), no aparta tiempo; al confirmarla el mismo evento pasa a tener hora; cancelada o sin fecha se borra. Local: cadena limpia 198 PASS, regresión por etapas 224 PASS. Ver DECISIONS W10-01.
 - [VERIFIED — ALOJADO] **Restos sintéticos borrados:** 105 registros en 11 tablas (eventos del 2026-11-21, lugares ficticios y lo que colgaba de ellos). Ningún dato real dependía de ellos. Ver DECISIONS DATA-01.
@@ -43,7 +45,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **H1 (047 + 048):** tras CI y autorización del propietario, aplicar en alojado, guardar las reglas del dominio Health aprobadas y dar de alta el catálogo inicial (metanfetamina, unidad «fumada») con un evento W6. Después: P1.
+0. **P1** (Personal: metas, preferencias, acontecimientos de vida), según [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md). Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
