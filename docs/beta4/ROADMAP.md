@@ -52,6 +52,16 @@ Diseño aprobado: [THERAPY_V1](THERAPY_V1.md) (DECISIONS T0-01). Sin migración 
 | T4 — vistas de patrón y disparador | Pendiente |
 | T5 — recuperación contextual en conversación nueva | Pendiente |
 
+## Health — en curso
+
+Diseño aprobado: [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md) (DECISIONS H0-01). Orden: H1 → P1 → ronda T2, H2, P2.
+
+| Gate | Estado |
+|---|---|
+| H1 — consumo, antojos y dolor (047) + W6 cubre Health (048) | **En PR**: pruebas H1/H1P PASS en local |
+| H2 — sueño y medicamento | Pendiente |
+| H3 — enlace Health ↔ Therapy | Pendiente |
+
 ## Datos reales
 
 **Abiertos bajo el piloto W6** (autorizaciones del propietario por dominio: work e identity 2026-11-21, office 2026-11-21, finance 2026-11-24, therapy 2026-11-27). Cerrar W6 es el interruptor de apagado y detiene toda captura real. Direcciones reales, fotos, mensajes de terceros y datos de los dominios sensibles nunca entran en Git.

@@ -629,6 +629,15 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### H1-01 — Gate H1: consumo, antojos y dolor (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-01 08:27 CST: orden H1 → P1 → ronda T2, H2, P2 (confirma la lectura «H1» de H0-01).
+- [PROPOSED] `sql/047_health_core.sql`: esquema `health` con catálogo extensible de cosas (`SUBSTANCE`, `MEDICATION`, `CAFFEINE`, `OTHER`), consumos con cantidad sumable en la unidad del propietario, antojos resistidos y dolor; escalas 0–10 opcionales; append-only con corrección y anulación por fila nueva; días en America/Chicago; `health.use_summary` con días sin consumo y periodo anterior. Registro de dominio y área `health.records`.
+- [PROPOSED] `sql/048_pilot_widen_health.sql`: W6 cubre `health` con la autorización del propietario del 2026-12-01 08:22 CST; el límite de dominios por piloto pasa de 5 a 10 porque W6 ya tenía 5.
+- [PROPOSED] `tests/pr/retrieval_smoke.sql`: su dominio ficticio `health` pasa a `medicalfx` para no chocar con el dominio real.
+- [PROPOSED] Las reglas del dominio Health (texto propuesto al propietario el 2026-12-01) se guardan en alojado solo con su aprobación; no van en Git.
+- Pruebas: `tests/h1/health_smoke.sql` (H1) y `tests/h1/pilot_health_smoke.sql` (H1P). Local PG16: cadena limpia y regresión por etapas PASS.
+
 ### H0-01 — Health y Personal v1: fronteras y orden (2026-12-01) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-11-30: diseñar Health y Personal juntos con Therapy por compartir acontecimientos; construir cada uno con sus propios gates.
