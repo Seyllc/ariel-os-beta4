@@ -641,6 +641,9 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [DECIDED — OWNER] 2026-12-01 08:42 CST (🟢): después de P1, un gate X1 con una prueba ficticia de un mensaje que toca Work, Health y otros dominios; mide enrutamiento, enlace entre dominios, límite de salida a terceros y carga solo de lo pertinente. Criterio en [ROADMAP](ROADMAP.md).
 - [PROPOSED] En X1 se afilan las líneas `open_when` de cada dominio para devolver R1 por debajo de 3,000 caracteres (hoy 3,645 en alojado).
+- [DECIDED — OWNER] 2026-12-01 19:49 CST (🟢): arrancar X1.
+- [PROPOSED → `sql/051_lean_entry_index.sql`] R1 lista por dominio solo `open_when` y áreas; el propósito (`for`) queda en `foundation.index(dominio)`. Líneas `open_when`, nota del propietario y línea `how` más cortas. Mismo significado. Estimado en alojado: por debajo de 3,000 (hoy 3,717).
+- [PROPOSED → `tests/x1/mixed_cases_smoke.sql`] Un mensaje ficticio que toca Work y Health: la visita y sus horas en Work; dolor y consumo en Health; los tres enlazados por el mismo evento; la factura y su correo sin nada de Health; escritura solo en los dominios tocados; R1 bajo 3,000. Enlazar por evento cubre X1; un enlace explícito Health ↔ Therapy sigue siendo H3.
 
 ### H1-01 — Gate H1: consumo, antojos y dolor (2026-12-01) [DECIDED / PROPOSED]
 

@@ -64,7 +64,7 @@ Diseño aprobado: [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md) (DECISIONS H0-01).
 | P1 — metas, gustos y acontecimientos de vida (049) + W6 cubre Personal (050) | **Cerrado**: `main` (PR #76) y alojado; CI PG17 PASS; reglas del dominio guardadas (4) |
 | P2 — rutinas, proyectos propios, ayudas a otros | Pendiente |
 
-## X1 — casos mixtos entre dominios (después de P1)
+## X1 — casos mixtos entre dominios (después de P1) — en PR, pruebas X1 PASS en local
 
 Aprobado por el propietario el 2026-12-01 08:42 CST (🟢). Prueba ficticia, como la de tres ubicaciones, con un mensaje que toca varios dominios (por ejemplo: una visita de trabajo, dolor de espalda al cargar equipo y un consumo en la tarde). Criterio:
 
