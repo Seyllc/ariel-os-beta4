@@ -240,7 +240,7 @@ $m$;
 
 -- Registration.
 insert into foundation.domain(domain,sort_order,purpose,open_when) values
-('personal',58,'Life outside work: goals, tastes, life events.',
+('personal',58,'Life outside work.',
  'A goal, a taste or a life event; feelings go to Therapy.');
 -- Keep the entry index small (R1, see X1-01): shorter Health lines too.
 update foundation.domain
