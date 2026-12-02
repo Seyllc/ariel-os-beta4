@@ -81,9 +81,9 @@ Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el ín
 
 [HANDOFF actual](HANDOFF.md) · [DECISIONS](DECISIONS.md) · [HISTORY](HISTORY.md)
 
-## X2 — índice de arranque v2 (antes de la ronda T2, H2, P2)
+## X2 — índice de arranque v2 — **cerrado** (PR #82, alojado; R1 2,000)
 
-Diseño propuesto: [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md). Pendiente: clasificación núcleo/normal de reglas por el propietario.
+Diseño: [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md).
 
 ## Ideas futuras (sin plan ni fecha)
 
