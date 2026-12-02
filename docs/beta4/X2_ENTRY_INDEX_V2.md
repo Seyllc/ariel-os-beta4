@@ -11,7 +11,7 @@ R1 (`foundation.index()`) carga todo lo que crece: dominios, áreas y reglas glo
 1. **R1 es solo un enrutador.** Por dominio: nombre y `open_when` (máximo 80 caracteres). La lista de áreas sale de R1 y vive en `foundation.index(dominio)`, que es donde se usa. Costo fijo por dominio (~110 caracteres con claves JSON).
 2. **Dos niveles de reglas globales.**
    - **Núcleo** (`CORE`): pocas, las que aplican a cualquier respuesta. Viajan en R1. Tope: 6 reglas y 650 caracteres.
-   - **Normal** (`STANDARD`): se leen con `foundation.rules()` en el mismo arranque, justo después de R1, cuando el agente va a actuar, escribir o construir. R1 dice cuántas hay y cómo leerlas.
+   - **Normal** (`STANDARD`): se leen con `foundation.rules()` cuando la conversación es técnica, operativa o de construcción (Work, Office, Finance, Projects, Knowledge, desarrollo de Ariel OS). En una conversación solo de Therapy o Personal no se cargan. R1 dice cuántas hay y cuándo leerlas.
    - Las reglas de dominio siguen como hoy: cargan al abrir el dominio.
 3. **Las reglas evolucionan con historia.** Ya tienen versiones (P4). Se agregan: nivel (`CORE`/`STANDARD`), `why` (para qué existe) y **retiro con motivo** (`retired`, `retired_reason`), además del reemplazo. Una regla retirada sale del arranque y su historia queda. Solo el propietario crea, cambia de nivel o retira una regla (evento `owner_confirmation`), como hoy. En el futuro, un observador podría **proponer** cambios; nunca decidirlos.
 4. **Presupuesto por sección, probado.** Una prueba falla con el nombre de la sección que se pasó:
@@ -23,8 +23,9 @@ R1 (`foundation.index()`) carga todo lo que crece: dominios, áreas y reglas glo
 
 ## Propuesta de clasificación (para el propietario)
 
-- **Núcleo (6):** `a_mentor`, `b_evidence`, `c_context`, `d_execute`, `j_language`, `k_voice` — aplican a cualquier respuesta.
-- **Normal (6):** `e_scope`, `f_proposal`, `g_done`, `h_preserve`, `i_simple`, `l_safety` — aplican al actuar, escribir, construir o en temas de riesgo (Health ya tiene su propia regla de avisos).
+- **Núcleo (5):** `b_evidence`, `c_context`, `d_execute`, `j_language`, `k_voice` — aplican a cualquier respuesta.
+- **Normal (7):** `a_mentor`, `e_scope`, `f_proposal`, `g_done`, `h_preserve`, `i_simple`, `l_safety` — aplican a lo técnico, operativo o de construcción.
+- **Ajuste del propietario (2026-12-01 20:10 CST):** «mentor crítico» no es núcleo: es esencial en trabajo, proyectos, knowledge y lo técnico, pero en Therapy y Personal «hasta sobra». Therapy ya tiene su propia forma («Confróntame con evidencia…»).
 
 ## Cambios que implica
 
