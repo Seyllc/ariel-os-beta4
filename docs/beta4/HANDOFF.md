@@ -1,10 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `x2/entry-index-v2`: gate X2 (052) con PASS en local; pendiente CI, fusión, aplicación y clasificar en alojado las 12 reglas globales (5 núcleo, 7 normales) con un evento del propietario. Después: ronda T2, H2, P2.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye X2 (052, PR #82), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-x2.md)): R1 enrutador de 2,000 caracteres, 5 reglas núcleo y 7 normales. Siguiente: ronda T2, H2, P2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — CI PG17 + ALOJADO] **X2 (052):** R1 como enrutador con presupuestos; reglas globales con nivel (5 núcleo en R1, 7 normales en `foundation.rules()`), `why` y retiro con motivo. R1 en alojado: 2,000 caracteres.
 
 - [VERIFIED — CI PG17 + ALOJADO] **X1 (051):** R1 sin propósito por dominio y con líneas más cortas (3,717 → 2,960 en alojado); prueba de casos mixtos Work + Health PASS en alojado con reversión.
 
@@ -49,7 +51,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **X2** (índice de arranque v2, [diseño](X2_ENTRY_INDEX_V2.md)): falta que el propietario decida qué reglas globales son núcleo; luego migración y pruebas. Después, la ronda T2, H2, P2. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
+0. **Ronda T2, H2, P2** (Therapy T2; Health sueño y medicamento; Personal rutinas, proyectos propios y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
