@@ -1,10 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `x1/mixed-cases`: gate X1 (051 + prueba de casos mixtos) con PASS en local; pendiente CI, fusión y aplicación con autorización. Después: ronda T2, H2, P2.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye X1 (051 + prueba de casos mixtos, PR #79), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-x1.md)); R1 en 2,960 caracteres. Siguiente: ronda T2, H2, P2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — CI PG17 + ALOJADO] **X1 (051):** R1 sin propósito por dominio y con líneas más cortas (3,717 → 2,960 en alojado); prueba de casos mixtos Work + Health PASS en alojado con reversión.
 
 - [VERIFIED — CI PG17 + ALOJADO] **P1 (049 + 050):** dominio Personal (metas con historial de estado, gustos con historial, acontecimientos de vida con fecha aproximada y personas de Identity); W6 cubre personal; 4 reglas del dominio guardadas. Pruebas P1/P1P PASS en alojado con reversión.
 
@@ -47,7 +49,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **X1** (casos mixtos entre dominios y R1 bajo 3,000; DECISIONS X1-01). Después, la ronda T2, H2, P2. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
+0. **Ronda T2, H2, P2** (Therapy T2, Health sueño y medicamento, Personal rutinas/proyectos/ayudas). Antes de agregar otro dominio o regla global: resolver el margen de R1 (40 caracteres). Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
