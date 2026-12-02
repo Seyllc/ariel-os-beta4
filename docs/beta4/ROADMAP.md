@@ -59,7 +59,7 @@ Diseño aprobado: [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md) (DECISIONS H0-01).
 | Gate | Estado |
 |---|---|
 | H1 — consumo, antojos y dolor (047) + W6 cubre Health (048) | **Cerrado**: `main` (PR #73) y alojado; CI PG17 PASS; reglas del dominio guardadas (5) |
-| H2 — sueño y medicamento (053) | **En PR**: prueba H2 PASS en local |
+| H2 — sueño y medicamento (053) | **Cerrado**: `main` (PR #84) y alojado; CI PG17 PASS |
 | H3 — enlace Health ↔ Therapy | Pendiente |
 | P1 — metas, gustos y acontecimientos de vida (049) + W6 cubre Personal (050) | **Cerrado**: `main` (PR #76) y alojado; CI PG17 PASS; reglas del dominio guardadas (4) |
 | P2 — rutinas, proyectos propios, ayudas a otros | Pendiente |
