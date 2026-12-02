@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye P1 (049 + 050, PR #76), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-p1.md)): Personal registra metas, gustos y acontecimientos de vida con datos reales bajo W6. Siguiente: X1.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `x1/mixed-cases`: gate X1 (051 + prueba de casos mixtos) con PASS en local; pendiente CI, fusión y aplicación con autorización. Después: ronda T2, H2, P2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
