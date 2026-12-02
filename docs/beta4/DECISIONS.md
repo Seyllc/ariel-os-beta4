@@ -733,3 +733,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 2026-11-28 21:54 y 21:58 CST: «de los restos que quedó, que eran ficticios, ciérralos o elimínalos […] ya no son necesarios» — «si» (eliminar, permanente).
 - Borrados 105 registros en 11 tablas: los 9 eventos sintéticos del 2026-11-21, los 5 lugares ficticios con sus 4 equipos y todo lo que colgaba de ellos (interpretaciones, afirmaciones, revisiones, pendientes, alias). Cierre calculado por claves foráneas; ningún evento real en el cierre. Una transacción; los guardianes de solo-agregar se apagaron solo para el borrado y se volvieron a encender (0 triggers deshabilitados). Conteos antes y después cuadran tabla por tabla. Evento `owner_confirmation` `chat:2026-11-28:purge-synthetic-residue`.
 - Regla que queda: en alojado solo datos reales; las pruebas en alojado corren con reversión por centinela.
+
+### W11-01 — Limpieza de Work y escritura que se perdía (2026-12-02) [DECIDED / PROPOSED]
+
+- [VERIFIED] Diagnóstico corregido por el propio agente: los pendientes **sí** están ligados al trabajo por derivación (W3-01); no se agrega `job_id`. Lo que fallaba: (a) un equipo sin registrar retiene todo el evento y la propuesta no se veía; (b) mismo ticket con otro `system` abre otro trabajo; (c) pendientes viejos sin trabajo.
+- [DECIDED — OWNER] Tickets de ClearRiver con `system='clearriver'`; Buildium es su software, no una entidad (regla `work/clearriver_ticket_system`). Los trabajos 1784679 y 1753598 quedaron como `buildium` antes de la regla y no se reescriben (inmutables).
+- [DECIDED — OWNER] Facturar solo cuando se hizo la reparación; si la hace otra persona, se cierra y se factura lo trabajado (`work/invoice_after_repair`).
+- [DECIDED — OWNER] Todo lo dicho de un trabajo se captura como evento en el mismo turno, aunque no genere horas ni cargos (`work/capture_every_work_statement`). El propietario ajusta cuánto se escribe apretando o aflojando contratos y reglas según dónde se atore el pipeline.
+- [PROPOSED] W11: no abrir pendientes mientras el evento espera identidad (o deduplicar por trabajo + clave) y mostrar propuestas abiertas al cargar Work. Mismo número de ticket + misma unidad con otro `system` → incidente, no trabajo nuevo.
+

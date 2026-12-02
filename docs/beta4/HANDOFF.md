@@ -6,6 +6,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — ALOJADO + GOOGLE CALENDAR] **Limpieza de Work 2026-12-02 (Claude Opus 5.5, sin SQL nuevo; ver DECISIONS W11-01):** 3 propuestas de equipo aprobadas (Furnace 281 N. Houston, Air handler 206 Craddock, Washer 610A) → se procesaron los eventos retenidos y se creó `clearriver/1788636`; `buildium/1784265` CANCELLED como duplicado de `clearriver/1784265`; diagnósticos de Craddock cerrados y reparaciones abiertas como pendientes; 4 pendientes duplicados de 281 cerrados; visitas v2 de 610A y 815C pasan a PROPOSED sin fecha (regreso para la reparación) y sus eventos tentativos se borraron de Calendar con recibo; Candlelight v1 (30 nov) DONE sin horas; recuperado el evento perdido del 1 dic de Candlelight. Reglas Work nuevas: `clearriver_ticket_system`, `invoice_after_repair`, `capture_every_work_statement`. Bandejas: propuestas 0, confirmaciones 0, `event_attention` 0, cola de calendario 0.
+
 - [VERIFIED — CI PG17 + ALOJADO] **H2 (053):** noches de sueño reimportables sin duplicar y regímenes de medicamento versionados con quién los indicó; prueba H2 PASS en alojado con reversión.
 
 - [VERIFIED — CI PG17 + ALOJADO] **X2 (052):** R1 como enrutador con presupuestos; reglas globales con nivel (5 núcleo en R1, 7 normales en `foundation.rules()`), `why` y retiro con motivo. R1 en alojado: 2,000 caracteres.
@@ -41,7 +43,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
-- **Pendientes de Work reales abiertos (12):** 206 Craddock (5), 815C (2: número de parte y compra del inductor), Teasley (2: diagnóstico de la fuga, probablemente ya hecho, y regreso por la tina), Red Sky (reagendar), Magnolia (referencia de Buildium), Rolling Oaks (cubeta de pegamento).
+- **Pendientes de Work reales abiertos:** ver `work.pending_list('OPEN')`; el detalle cambió el 2026-12-02 (W11-01). Teasley `diagnose_shower_leak` sigue abierto a propósito: falta la tapa del panel de acceso.
+- **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`.
+- **Ver qué se escribe:** las capturas de materiales quedaron solo como texto (no `RESOURCE`) y no hay vista de lista de compras; el propietario la quiere diseñar (lista general, liga opcional al trabajo).
 - **Trabajo hecho sin factura:** Teasley (dos visitas DONE el 25 nov) y Rolling Oaks (piso de Stephen, tres visitas DONE). El propietario decide cuándo y si se facturan desde Beta 4.
 - El contador `needs_agent` de `foundation.index('foundation')` cuenta eventos en espera ya usados o cerrados como contexto; `event_attention` sí los descuenta. Corregir el contador.
 - `office.invoice_status` muestra `RELEASED` también en las facturas pagadas: el estado es de liberación; el pago está en `finance.invoice_balance`. No es un error, pero confunde al leerlo.
@@ -56,7 +60,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
-1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
+1. **W11** (rama nueva): pendientes solo cuando el evento se procesa, o deduplicados por trabajo + clave; propuestas de identidad abiertas visibles en `foundation.index('work')`. Prueba que reproduzca el caso de 281 (reenvío con equipo sin registrar). Después: diseño de lista de compras sobre `RESOURCE`.
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
    - El propietario elige cuáles de las 10 definiciones de Beta 3 (`therapy.interventions`, todas `active`) se copian. Según THERAPY_V1, una intervención es una herramienta del propietario; `comparative_hypothesis_refinement`, `mechanism_discrimination_protocol` y `session_structure` parecen protocolos del agente.
    - Beta 3 solo tiene `label` y `purpose` (3 sin `purpose`); «en qué consiste» se completa con el propietario o queda vacío.
