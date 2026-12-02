@@ -13,6 +13,10 @@ declare
  v_e uuid; v_s uuid; v_job uuid; v_pain uuid; v_use uuid; v_inv uuid; v_txt text; v_dom text[]; v_top jsonb;
  ja constant jsonb:='{"system":"internal","ref":"x1-1","title":"Fictional heat and AC","site":"Fictional Juniper Court","unit":"2C"}';
 begin
+ -- Everything runs inside a block that rolls back, so X1 leaves no invoice,
+ -- job or Health row behind for later tests (the invoice tools parity test
+ -- enumerates invoices).
+ begin
  v_s:=identity.register('site','Fictional Juniper Court');
  perform identity.register('unit','2C',v_s);
  select event_id into v_e from foundation.capture_event_internal('x1-chat','fictional:x1:mixed',
@@ -70,5 +74,12 @@ begin
    raise exception 'X1 FAIL: R1 shape or size (% chars)',length(v_top::text);
  end if;
  raise notice 'X1 PASS: mixed message routed by domain, linked by event, no leak to the invoice, R1 % chars (051)',length(v_top::text);
+ raise exception 'X1_ROLLBACK';
+ exception when others then
+   if sqlerrm<>'X1_ROLLBACK' then raise; end if;
+ end;
+ if exists(select 1 from work.job where ref='x1-1') or exists(select 1 from health.item where item_key='fictional-x1') then
+   raise exception 'X1 FAIL: fixtures left behind';
+ end if;
 end;
 $x1$;
