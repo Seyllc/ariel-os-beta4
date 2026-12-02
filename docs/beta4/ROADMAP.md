@@ -80,3 +80,19 @@ Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el ín
 **Abiertos bajo el piloto W6** (autorizaciones del propietario por dominio: work e identity 2026-11-21, office 2026-11-21, finance 2026-11-24, therapy 2026-11-27). Cerrar W6 es el interruptor de apagado y detiene toda captura real. Direcciones reales, fotos, mensajes de terceros y datos de los dominios sensibles nunca entran en Git.
 
 [HANDOFF actual](HANDOFF.md) · [DECISIONS](DECISIONS.md) · [HISTORY](HISTORY.md)
+
+## Ideas futuras (sin plan ni fecha)
+
+Ideas que el propietario considera valiosas pero que **no están planeadas a corto plazo**: primero se termina la base del sistema. No se diseñan ni se implementan sin una instrucción nueva del propietario.
+
+### Observador en segundo plano (registrado 2026-12-01)
+
+Un proceso que estudia en segundo plano las interacciones con los agentes y lo que entra a la base, para detectar patrones en cómo se comunica el propietario (por ejemplo, con ciertas personas) y afinar su perfil con el tiempo. Viene de Beta 3, donde quedaron dos preferencias: un solo decisor semántico autónomo dentro de los contratos de cada dominio, pensado como cola asíncrona con un worker externo, y fragmentos textuales mínimos solo como evidencia, con fuente y fecha y solo en Personal y Therapy.
+
+Puntos que deberá resolver su diseño, propuestos por el agente el 2026-12-01 y aceptados por el propietario como base para cuando llegue el momento:
+
+1. **Terceros:** estudia la conducta del propietario, no la de las demás personas; de ellas solo guarda lo indispensable para entender el contexto.
+2. **Nunca autoridad:** no escribe hechos ni patrones; solo propone hipótesis con evidencia a favor y en contra a una bandeja que revisa el propietario (o su terapeuta). Se vuelven patrón solo con su confirmación (reglas de Therapy: sin lectura de mentes, patrones sin inventar, cuidar el sesgo de confirmación).
+3. **Dónde corre y cuánto cuesta:** Supabase guarda y valida pero no razona; el análisis necesita un modelo en una tarea programada o un worker, con costo por corrida. Decidir frecuencia y alcance de lectura.
+
+Prerrequisitos: X1 y la ronda T2, H2, P2 cerradas (Therapy, Personal y Health conectados y probados).
