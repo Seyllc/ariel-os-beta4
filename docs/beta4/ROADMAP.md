@@ -81,6 +81,10 @@ Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el ín
 
 [HANDOFF actual](HANDOFF.md) · [DECISIONS](DECISIONS.md) · [HISTORY](HISTORY.md)
 
+## X2 — índice de arranque v2 (antes de la ronda T2, H2, P2)
+
+Diseño propuesto: [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md). Pendiente: clasificación núcleo/normal de reglas por el propietario.
+
 ## Ideas futuras (sin plan ni fecha)
 
 Ideas que el propietario considera valiosas pero que **no están planeadas a corto plazo**: primero se termina la base del sistema. No se diseñan ni se implementan sin una instrucción nueva del propietario.

@@ -629,6 +629,14 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### X2-01 — Índice de arranque v2 (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-01 20:06 CST (🟢): reestructurar R1 para que pueda crecer, en vez de recortar palabras; escribir el diseño como gate X2, antes de la ronda T2, H2, P2.
+- [DECIDED — OWNER] Las reglas deben evolucionar: unas reemplazan a otras y otras dejan de importar.
+- [PROPOSED] Diseño en [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md): R1 como enrutador (solo `open_when` por dominio), reglas globales en dos niveles (núcleo en R1; normales en `foundation.rules()`), retiro de reglas con motivo, presupuestos por sección probados.
+- [DECIDED — OWNER] 2026-12-01 20:10 CST: «mentor crítico» no va en el núcleo; aplica a trabajo, proyectos, knowledge y lo técnico, no a Therapy ni Personal.
+- [PROPOSED] Núcleo: `b_evidence`, `c_context`, `d_execute`, `j_language`, `k_voice`; normales (contexto técnico/operativo): las otras 7. Pendiente de confirmación del propietario.
+
 ### P1-01 — Gate P1: metas, gustos y acontecimientos de vida (2026-12-01) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-12-01 18:22 CST: datos reales en Personal autorizados («1 🟢») y reglas del dominio Personal aprobadas («de acuerdo con las reglas propuestas»): solo lo que el propietario dice; personas en Identity, ligadas; el significado va a Therapy; un gusto no es una regla de comportamiento de agentes.

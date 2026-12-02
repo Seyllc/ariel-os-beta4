@@ -49,7 +49,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **Ronda T2, H2, P2** (Therapy T2, Health sueño y medicamento, Personal rutinas/proyectos/ayudas). Antes de agregar otro dominio o regla global: resolver el margen de R1 (40 caracteres). Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
+0. **X2** (índice de arranque v2, [diseño](X2_ENTRY_INDEX_V2.md)): falta que el propietario decida qué reglas globales son núcleo; luego migración y pruebas. Después, la ronda T2, H2, P2. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
