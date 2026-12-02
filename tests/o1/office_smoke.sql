@@ -13,8 +13,8 @@ declare
  h1 constant text:=repeat('a',64); h2 constant text:=repeat('b',64); h3 constant text:=repeat('c',64);
 begin
  -- 1. Registered where agents look.
- if not exists(select 1 from jsonb_array_elements(foundation.index()->'domains') d
-                where d.value->>'domain'='office' and d.value->'areas' ? 'office.cases')
+ if not exists(select 1 from jsonb_array_elements(foundation.index()->'domains') d where d.value->>'domain'='office')
+    or not exists(select 1 from jsonb_array_elements(foundation.index('office')->'areas') a where a.value->>'area'='office.cases')
     or foundation.index('office')#>>'{areas,0,browse}'<>'true'
     or not (foundation.contract('office.cases')->'affected_by' ?& array['work.jobs','work.hours'])
     or foundation.contract('office.cases')#>>'{contract,owner}' not like 'Office owns the paper process%' then

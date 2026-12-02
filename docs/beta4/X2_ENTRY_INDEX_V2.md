@@ -1,6 +1,6 @@
 # X2 — Índice de arranque v2: un enrutador con presupuesto (diseño)
 
-**Estado:** PROPUESTO (2026-12-01). El propietario aprobó escribir el diseño («🟢», 20:06 CST). La clasificación de reglas núcleo es suya y está pendiente. Sin SQL todavía. Los textos de las reglas no van en Git; aquí solo se nombran por su clave.
+**Estado:** APROBADO por el propietario (2026-12-01 20:12 CST: «Si»), implementado en `sql/052_entry_index_v2.sql`. El propietario aprobó escribir el diseño («🟢», 20:06 CST). La clasificación de reglas núcleo es suya y está pendiente. Sin SQL todavía. Los textos de las reglas no van en Git; aquí solo se nombran por su clave.
 
 ## Problema
 
@@ -15,11 +15,11 @@ R1 (`foundation.index()`) carga todo lo que crece: dominios, áreas y reglas glo
    - Las reglas de dominio siguen como hoy: cargan al abrir el dominio.
 3. **Las reglas evolucionan con historia.** Ya tienen versiones (P4). Se agregan: nivel (`CORE`/`STANDARD`), `why` (para qué existe) y **retiro con motivo** (`retired`, `retired_reason`), además del reemplazo. Una regla retirada sale del arranque y su historia queda. Solo el propietario crea, cambia de nivel o retira una regla (evento `owner_confirmation`), como hoy. En el futuro, un observador podría **proponer** cambios; nunca decidirlos.
 4. **Presupuesto por sección, probado.** Una prueba falla con el nombre de la sección que se pasó:
-   - encabezado (sistema, `how`, `data_policy`, propietario): ≤ 700;
+   - encabezado (sistema, `how`, `data_policy`, propietario, `more_rules`): ≤ 750 (en la implementación: nota del propietario fuera, `how` y `data_policy` más cortos);
    - reglas núcleo: ≤ 6 y ≤ 650;
    - cada `open_when`: ≤ 80; dominios: ≤ 14;
    - total R1: ≤ 3,000.
-   Con 14 dominios: 700 + 650 + 14 × 110 ≈ 2,890. Pasar de 14 dominios obliga a revisar este diseño, no a recortar palabras.
+   Con 14 dominios: medido en la prueba X2 con 6 reglas núcleo, 2,895 caracteres. Pasar de 14 dominios obliga a revisar este diseño, no a recortar palabras.
 
 ## Propuesta de clasificación (para el propietario)
 

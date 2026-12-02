@@ -4,7 +4,7 @@
 do $p4$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c018';
- v_own uuid; v_ag uuid; v_top jsonb; v_w jsonb; v_o jsonb; v_long text:=repeat('x',230);
+ v_own uuid; v_ag uuid; v_top jsonb; v_w jsonb; v_o jsonb; v_x jsonb; v_long text:=repeat('x',230);
 begin
  -- 1. The entry and the probe point to the rules; each domain says when to open it.
  if public.ariel_os_probe()->>'first' not like '%owner_rules%' or length(public.ariel_os_probe()::text)>300
@@ -35,7 +35,11 @@ begin
 
  -- 3. Global rules travel with the entry; a domain's rules only with that domain.
  v_top:=foundation.index(); v_w:=foundation.index('work'); v_o:=foundation.index('office');
- if not (v_top->'owner_rules' ? 'SYNTHETIC: be a critical mentor.') or v_top::text like '%work screenshot rule%'
+ -- From 052 (X2) a new global rule is STANDARD: it travels in foundation.rules(), not in R1.
+ if to_regprocedure('foundation.rules()') is null then v_x:=v_top->'owner_rules';
+ else execute 'select foundation.rules()->''owner_rules''' into v_x; end if;
+ if not (v_x ? 'SYNTHETIC: be a critical mentor.')
+    or v_top::text like '%work screenshot rule%'
     or not (v_w->'owner_rules' ? 'SYNTHETIC: work screenshot rule.') or v_o::text like '%work screenshot rule%' then
    raise exception 'P4 FAIL: scopes';
  end if;

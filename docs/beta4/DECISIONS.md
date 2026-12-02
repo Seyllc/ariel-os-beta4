@@ -635,7 +635,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Las reglas deben evolucionar: unas reemplazan a otras y otras dejan de importar.
 - [PROPOSED] Diseño en [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md): R1 como enrutador (solo `open_when` por dominio), reglas globales en dos niveles (núcleo en R1; normales en `foundation.rules()`), retiro de reglas con motivo, presupuestos por sección probados.
 - [DECIDED — OWNER] 2026-12-01 20:10 CST: «mentor crítico» no va en el núcleo; aplica a trabajo, proyectos, knowledge y lo técnico, no a Therapy ni Personal.
-- [PROPOSED] Núcleo: `b_evidence`, `c_context`, `d_execute`, `j_language`, `k_voice`; normales (contexto técnico/operativo): las otras 7. Pendiente de confirmación del propietario.
+- [DECIDED — OWNER] 2026-12-01 20:12 CST («Si»): núcleo `b_evidence`, `c_context`, `d_execute`, `j_language`, `k_voice`; normales (contexto técnico, operativo o de construcción) las otras 7.
+- [PROPOSED → `sql/052_entry_index_v2.sql`] Reglas con nivel, `why` y retiro con motivo; `foundation.set_rule_tier`, `foundation.retire_owner_rule`, `foundation.rules()`; R1 sin áreas (salvo «on request» en dominios SENSITIVE), con reglas núcleo y `more_rules`; `open_when` ≤ 80; encabezado más corto. Pruebas P4, O1 y PR3 toleran ambos formatos (antes y después de 052); prueba nueva X2 de presupuestos a 14 dominios.
 
 ### P1-01 — Gate P1: metas, gustos y acontecimientos de vida (2026-12-01) [DECIDED / PROPOSED]
 
