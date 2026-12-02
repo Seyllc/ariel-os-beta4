@@ -79,7 +79,7 @@ begin
  begin
    -- Directly, past the envelope validator: the pilot trigger is the last line.
    insert into foundation.interpretation(event_id,submission_ref,revision,reported_agent,interpretation,server_role_observed)
-   values (v_e2,'w6test:note-1:1',1,'Agent P (unverified)','{"domain":"personal","summary":"x"}',current_user);
+   values (v_e2,'w6test:note-1:1',1,'Agent P (unverified)','{"domain":"travelfx","summary":"x"}',current_user);
    raise exception 'W6 FAIL: pilot event interpreted outside its domains';
  exception when sqlstate '22023' then null; end;
  raise notice 'W6 DOMAIN PASS: a pilot event cannot be interpreted outside work/identity';

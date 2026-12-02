@@ -29,7 +29,7 @@ begin
  raise notice 'W6b OFFICE PASS: a W6 event opens a case, a document and a version; a legal case is sensitive';
 
  -- Only grows, only with a record; closed pilots stay closed.
- begin update foundation.pilot set domains=domains||'personal'::text where pilot='W6';
+ begin update foundation.pilot set domains=domains||'zz_fictional'::text where pilot='W6';
    raise exception 'W6b FAIL: widened without a record';
  exception when sqlstate '55000' then null; end;
  begin update foundation.pilot set domains=array['work','identity'] where pilot='W6';

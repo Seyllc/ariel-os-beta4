@@ -629,6 +629,14 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### P1-01 — Gate P1: metas, gustos y acontecimientos de vida (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-01 18:22 CST: datos reales en Personal autorizados («1 🟢») y reglas del dominio Personal aprobadas («de acuerdo con las reglas propuestas»): solo lo que el propietario dice; personas en Identity, ligadas; el significado va a Therapy; un gusto no es una regla de comportamiento de agentes.
+- [PROPOSED] `sql/049_personal_core.sql`: esquema `personal` con metas e historial de estado (`ACTIVE`, `PAUSED`, `DONE`, `DROPPED`), preferencias que se reemplazan conservando historial y se retiran, acontecimientos de vida con fecha aproximada (`DAY`, `MONTH`, `YEAR`, `UNKNOWN`), clases cerradas (`LOSS`, `RELATIONSHIP`, `FAMILY`, `HOME`, `WORK`, `HEALTH`, `MILESTONE`, `OTHER`) y personas de Identity; `personal.life_overview()`. Acorta las líneas de índice de Health y Personal para mantener R1 bajo 3,000 en la prueba de recuperación (2,975).
+- [PROPOSED] `sql/050_pilot_widen_personal.sql`: W6 cubre `personal`.
+- [PROPOSED] Pruebas: los dominios ficticios `personal` de `tests/pr/retrieval_smoke.sql` y `tests/w6/pilot_gate_smoke.sql` y el de `tests/w6b/office_pilot_smoke.sql` pasan a nombres ficticios para no chocar con el dominio real.
+- Rutinas, proyectos propios y ayudas a proyectos de otros quedan para P2.
+
 ### X1-01 — Prueba de casos mixtos entre dominios (2026-12-01) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-12-01 08:42 CST (🟢): después de P1, un gate X1 con una prueba ficticia de un mensaje que toca Work, Health y otros dominios; mide enrutamiento, enlace entre dominios, límite de salida a terceros y carga solo de lo pertinente. Criterio en [ROADMAP](ROADMAP.md).

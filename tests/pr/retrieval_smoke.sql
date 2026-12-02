@@ -126,14 +126,14 @@ begin
    ('travel',70,'Trips, bookings and itineraries.'),
    ('savings',80,'Savings goals and accounts; placeholder.'),
    ('communication',90,'Messages to tenants and managers; commitments made.'),
-   ('personal',100,'Personal agenda and reminders outside work.');
+   ('agendafx',100,'Personal agenda and reminders outside work.');
    insert into foundation.domain(domain,sort_order,sensitivity,purpose) values
    ('medicalfx',110,'SENSITIVE','On request.');
    insert into foundation.capability(area,domain,sort_order,purpose,counter,list_fns,detail_fns,contract) values
    ('travel.trips','travel',70,'Invoices and quotes for the client companies; what is sent or overdue.','work.count_jobs()',array['work.job_list(text,text,text)','work.find_job(text,text)']::regprocedure[],array['work.job_timeline(uuid)']::regprocedure[],'{"x":1}'),
    ('savings.accounts','savings',80,'Savings goals and accounts; placeholder for the volume test.','work.count_hours()',array['work.time_mark_inbox(integer)','work.job_hours(uuid)']::regprocedure[],'{}','{"x":1}'),
    ('communication.messages','communication',90,'Drafts and messages sent to tenants and managers; commitments made.','work.count_visits()',array['work.visit_list(text,timestamp with time zone,timestamp with time zone)','work.calendar_queue(integer)']::regprocedure[],'{}','{"x":1}'),
-   ('personal.agenda','personal',100,'Personal agenda and reminders outside work.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'{}','{"x":1}');
+   ('agendafx.agenda','agendafx',100,'Personal agenda and reminders outside work.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'{}','{"x":1}');
    insert into foundation.capability(area,domain,sort_order,sensitivity,purpose,counter,list_fns,about_fn,contract) values
    ('medicalfx.records','medicalfx',110,'SENSITIVE','Health notes.','work.count_jobs()',array['work.job_list(text,text,text)']::regprocedure[],'work.about(uuid)','{"x":1}');
    v_top:=foundation.index();
@@ -153,10 +153,10 @@ begin
  exception when others then
    if sqlerrm<>'PR_ROLLBACK_DOMAINS' then raise; end if;
  end;
- if exists(select 1 from foundation.capability where domain in ('travel','savings','communication','personal','medicalfx')) then
+ if exists(select 1 from foundation.capability where domain in ('travel','savings','communication','agendafx','medicalfx')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
- if exists(select 1 from foundation.domain where domain in ('travel','savings','communication','personal','medicalfx')) then
+ if exists(select 1 from foundation.domain where domain in ('travel','savings','communication','agendafx','medicalfx')) then
    raise exception 'PR FAIL: placeholder domains left behind';
  end if;
 

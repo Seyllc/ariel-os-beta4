@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye H1 (047 + 048, PR #73), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-h1.md)): Health registra consumos, antojos y dolor con datos reales bajo W6. Siguiente: P1.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `p1/personal-core`: gate P1 (049 + 050) con pruebas P1/P1P PASS en local; reglas de Personal aprobadas por el propietario (se guardan en alojado al aplicar). Pendiente CI, fusión y aplicación con autorización. Después: X1.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
