@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye X1 (051 + prueba de casos mixtos, PR #79), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-x1.md)); R1 en 2,960 caracteres. Siguiente: ronda T2, H2, P2.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `x2/entry-index-v2`: gate X2 (052) con PASS en local; pendiente CI, fusión, aplicación y clasificar en alojado las 12 reglas globales (5 núcleo, 7 normales) con un evento del propietario. Después: ronda T2, H2, P2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 

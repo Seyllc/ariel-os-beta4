@@ -15,13 +15,17 @@ declare
 begin
  -- 1. Entry index: domains and area names only; each area in exactly one domain.
  v_top:=foundation.index();
+ -- Until 051 R1 lists each domain's areas; from 052 (X2) R1 is a router and
+ -- the areas live only in foundation.index(domain) (checked just below).
  if jsonb_array_length(v_top->'domains')<>(select count(*) from foundation.domain)
     or v_top::text ~ '"n"|"r3"|"r4"|"v":'
-    or (select count(*) from jsonb_array_elements(v_top->'domains') d,
-          jsonb_array_elements_text(d.value->'areas') a)<>(select count(*) from foundation.capability)
-    or exists(select 1 from foundation.capability c where not exists(
-          select 1 from jsonb_array_elements(v_top->'domains') d
-           where d.value->>'domain'=c.domain and d.value->'areas' ? c.area))
+    or (exists(select 1 from jsonb_array_elements(v_top->'domains') d where jsonb_typeof(d.value->'areas')='array')
+        and ((select count(*) from jsonb_array_elements(v_top->'domains') d,
+                jsonb_array_elements_text(case when jsonb_typeof(d.value->'areas')='array' then d.value->'areas' else '[]' end) a)
+               <>(select count(*) from foundation.capability)
+             or exists(select 1 from foundation.capability c where not exists(
+                select 1 from jsonb_array_elements(v_top->'domains') d
+                 where d.value->>'domain'=c.domain and d.value->'areas' ? c.area))))
     or length(v_top::text)>3000 then
    raise exception 'PR3 FAIL: entry index %',left(v_top::text,300);
  end if;
