@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** `main` incluye X2 (052, PR #82), **aplicado en alojado** ([evidencia](evidence/2026-12-01-hosted-x2.md)): R1 enrutador de 2,000 caracteres, 5 reglas núcleo y 7 normales. Siguiente: ronda T2, H2, P2.
+**Actualizado 2026-12-01 (America/Chicago) por Claude Opus 5.5.** Rama `h2/sleep-medication`: gate H2 (053) con PASS en local; pendiente CI, fusión y aplicación con autorización. Después: T2, luego P2.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
