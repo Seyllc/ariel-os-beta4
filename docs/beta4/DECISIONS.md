@@ -629,6 +629,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 19:18 CST: una factura con total 0 muestra «NO CHARGE» en el correo, no «PAID» («No charge me parece mejor»). `sql/040_office_no_charge_label.sql`, mismo método de parche verificado.
 - [DECIDED — OWNER] 18:46 CST (🟢): destinatarios de INV-00105 por la regla `work/clearriver_invoice_email` y liberación.
 
+### H2-01 — Gate H2: sueño y medicamento (2026-12-01) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-01 21:02 CST («Si»): construir H2 ahora; el puente de sueño (Huawei Health → Health Sync → Health Connect) se deja correr unos días. Al 2026-12-01 21:00 la consulta desde Claude a Health Connect devolvió 0 noches (probable permiso de lectura de sueño para Claude; NO VERIFICADO).
+- [PROPOSED → `sql/053_health_sleep_medication.sql`] Noches con inicio, fin, etapas, despertares, puntuación y fuente (`HEALTH_CONNECT`, `EXPORT`, `OWNER`); misma noche y fuente se guarda una vez (id externo o inicio), lista para reimportar historial; la noche pertenece al día en que termina. Medicamento: cosa `MEDICATION` del catálogo, régimen versionado (dosis, unidad, horario, quién lo indicó desde Identity, desde cuándo, motivo), suspensión como versión, tomas opcionales. Nunca sugerir una dosis. Áreas `health.sleep` y `health.medication`.
+- [PROPOSED] Preguntas abiertas que no bloquean: cargar el historial de sueño del año (cuando el puente funcione o por exportación); registrar tomas diarias o solo cambios (la estructura admite ambas).
+
 ### X2-01 — Índice de arranque v2 (2026-12-01) [DECIDED / PROPOSED]
 
 - [DECIDED — OWNER] 2026-12-01 20:06 CST (🟢): reestructurar R1 para que pueda crecer, en vez de recortar palabras; escribir el diseño como gate X2, antes de la ronda T2, H2, P2.
