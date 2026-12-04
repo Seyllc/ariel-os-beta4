@@ -79,6 +79,8 @@ update foundation.event_processing p set technical_state='DONE', lease_until=nul
    and exists (select 1 from foundation.event_note n where n.event_id=p.event_id and n.kind='CONTEXT_ONLY');
 
 -- 3. Identity: create when clear, ask when ambiguous ------------------------------
+-- Supabase already has this schema; a blank PostgreSQL (CI) does not.
+create schema if not exists extensions;
 create extension if not exists pg_trgm with schema extensions;
 
 create table if not exists identity.agent_registration (
