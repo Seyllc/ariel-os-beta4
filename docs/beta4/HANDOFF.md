@@ -1,10 +1,14 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-02 (America/Chicago) por Claude Opus 5.5.** `main` incluye H2 (053, PR #84), **aplicado en alojado** ([evidencia](evidence/2026-12-02-hosted-h2.md)): Health registra noches y medicamento. Siguiente: T2, luego P2.
+**Actualizado 2026-12-04 (America/Chicago) por Claude Opus 5.5.** Rama `claude/e1-no-silent-event-loss`: E1 (054) arregla tres formas en que una captura parecía guardada y no lo estaba. **Sin aplicar en alojado**: espera revisión del PR y autorización del propietario. Antes: H2 (053) en `main` y aplicado.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — LOCAL PG16; CI PG17 en el PR] **E1 (054):** revisión con trabajo/visita/ítems sobre un evento DONE → error 22023 con la salida; recibos dicen `WAITING_IDENTITY` / `IDENTITY_REJECTED` en vez de `RECORDED`; `event_attention` lista de inmediato una identidad rechazada. `tests/e1` falla sin 054 (`E1 FAIL: revision on a DONE event accepted and ignored`). Local: cadena limpia 226 PASS, regresión por etapas 252 PASS, 0 errores. Paridad previa: las 7 funciones tocadas eran idénticas (md5) entre alojado y una base limpia de `sql/`. Ver DECISIONS E1-01.
+- [VERIFIED — ALOJADO] Datos reales del 2026-12-04 (W6): ventanas de Armando en 413 Candlelight DONE con 3 visitas (30 nov, 1 y 2 dic); sitio 413 Armstrong Street (casa de Armando) y unidad 1 aceptados por el propietario; trabajos aparte DONE: reparación de la mini excavadora (visita 29 nov, ~medio día) y alternador usado vendido como material (pendiente `set_alternator_price`); propuesta de equipo del alternador rechazada por el propietario.
+- [VERIFIED] El conector MCP `SPM` (bootstrap `user-mcp-v2`) apunta a **Beta 3**, no a Beta 4: su identidad de dueño solo existe en `system_b2.user_mcp_access_v1` de Beta 3; por eso muestra Work congelado y `query_work` no enruta. Trabajar Beta 4 por Supabase hasta que se apunte el conector.
 
 - [VERIFIED — CI PG17 + ALOJADO] **H2 (053):** noches de sueño reimportables sin duplicar y regímenes de medicamento versionados con quién los indicó; prueba H2 PASS en alojado con reversión.
 
@@ -41,6 +45,10 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
+- **E1 sin aplicar:** falta revisión del PR, autorización del propietario, aplicar 054 en alojado y correr `tests/e1` en alojado con reversión [NO VERIFICADO en alojado].
+- **Precios de Armando sin decidir:** ventanas (3 días), reparación de la excavadora y alternador; el propietario aún no acuerda el pago.
+- 5 revisiones reales antiguas con `NO_DOMAIN_EFFECT` (DECISIONS E1-01): trabajos y visitas existen; comparación campo por campo NO VERIFICADA.
+
 - **Pendientes de Work reales abiertos (12):** 206 Craddock (5), 815C (2: número de parte y compra del inductor), Teasley (2: diagnóstico de la fuga, probablemente ya hecho, y regreso por la tina), Red Sky (reagendar), Magnolia (referencia de Buildium), Rolling Oaks (cubeta de pegamento).
 - **Trabajo hecho sin factura:** Teasley (dos visitas DONE el 25 nov) y Rolling Oaks (piso de Stephen, tres visitas DONE). El propietario decide cuándo y si se facturan desde Beta 4.
 - El contador `needs_agent` de `foundation.index('foundation')` cuenta eventos en espera ya usados o cerrados como contexto; `event_attention` sí los descuenta. Corregir el contador.
@@ -53,6 +61,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
+0. **E1:** revisar el PR de `claude/e1-no-silent-event-loss`; con autorización, aplicar `sql/054` en alojado, correr `tests/e1/no_silent_loss_smoke.sql` con reversión y dejar evidencia. Luego seguir con T2 y P2.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
 
