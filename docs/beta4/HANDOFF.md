@@ -1,11 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-05 12:40 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054) y E1 (055), **los dos aplicados en alojado**, y L1-01 (PR #88, solo decisión). La cadena 001–055 construye en base limpia (CI PG17 verde). Siguiente: **F4, el conector propio de Beta 4**.
+**Actualizado 2026-12-05 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054) y E1 (055), **los dos aplicados en alojado**, y L1-01 (PR #88, solo decisión). **F4 (056, conector propio)** está en la rama `feat/f4-beta4-connector`: verde en local, **sin aplicar ni desplegar**. Siguiente: 🟢 del propietario para aplicar 056, desplegar la función y emitir la llave ([CONNECTOR](CONNECTOR.md)).
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — LOCAL PG16; CI PG17 en el PR] **F4 (056):** una entrada `public.ariel_os_connector(key, action, args)` + función Edge delgada `ariel-os-beta4-mcp`. Llave de 64 hex solo como hash, revocable; `call` solo ejecuta funciones que nombra un contrato; `capture_event_internal` recibe el agent_id de la llave; errores como datos con sqlstate y hint; registro de llamadas sin argumentos. Local: cadena limpia 233 PASS, regresión por etapas 259 PASS, 0 errores; MCP de punta a punta contra la base local con PostgREST simulado; `deno check` limpio. Ver DECISIONS F4-01 y [CONNECTOR](CONNECTOR.md).
 - [VERIFIED — ALOJADO] **AJ-01 (054):** candados solo ante ambigüedad real. Eventos de contexto se cierran por criterio del agente (DONE); `identity.register_clear` crea identidades sin propuesta cuando `identity.similar_entities` no encuentra nada parecido. AJ1 PASS en alojado.
 - [VERIFIED — ALOJADO] **E1 (055) aplicado** 2026-12-05 12:35 CST con 🟢 del propietario en chat; `tests/e1` PASS en alojado con reversión y cero residuos. [Evidencia](evidence/2026-12-05-e1-hosted.md).
 - [VERIFIED — LOCAL PG16; CI PG17 en el PR] **E1 (055):** revisión con trabajo/visita/ítems sobre un evento DONE → error 22023 con la salida; recibos dicen `WAITING_IDENTITY` / `IDENTITY_REJECTED` en vez de `RECORDED`; `event_attention` lista de inmediato una identidad rechazada. `tests/e1` falla sin 055 (`E1 FAIL: revision on a DONE event accepted and ignored`). Local: cadena limpia 226 PASS, regresión por etapas 252 PASS, 0 errores. Paridad previa: las 7 funciones tocadas eran idénticas (md5) entre alojado y una base limpia de `sql/`. Ver DECISIONS E1-01.
@@ -65,12 +66,11 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **F4 — Conector propio de Beta 4 (PRIORIDAD, decidido por el propietario 2026-12-04 12:22–12:25 CST).** Hoy el conector «SPM» de claude.ai apunta a Beta 3 (función `ariel-os-user-mcp` del proyecto `tfxgsndeaebctdatueox`); Beta 4 no tiene función propia y los agentes entran con el conector de Supabase + SQL, saltándose `public.ariel_os_probe()` → `foundation.bootstrap()` y los contratos. Decisión: **un solo conector**: SPM pasa a Beta 4 y Beta 3 queda *superseded*, solo consulta hasta la migración de datos. Plan:
-   - Función puerta delgada en `lgobfwjdtdnbwcarnlil` (referencia: el `index.ts` de Beta 3, ~100 líneas, MCP streamable HTTP, llave privada de 64 hex en `access_key`, límite 64 KB). Herramientas sobre funciones existentes: `bootstrap` (probe + bootstrap), `index(domain)`, `rules`, `contract(area)`, `browse(area, filtros)`, `about(entity)` y captura de eventos del propietario; escrituras de dominio solo por funciones con contrato, nunca SQL libre.
-   - Llave: tabla/RPC con hash de la llave (no en Git), revocable; migración + prueba en `tests/f4/`; RLS (P5-01).
-   - Desplegar en alojado **solo con 🟢 explícito del propietario**; generar la llave y darle la URL. El propietario edita el conector SPM en claude.ai y pega la URL nueva (no lo hace el agente).
-   - Hacerlo en una **instancia limpia** (Claude Code o sesión nueva) por contexto; Codex no disponible por ahora.
-   - Al terminar: actualizar la memoria del propietario y el índice para que «carga beta 4» use el conector; no modificar Beta 3.
+0. **F4 — Conector propio (PRIORIDAD).** Código y pruebas listos en `feat/f4-beta4-connector`. Con 🟢 del propietario, en este orden ([CONNECTOR](CONNECTOR.md)):
+   - Fusionar el PR (CI PG17 verde).
+   - Aplicar `sql/056_f4_connector.sql` (`canonical_056_f4_connector`) y correr `tests/connector/connector_smoke.sql` con reversión; dejar evidencia.
+   - Desplegar `ariel-os-beta4-mcp` con `verify_jwt=false`; emitir la llave `claude` y darle la URL al propietario (la llave no va a Git ni a memoria). El propietario edita el conector SPM en claude.ai y pega la URL.
+   - Probar desde un chat nuevo (`bootstrap` → Beta 4). Después: memoria del propietario e índice para que «carga beta 4» use el conector; no tocar Beta 3.
 0. **L1-01 — Reglas aprendidas** (decisión en `main`, PR #88): diseño físico pendiente (dónde viven, contador, aviso y resumen semanal, prueba de que lo no graduable nunca llega a `SILENT`). Depende de F4 para que cualquier agente lo reciba desde la base.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (resuelto 2026-12-05: Health Connect sí devuelve sesiones con fases). Sin SQL todavía.
