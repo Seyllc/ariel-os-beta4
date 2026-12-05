@@ -6,6 +6,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — ALOJADO] **AJ-01 (054):** candados solo ante ambigüedad real. Eventos de contexto se cierran por criterio del agente (DONE); `identity.register_clear` crea identidades sin propuesta cuando `identity.similar_entities` no encuentra nada parecido. AJ1 PASS en alojado.
+
 - [VERIFIED — CI PG17 + ALOJADO] **H2 (053):** noches de sueño reimportables sin duplicar y regímenes de medicamento versionados con quién los indicó; prueba H2 PASS en alojado con reversión.
 
 - [VERIFIED — CI PG17 + ALOJADO] **X2 (052):** R1 como enrutador con presupuestos; reglas globales con nivel (5 núcleo en R1, 7 normales en `foundation.rules()`), `why` y retiro con motivo. R1 en alojado: 2,000 caracteres.
@@ -40,6 +42,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - [VERIFIED] Reglas del dominio Therapy guardadas en alojado (11, scope `therapy`, 2026-11-27 19:53 CST).
 
 ## 2. Qué quedó a medias
+
+- **60 eventos en `WAITING_INTERPRETATION` de días anteriores** sin interpretación ni nota de contexto (muchos usados por otros dominios vía `event_uses`; `event_attention` marca 7). Revisarlos uno por uno y aplicar o cerrar como contexto.
+- AJ1 sin correr en CI PG17 (NO VERIFICADO).
 
 - **Pendientes de Work reales abiertos (12):** 206 Craddock (5), 815C (2: número de parte y compra del inductor), Teasley (2: diagnóstico de la fuga, probablemente ya hecho, y regreso por la tina), Red Sky (reagendar), Magnolia (referencia de Buildium), Rolling Oaks (cubeta de pegamento).
 - **Trabajo hecho sin factura:** Teasley (dos visitas DONE el 25 nov) y Rolling Oaks (piso de Stephen, tres visitas DONE). El propietario decide cuándo y si se facturan desde Beta 4.
