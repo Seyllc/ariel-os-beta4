@@ -106,11 +106,14 @@ begin
     or foundation.close_as_context(v_e3,'Covered by a later event','Agent W7')<>'DUPLICATE' then
    raise exception 'W7 FAIL: close_as_context';
  end if;
+ -- A DONE event is never reopened as context: refused (22023) before 054,
+ -- a no-op DUPLICATE from 054 (AJ-01). Both stages must hold.
  begin
-   perform foundation.close_as_context(
-     (select event_id from foundation.event_processing p join foundation.event e on e.id=p.event_id
-       where e.source_ref='fictional:w7:a'),'not waiting','Agent W7');
-   raise exception 'W7 FAIL: closed a DONE event as context';
+   if foundation.close_as_context(
+       (select event_id from foundation.event_processing p join foundation.event e on e.id=p.event_id
+         where e.source_ref='fictional:w7:a'),'not waiting','Agent W7')<>'DUPLICATE' then
+     raise exception 'W7 FAIL: closed a DONE event as context';
+   end if;
  exception when sqlstate '22023' then null; end;
  if not exists(select 1 from foundation.event_attention(0,true) where event_id=v_e)
     or exists(select 1 from foundation.event_attention(0,true) where event_id in (v_e2,v_e3))
