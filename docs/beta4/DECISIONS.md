@@ -763,3 +763,17 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - Identidad rechazada sin otra pregunta abierta: el recibo dice `IDENTITY_REJECTED` y `foundation.event_attention` la lista de inmediato con la etiqueta rechazada y qué hacer. No se reescriben estados técnicos.
   - Contrato `foundation.events`: reglas de `interpret` más cortas (presupuesto R2 de 2,500 caracteres) y explícitas: un sobre por evento; solo `APPLIED` significa escrito.
 - Auditoría de solo lectura en alojado: 5 revisiones reales anteriores con `NO_DOMAIN_EFFECT` (Red Sky ×2, piso de Stephen, Magnolia, 610A). En los cinco casos el trabajo existe y las visitas tienen su estado actual; no se comparó campo por campo [NO VERIFICADO].
+- [VERIFIED — ALOJADO] 2026-12-05 12:35 CST: 055 aplicado con 🟢 del propietario en chat; `tests/e1` PASS en alojado con reversión, cero residuos ([evidencia](evidence/2026-12-05-e1-hosted.md)).
+
+### F4-01 — Un solo conector, propio de Beta 4 (2026-12-05) [DECIDED — OWNER / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-04 12:22–12:25 CST: un solo conector; «SPM» pasa a Beta 4 y Beta 3 queda *superseded*, solo consulta hasta la migración. 2026-12-05 12:54 CST: 🟢 para empezar F4 en esta sesión.
+- [PROPOSED] `sql/056_f4_connector.sql` + `supabase/functions/ariel-os-beta4-mcp/index.ts` + `tests/connector/connector_smoke.sql`:
+  - **Puerta delgada:** la función Edge habla MCP (streamable HTTP, JSON) y reenvía cada herramienta a una sola entrada en la base, `public.ariel_os_connector(key, action, args)` (SECURITY DEFINER, solo `service_role`). La lógica vive en SQL y se prueba en CI.
+  - **Llave:** 64 hex en la URL privada (`?access_key=`); en la base solo su sha256 (`foundation.connector_key`). Una llave por plataforma de agentes (claude, chatgpt…), revocable con motivo. No hay permisos por agente (decisión 2026-12-04): la llave sirve para revocar y para trazar quién capturó.
+  - **Herramientas:** `bootstrap` (probe + índice de entrada + agent_id), `index(domain)`, `rules`, `contract(area)`, `browse`, `about`, `read` (vistas y tablas que nombra un contrato, solo lectura) y `call` (una función que nombra un contrato, con argumentos por nombre, con o sin `p_`).
+  - **Lo que el contrato nombra es lo que se puede llamar:** la lista sale de los contratos (`foundation.capability`: texto, `list_fns`, `detail_fns`, `about_fn`) y de `foundation.rules()`; al agregar una función a un contrato queda disponible sin tocar el conector. Nunca SQL libre. Por eso 056 agrega `identity.register_clear` (AJ-01) al contrato de identity, dentro del presupuesto R2.
+  - **Identidad del agente la pone el servidor:** `capture_event_internal` recibe siempre el `agent_id` de la llave, aunque el agente mande otro.
+  - **Errores como datos:** `{status:error, sqlstate, message, hint}`; la llamada fallida se revierte sola. Cada llamada se registra (`foundation.connector_call`: acción, función, ok, sqlstate), nunca sus argumentos.
+- [VERIFIED — LOCAL PG16] Cadena limpia 233 PASS, regresión por etapas 259 PASS, 0 errores. MCP de punta a punta contra la base local (PostgREST simulado): `initialize`, `tools/list`, captura con agente del servidor, `read`, rechazo de llave inválida y de función sin contrato. `deno check` limpio.
+- NO VERIFICADO: CI PG17 (en el PR); despliegue en alojado y conexión real desde claude.ai (requiere 🟢 del propietario).
