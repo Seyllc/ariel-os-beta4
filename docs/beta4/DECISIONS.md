@@ -62,7 +62,7 @@ Cada agente trabaja en una rama asignada por tramo/tarea, registra fuentes y pru
 
 ## Registro de conflictos y propuestas pendientes
 
-- [UNKNOWN] La implementación física del motor de políticas B+ sigue sin diseñarse. Codex debe proponerla y someterla a revisión.
+- [UNKNOWN] La implementación física del motor de políticas B+ sigue sin diseñarse. Codex debe proponerla y someterla a revisión. Primera política concreta aprobada: L1-01 (reglas aprendidas).
 - [UNKNOWN] No hay umbrales de evidencia, plazos de detección de eventos estancados ni esquema de confirmaciones aprobados; deben proponerse como contratos verificables, no inventarse como hechos.
 - [UNKNOWN] La integración futura de Beta 4 con Projects de Beta 3 no está autorizada ni diseñada.
 
@@ -733,6 +733,17 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] 2026-11-28 21:54 y 21:58 CST: «de los restos que quedó, que eran ficticios, ciérralos o elimínalos […] ya no son necesarios» — «si» (eliminar, permanente).
 - Borrados 105 registros en 11 tablas: los 9 eventos sintéticos del 2026-11-21, los 5 lugares ficticios con sus 4 equipos y todo lo que colgaba de ellos (interpretaciones, afirmaciones, revisiones, pendientes, alias). Cierre calculado por claves foráneas; ningún evento real en el cierre. Una transacción; los guardianes de solo-agregar se apagaron solo para el borrado y se volvieron a encender (0 triggers deshabilitados). Conteos antes y después cuadran tabla por tabla. Evento `owner_confirmation` `chat:2026-11-28:purge-synthetic-residue`.
 - Regla que queda: en alojado solo datos reales; las pruebas en alojado corren con reversión por centinela.
+
+### L1-01 — Reglas aprendidas: avisar las primeras veces, luego aplicar en silencio (2026-12-04) [DECIDED / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-04 12:07–12:09 CST (🟢, y 🟢 12:13 para subirla): «Ya que empieza a detectar patrones y a proponer reglas, no me importa que la implemente la primera vez. […] Cuando note un patrón y lo implemente, me lo comente. […] La primera 1 o 2 veces, 3 si tú quieres. Y ya después que ya no lo pida, porque ya aprendió cuál es la estructura de Bracewood […] Cuando yo note que algo no es de ahí, entonces obviamente lo voy a corregir y se lo voy a decir.»
+- **Alcance:** el propietario concede una **política general explícita** para reglas aprendidas de patrones. La autoridad nace de esta decisión, no de confianza acumulada por el sistema; B4-D04 se mantiene (el sistema no se concede políticas a sí mismo) y esta política es revocable.
+- **Ciclo de cada regla:** (1) `OBSERVED`: el sistema detecta el patrón (p. ej., Bracewood numera unidades en bloques de 4, A–D). (2) `NOTIFY`: la aplica y avisa en la bandeja (B4-D05): «Hice X porque se parece a Y; corrígeme si está mal». (3) `SILENT`: tras **3 aplicaciones avisadas sin corrección**, la aplica sin avisar; queda en el registro y en un resumen semanal. (4) **Corrección**: vuelve a `NOTIFY` con contador en 0; **2 correcciones** la retiran y pasa a pedir aprobación previa.
+- **«Sin corrección»** cuenta solo un aviso que el propietario vio (reconocido, o incluido en un resumen revisado). El silencio solo no cuenta (B4-D05).
+- **Graduable:** solo acciones reversibles y de bajo riesgo: estructura de identidades bajo sitios inequívocos (B4-D06), clasificación, ruteo de eventos a trabajo/propiedad, etiquetas.
+- **Nunca graduable:** montos, cargos, facturas, pagos, envíos a terceros (correo o mensaje), borrados y cambios a reglas del propietario. Siempre piden confirmación.
+- [PROPOSED] Pendiente de diseño: dónde viven las reglas aprendidas y su estado; cómo se cuenta; formato del aviso y del resumen semanal; prueba que garantice que lo no graduable nunca llega a `SILENT`.
+- Primera política concreta para el [UNKNOWN] del motor de políticas B+ del registro de conflictos.
 
 ### AJ-01 — Candados solo ante ambigüedad real (2026-12-04) [DECIDED — OWNER / VERIFIED — ALOJADO]
 
