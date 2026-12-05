@@ -1,12 +1,13 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-05 12:30 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054, aplicado), E1 (055, PR #91, **sin aplicar en alojado**) y L1-01 (PR #88, solo decisión). La cadena 001–055 construye en base limpia (CI PG17 verde). Siguiente: aplicar 055 y luego **F4, el conector propio de Beta 4**, en una instancia nueva.
+**Actualizado 2026-12-05 12:40 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054) y E1 (055), **los dos aplicados en alojado**, y L1-01 (PR #88, solo decisión). La cadena 001–055 construye en base limpia (CI PG17 verde). Siguiente: **F4, el conector propio de Beta 4**.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
 - [VERIFIED — ALOJADO] **AJ-01 (054):** candados solo ante ambigüedad real. Eventos de contexto se cierran por criterio del agente (DONE); `identity.register_clear` crea identidades sin propuesta cuando `identity.similar_entities` no encuentra nada parecido. AJ1 PASS en alojado.
+- [VERIFIED — ALOJADO] **E1 (055) aplicado** 2026-12-05 12:35 CST con 🟢 del propietario en chat; `tests/e1` PASS en alojado con reversión y cero residuos. [Evidencia](evidence/2026-12-05-e1-hosted.md).
 - [VERIFIED — LOCAL PG16; CI PG17 en el PR] **E1 (055):** revisión con trabajo/visita/ítems sobre un evento DONE → error 22023 con la salida; recibos dicen `WAITING_IDENTITY` / `IDENTITY_REJECTED` en vez de `RECORDED`; `event_attention` lista de inmediato una identidad rechazada. `tests/e1` falla sin 055 (`E1 FAIL: revision on a DONE event accepted and ignored`). Local: cadena limpia 226 PASS, regresión por etapas 252 PASS, 0 errores. Paridad previa: las 7 funciones tocadas eran idénticas (md5) entre alojado y una base limpia de `sql/`. Ver DECISIONS E1-01.
 - [VERIFIED — ALOJADO] Datos reales del 2026-12-04 (W6): ventanas de Armando en 413 Candlelight DONE con 3 visitas (30 nov, 1 y 2 dic); sitio 413 Armstrong Street (casa de Armando) y unidad 1 aceptados por el propietario; trabajos aparte DONE: reparación de la mini excavadora (visita 29 nov, ~medio día) y alternador usado vendido como material (pendiente `set_alternator_price`); propuesta de equipo del alternador rechazada por el propietario.
 - [VERIFIED] El conector MCP `SPM` (bootstrap `user-mcp-v2`) apunta a **Beta 3**, no a Beta 4: su identidad de dueño solo existe en `system_b2.user_mcp_access_v1` de Beta 3; por eso muestra Work congelado y `query_work` no enruta. Trabajar Beta 4 por Supabase hasta que se apunte el conector.
@@ -48,7 +49,6 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 - **60 eventos en `WAITING_INTERPRETATION` de días anteriores** sin interpretación ni nota de contexto (muchos usados por otros dominios vía `event_uses`; `event_attention` marca 7). Revisarlos uno por uno y aplicar o cerrar como contexto.
 - [VERIFIED — LOCAL PG16] **054 (AJ-01) no construía en una base limpia**: `create extension pg_trgm with schema extensions` falla fuera de Supabase. Se agregó `create schema if not exists extensions;` (en alojado no cambia nada). W7 ajustado a AJ-01: cerrar como contexto un evento DONE es `DUPLICATE` desde 054 y error 22023 antes; la prueba acepta las dos etapas. `tests/aj1` lee el grafo real y no entra al CI (NO VERIFICADO en CI).
-- **E1 sin aplicar:** autorizado por el propietario; falta aplicar 055 en alojado y correr `tests/e1` con reversión [NO VERIFICADO en alojado].
 - [VERIFIED — ALOJADO] **Puente de sueño de punta a punta (manual), 2026-12-05:** el agente lee Health Connect desde la app de Claude en el teléfono (`SleepSessionRecord`) y escribe con `health.log_sleep(..., 'HEALTH_CONNECT', ...)`; 10 registros del 28 nov al 5 dic, un evento `health_connect` por registro. Defectos que el propietario dejó para el diseño de Health: `sleep_summary` cuenta cada bloque (siestas, fragmentos) como noche y su `min` es tiempo en cama, no tiempo dormido.
 - **Precios de Armando sin decidir:** ventanas (3 días), reparación de la excavadora y alternador; el propietario aún no acuerda el pago.
 - 5 revisiones reales antiguas con `NO_DOMAIN_EFFECT` (DECISIONS E1-01): trabajos y visitas existen; comparación campo por campo NO VERIFICADA.
@@ -65,7 +65,6 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **E1 (055), primero:** fusionado en `main` (PR #91). El propietario autorizó aplicarlo (🟢 2026-12-05 12:25 CST), pero la aplicación desde la sesión de claude.ai la bloqueó un control de permisos: **sin aplicar en alojado**. Aplicar `sql/055_no_silent_event_loss.sql` (nombre `canonical_055_no_silent_event_loss`), correr `tests/e1/no_silent_loss_smoke.sql` con reversión y dejar evidencia.
 0. **F4 — Conector propio de Beta 4 (PRIORIDAD, decidido por el propietario 2026-12-04 12:22–12:25 CST).** Hoy el conector «SPM» de claude.ai apunta a Beta 3 (función `ariel-os-user-mcp` del proyecto `tfxgsndeaebctdatueox`); Beta 4 no tiene función propia y los agentes entran con el conector de Supabase + SQL, saltándose `public.ariel_os_probe()` → `foundation.bootstrap()` y los contratos. Decisión: **un solo conector**: SPM pasa a Beta 4 y Beta 3 queda *superseded*, solo consulta hasta la migración de datos. Plan:
    - Función puerta delgada en `lgobfwjdtdnbwcarnlil` (referencia: el `index.ts` de Beta 3, ~100 líneas, MCP streamable HTTP, llave privada de 64 hex en `access_key`, límite 64 KB). Herramientas sobre funciones existentes: `bootstrap` (probe + bootstrap), `index(domain)`, `rules`, `contract(area)`, `browse(area, filtros)`, `about(entity)` y captura de eventos del propietario; escrituras de dominio solo por funciones con contrato, nunca SQL libre.
    - Llave: tabla/RPC con hash de la llave (no en Git), revocable; migración + prueba en `tests/f4/`; RLS (P5-01).
