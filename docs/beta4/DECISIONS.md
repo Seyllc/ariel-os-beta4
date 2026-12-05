@@ -744,3 +744,11 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - **Nunca graduable:** montos, cargos, facturas, pagos, envíos a terceros (correo o mensaje), borrados y cambios a reglas del propietario. Siempre piden confirmación.
 - [PROPOSED] Pendiente de diseño: dónde viven las reglas aprendidas y su estado; cómo se cuenta; formato del aviso y del resumen semanal; prueba que garantice que lo no graduable nunca llega a `SILENT`.
 - Primera política concreta para el [UNKNOWN] del motor de políticas B+ del registro de conflictos.
+
+### AJ-01 — Candados solo ante ambigüedad real (2026-12-04) [DECIDED — OWNER / VERIFIED — ALOJADO]
+
+- [DECIDED — OWNER] 2026-12-04 21:21–21:25 CST: el diseño es demasiado de reglas («¿dónde está la parte inteligente?»). Los candados van solo donde hay ambigüedad o ambivalencia; con datos claros (número, calle, unidad, ticket) el agente crea propiedad, inquilino y trabajo sin preguntar y avisa en una línea. «Esa precisamente es la dinámica más correcta: un trabajo conjunto, no candados aquí y asegurándose allá.» Las inferencias obvias (p. ej. horas de visita) tampoco requieren confirmación. Regla global `ambiguity_locks` v1.
+- Cambia la decisión previa «el agente confirma toda identidad nueva». Es la «regla previamente autorizada» de creación autónoma que prevé AGENTS.md: alcance = sitio, unidad, equipo y partes cuando `identity.similar_entities` no encuentra nada parecido; cada alta queda en `identity.agent_registration`.
+- Un evento de contexto se cierra por criterio del agente: una interpretación de Work sin nada que aplicar, o `foundation.close_as_context` (036), ahora lo deja en DONE en lugar de dejarlo en espera con nota. `close_many_as_context` cierra varios de una vez.
+- [VERIFIED — ALOJADO] `sql/054_agent_judgment.sql` (aplicado como tres migraciones el 2026-12-05). AJ1 PASS: «610 Bracewood» y «218 Teasly» marcan ambigüedad; «700 Bracewood Circle» no (otro número es otra propiedad). Los 26 eventos del 2026-12-04 y los 12 ya anotados CONTEXT_ONLY quedaron DONE.
+- NO VERIFICADO: prueba en PG17 aislado (CI) con datos sintéticos de `register_clear`.
