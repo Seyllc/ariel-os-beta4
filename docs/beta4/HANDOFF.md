@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-05 (America/Chicago) por Claude Opus 5.5.** Rama `claude/e1-055`: E1 renumerado de 054 a 055 (chocaba con AJ-01, ya en `main` como 054) y la cadena 001–055 vuelve a construir en una base limpia. **E1 sin aplicar en alojado**: espera revisión del PR y autorización del propietario. Siguiente: L1-01 (PR #88) y conector F4 (PR #89).
+**Actualizado 2026-12-05 12:30 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054, aplicado), E1 (055, PR #91, **sin aplicar en alojado**) y L1-01 (PR #88, solo decisión). La cadena 001–055 construye en base limpia (CI PG17 verde). Siguiente: aplicar 055 y luego **F4, el conector propio de Beta 4**, en una instancia nueva.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
@@ -48,7 +48,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 - **60 eventos en `WAITING_INTERPRETATION` de días anteriores** sin interpretación ni nota de contexto (muchos usados por otros dominios vía `event_uses`; `event_attention` marca 7). Revisarlos uno por uno y aplicar o cerrar como contexto.
 - [VERIFIED — LOCAL PG16] **054 (AJ-01) no construía en una base limpia**: `create extension pg_trgm with schema extensions` falla fuera de Supabase. Se agregó `create schema if not exists extensions;` (en alojado no cambia nada). W7 ajustado a AJ-01: cerrar como contexto un evento DONE es `DUPLICATE` desde 054 y error 22023 antes; la prueba acepta las dos etapas. `tests/aj1` lee el grafo real y no entra al CI (NO VERIFICADO en CI).
-- **E1 sin aplicar:** falta revisión del PR, autorización del propietario, aplicar 055 en alojado y correr `tests/e1` en alojado con reversión [NO VERIFICADO en alojado].
+- **E1 sin aplicar:** autorizado por el propietario; falta aplicar 055 en alojado y correr `tests/e1` con reversión [NO VERIFICADO en alojado].
+- [VERIFIED — ALOJADO] **Puente de sueño de punta a punta (manual), 2026-12-05:** el agente lee Health Connect desde la app de Claude en el teléfono (`SleepSessionRecord`) y escribe con `health.log_sleep(..., 'HEALTH_CONNECT', ...)`; 10 registros del 28 nov al 5 dic, un evento `health_connect` por registro. Defectos que el propietario dejó para el diseño de Health: `sleep_summary` cuenta cada bloque (siestas, fragmentos) como noche y su `min` es tiempo en cama, no tiempo dormido.
 - **Precios de Armando sin decidir:** ventanas (3 días), reparación de la excavadora y alternador; el propietario aún no acuerda el pago.
 - 5 revisiones reales antiguas con `NO_DOMAIN_EFFECT` (DECISIONS E1-01): trabajos y visitas existen; comparación campo por campo NO VERIFICADA.
 
@@ -64,9 +65,16 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **E1:** revisar el PR de `claude/e1-no-silent-event-loss`; con autorización, aplicar `sql/054` en alojado, correr `tests/e1/no_silent_loss_smoke.sql` con reversión y dejar evidencia. Luego seguir con T2 y P2.
+0. **E1 (055), primero:** fusionado en `main` (PR #91). El propietario autorizó aplicarlo (🟢 2026-12-05 12:25 CST), pero la aplicación desde la sesión de claude.ai la bloqueó un control de permisos: **sin aplicar en alojado**. Aplicar `sql/055_no_silent_event_loss.sql` (nombre `canonical_055_no_silent_event_loss`), correr `tests/e1/no_silent_loss_smoke.sql` con reversión y dejar evidencia.
+0. **F4 — Conector propio de Beta 4 (PRIORIDAD, decidido por el propietario 2026-12-04 12:22–12:25 CST).** Hoy el conector «SPM» de claude.ai apunta a Beta 3 (función `ariel-os-user-mcp` del proyecto `tfxgsndeaebctdatueox`); Beta 4 no tiene función propia y los agentes entran con el conector de Supabase + SQL, saltándose `public.ariel_os_probe()` → `foundation.bootstrap()` y los contratos. Decisión: **un solo conector**: SPM pasa a Beta 4 y Beta 3 queda *superseded*, solo consulta hasta la migración de datos. Plan:
+   - Función puerta delgada en `lgobfwjdtdnbwcarnlil` (referencia: el `index.ts` de Beta 3, ~100 líneas, MCP streamable HTTP, llave privada de 64 hex en `access_key`, límite 64 KB). Herramientas sobre funciones existentes: `bootstrap` (probe + bootstrap), `index(domain)`, `rules`, `contract(area)`, `browse(area, filtros)`, `about(entity)` y captura de eventos del propietario; escrituras de dominio solo por funciones con contrato, nunca SQL libre.
+   - Llave: tabla/RPC con hash de la llave (no en Git), revocable; migración + prueba en `tests/f4/`; RLS (P5-01).
+   - Desplegar en alojado **solo con 🟢 explícito del propietario**; generar la llave y darle la URL. El propietario edita el conector SPM en claude.ai y pega la URL nueva (no lo hace el agente).
+   - Hacerlo en una **instancia limpia** (Claude Code o sesión nueva) por contexto; Codex no disponible por ahora.
+   - Al terminar: actualizar la memoria del propietario y el índice para que «carga beta 4» use el conector; no modificar Beta 3.
+0. **L1-01 — Reglas aprendidas** (decisión en `main`, PR #88): diseño físico pendiente (dónde viven, contador, aviso y resumen semanal, prueba de que lo no graduable nunca llega a `SILENT`). Depende de F4 para que cualquier agente lo reciba desde la base.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
-0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (Health Connect devolvió 0 sesiones). Sin SQL todavía.
+0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (resuelto 2026-12-05: Health Connect sí devuelve sesiones con fases). Sin SQL todavía.
 
 1. Confirmar con hora y duración las visitas tentativas cuando el propietario las dé (610A domingo 29 ~10:00, 413 Candlelight y 815C lunes 30): el mismo evento de calendario pasa a tener hora.
 2. **Therapy T2** (intervención + aplicación con momento de conciencia `DESPUES`/`DURANTE`/`ANTES`), antes de escribir SQL:
