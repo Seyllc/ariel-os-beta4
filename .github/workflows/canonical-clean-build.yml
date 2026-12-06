@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..057 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + P5 + invoice tools
+    name: Fresh PG17 | apply 001..058 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + F42 + P5 + invoice tools
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -34,13 +34,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..057, no gaps, from a blank database
+      - name: Canonical migration chain 001..058, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "57" ]] || { echo "Expected 57 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "58" ]] || { echo "Expected 58 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -97,6 +97,7 @@ jobs:
               -f tests/e1/no_silent_loss_smoke.sql \
               -f tests/connector/connector_smoke.sql \
               -f tests/connector/names_smoke.sql \
+              -f tests/connector/capture_next_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -140,6 +141,7 @@ jobs:
           grep -F "E1 PASS" test-artifacts/*.log
           grep -F "F4 CONNECTOR PASS" test-artifacts/*.log
           grep -F "F4.1 CONNECTOR NAMES PASS" test-artifacts/*.log
+          grep -F "F4.2 CAPTURE NEXT PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - uses: actions/setup-python@v5
@@ -167,7 +169,7 @@ jobs:
           if-no-files-found: warn
 
   staged-regression:
-    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..057 at its stage
+    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..058 at its stage
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -302,6 +304,8 @@ jobs:
               -f tests/connector/connector_smoke.sql \
               -f sql/057_f4_1_connector_names.sql \
               -f tests/connector/names_smoke.sql \
+              -f sql/058_f4_2_capture_next.sql \
+              -f tests/connector/capture_next_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -345,6 +349,7 @@ jobs:
           grep -F "E1 PASS" test-artifacts/*.log
           grep -F "F4 CONNECTOR PASS" test-artifacts/*.log
           grep -F "F4.1 CONNECTOR NAMES PASS" test-artifacts/*.log
+          grep -F "F4.2 CAPTURE NEXT PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence

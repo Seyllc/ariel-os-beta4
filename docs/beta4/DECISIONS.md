@@ -791,3 +791,11 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - Guarda permanente en CI: todo nombre de argumento que escribe un contrato debe resolverse a un parámetro real de esa función (F41 DRIFT).
 - [VERIFIED — LOCAL PG16] Cadena limpia 239 PASS, regresión por etapas 265 PASS, 0 errores.
 - NO VERIFICADO: CI PG17 (en el PR); aplicación en alojado.
+
+### F4-03 — Una captura dice qué falta en el mismo turno (2026-12-05) [DECIDED — OWNER / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-05 19:50 y 22:43 CST: 🟢 al punto 2, que lo que se captura de Therapy, Personal o Health no se quede en «capturado».
+- Evidencia (alojado): ChatGPT capturó 7 eventos por el conector; los 2 de trabajo se interpretaron y quedaron APPLIED, los 5 personales quedaron en `WAITING_INTERPRETATION`. El agente recibió «ok» y se detuvo.
+- [PROPOSED] `sql/058_f4_2_capture_next.sql` + `tests/connector/capture_next_smoke.sql`: cuando el conector confirma una captura que todavía no usa nadie, la respuesta trae `next`: termínala en este turno con ese event_id (work → `submit_interpretation`; therapy, health o personal → `index`, `contract` y escribir ahí; nada que registrar → `close_as_context`). No cambia ninguna regla de texto: las CORE están en su tope (6 reglas, 650 caracteres) y el fallo ocurre justo después de capturar.
+- [VERIFIED — LOCAL PG16] Cadena limpia 242 PASS, regresión por etapas 265→268 PASS, 0 errores.
+- NO VERIFICADO: CI PG17 (en el PR); aplicación en alojado; los 5 eventos de ChatGPT del 2026-12-05 siguen esperando interpretación (en Modo Terapeuta con el propietario).
