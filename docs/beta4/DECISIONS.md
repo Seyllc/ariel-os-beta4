@@ -800,3 +800,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [VERIFIED — LOCAL PG16] Cadena limpia 242 PASS, regresión por etapas 268 PASS, 0 errores.
 - [VERIFIED — ALOJADO] 2026-12-05 22:55 CST: CI PG17 verde (#98), 058 aplicado, F42 PASS con reversión ([evidencia](evidence/2026-12-05-f4-2-hosted.md)).
 - NO VERIFICADO: efecto en uso real; los 5 eventos de ChatGPT del 2026-12-05 siguen esperando interpretación (en Modo Terapeuta con el propietario).
+
+### W11-01 — Limpieza de Work y escritura que se perdía (2026-12-02) [DECIDED / PROPOSED]
+
+- [VERIFIED] Diagnóstico corregido por el propio agente: los pendientes **sí** están ligados al trabajo por derivación (W3-01); no se agrega `job_id`. Lo que fallaba: (a) un equipo sin registrar retiene todo el evento y la propuesta no se veía; (b) mismo ticket con otro `system` abre otro trabajo; (c) pendientes viejos sin trabajo.
+- [DECIDED — OWNER] Tickets de ClearRiver con `system='clearriver'`; Buildium es su software, no una entidad (regla `work/clearriver_ticket_system`). Los trabajos 1784679 y 1753598 quedaron como `buildium` antes de la regla y no se reescriben (inmutables).
+- [DECIDED — OWNER] Facturar solo cuando se hizo la reparación; si la hace otra persona, se cierra y se factura lo trabajado (`work/invoice_after_repair`).
+- [DECIDED — OWNER] Todo lo dicho de un trabajo se captura como evento en el mismo turno, aunque no genere horas ni cargos (`work/capture_every_work_statement`). El propietario ajusta cuánto se escribe apretando o aflojando contratos y reglas según dónde se atore el pipeline.
+- [PROPOSED] W11: no abrir pendientes mientras el evento espera identidad (o deduplicar por trabajo + clave) y mostrar propuestas abiertas al cargar Work. Mismo número de ticket + misma unidad con otro `system` → incidente, no trabajo nuevo.
+- Rescatado 2026-12-05 del PR #86 (quedó sin fusionar por conflictos con HANDOFF).
