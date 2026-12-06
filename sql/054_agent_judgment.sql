@@ -15,9 +15,12 @@
 --    Every autonomous registration is logged in identity.agent_registration.
 --    This is the "regla previamente autorizada" of AGENTS.md for autonomous creation.
 --
--- Hosted: applied 2026-12-05 as three migrations
---   agent_judgment_context_close_and_clear_identity, similar_entities_number_aware,
---   context_close_reconcile. This file is their consolidated final state.
+-- Hosted: applied 2026-12-05 as three migrations, renamed 2026-12-06 in the hosted history:
+--   canonical_054_agent_judgment_part1_context_close_and_clear_identity,
+--   canonical_054_agent_judgment_part2_similar_entities_number_aware,
+--   canonical_054_agent_judgment_part3_context_close_reconcile.
+-- This file is their consolidated final state (same live schema; see
+-- docs/beta4/evidence/2026-12-06-hosted-history-reconcile.md).
 
 -- 1. process_event: summary-only Work interpretation closes ---------------------
 do $mig$
