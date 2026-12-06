@@ -801,6 +801,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [VERIFIED — ALOJADO] 2026-12-05 22:55 CST: CI PG17 verde (#98), 058 aplicado, F42 PASS con reversión ([evidencia](evidence/2026-12-05-f4-2-hosted.md)).
 - NO VERIFICADO: efecto en uso real; los 5 eventos de ChatGPT del 2026-12-05 siguen esperando interpretación (en Modo Terapeuta con el propietario).
 
+### PAR-01 — El historial alojado sigue a `sql/` (2026-12-06) [DECIDED — OWNER]
+
+- [DECIDED — OWNER] 2026-12-05 23:16 y 23:25 CST: conciliar el historial alojado con el repo y dejar la regla en el repo, no solo en el HANDOFF.
+- Regla en `AGENTS.md` («Migraciones en Supabase alojado»): nombre `canonical_NNN_` del archivo, mismo texto, partes con el mismo número y la huella `tools/parity/schema_fingerprint.sql` antes y después de aplicar.
+- [VERIFIED — ALOJADO + LOCAL PG16] Conciliación hecha ([evidencia](evidence/2026-12-06-hosted-history-reconcile.md)).
+- NO VERIFICADO en automático: el CI no puede leer el alojado; la huella del lado alojado la corre el agente que aplica.
+
 ### W11-01 — Limpieza de Work y escritura que se perdía (2026-12-02) [DECIDED / PROPOSED]
 
 - [VERIFIED] Diagnóstico corregido por el propio agente: los pendientes **sí** están ligados al trabajo por derivación (W3-01); no se agrega `job_id`. Lo que fallaba: (a) un equipo sin registrar retiene todo el evento y la propuesta no se veía; (b) mismo ticket con otro `system` abre otro trabajo; (c) pendientes viejos sin trabajo.

@@ -60,6 +60,13 @@ Leer siempre `docs/beta4/CORE.md`, `docs/beta4/DECISIONS.md` y `docs/beta4/FUNCT
 - Si hay un conflicto entre CORE, decisiones o fuentes, detener la operación afectada, registrar la contradicción y solicitar resolución; no promover el criterio del agente a decisión aprobada.
 - La rotación Codex/Claude/ChatGPT retoma desde la misma referencia Git y el último HANDOFF verificado. No continuar a otro tramo sin instrucción explícita.
 
+## Migraciones en Supabase alojado (regla PAR-01)
+
+- `sql/NNN_*.sql` es la fuente. Toda migración se aplica en alojado con el nombre `canonical_NNN_<nombre del archivo>` y el mismo texto del archivo. Nunca aplicar en alojado SQL que no esté antes en `sql/` (en la rama de trabajo).
+- Si un cambio en alojado tuvo que hacerse en varias partes, cada parte lleva el mismo número: `canonical_NNN_<nombre>_partN_<qué hace>`, y el archivo de `sql/` guarda el estado final consolidado y lo dice en su encabezado.
+- Antes y después de aplicar, correr `tools/parity/schema_fingerprint.sql` en alojado y en una base limpia construida con `sql/`. `F_code`, `C`, `V`, `T`, `K`, `I` y `CONTRACTS` deben coincidir; si no, detenerse y registrar la diferencia en HANDOFF antes de seguir.
+- No renombrar ni borrar filas de `supabase_migrations.schema_migrations` sin autorización del propietario.
+
 ## Calidad
 
 Preferir contratos tipados y límites de autoridad claros. Evitar overengineering, reutilizar semántica validada pero no copiar parches. Ninguna arista sustituye claves foráneas estructurales. Proyecciones descartables; datos canónicos pertenecen al módulo productor. Ejecutar pruebas de conformidad en entornos aislados. Documentar conflictos en `DECISIONS.md`.
