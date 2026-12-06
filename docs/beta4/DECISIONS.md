@@ -790,7 +790,7 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - `read` sobre una función responde con la pista «usa call».
   - Guarda permanente en CI: todo nombre de argumento que escribe un contrato debe resolverse a un parámetro real de esa función (F41 DRIFT).
 - [VERIFIED — LOCAL PG16] Cadena limpia 239 PASS, regresión por etapas 265 PASS, 0 errores.
-- NO VERIFICADO: CI PG17 (en el PR); aplicación en alojado.
+- [VERIFIED — ALOJADO] 2026-12-05 22:45 CST: CI PG17 verde (#96), 057 aplicado, F41 PASS con reversión ([evidencia](evidence/2026-12-05-f4-1-hosted.md)).
 
 ### F4-03 — Una captura dice qué falta en el mismo turno (2026-12-05) [DECIDED — OWNER / PROPOSED]
 
