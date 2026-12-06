@@ -778,3 +778,16 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [VERIFIED — LOCAL PG16] Cadena limpia 233 PASS, regresión por etapas 259 PASS, 0 errores. MCP de punta a punta contra la base local (PostgREST simulado): `initialize`, `tools/list`, captura con agente del servidor, `read`, rechazo de llave inválida y de función sin contrato. `deno check` limpio.
 - [VERIFIED — ALOJADO] 2026-12-05, con 🟢 del propietario (15:13 CST): CI PG17 verde (#94), 056 aplicado, F4C PASS con reversión, función desplegada y respondiendo, llave `claude` emitida ([evidencia](evidence/2026-12-05-f4-hosted.md)).
 - NO VERIFICADO: conexión real desde claude.ai.
+
+### F4-02 — El conector acepta los nombres que usan los contratos (2026-12-05) [DECIDED — OWNER / PROPOSED]
+
+- [DECIDED — OWNER] 2026-12-05 19:50 CST: 🟢 a pulir el conector con los datos del primer día de uso real.
+- Evidencia (alojado, `foundation.connector_call`, primer día): 124 llamadas de Claude y ChatGPT, 20 fallidas. Causas: (1) los contratos escriben argumentos abreviados (`invoice, line, event`) y las funciones esperan `p_invoice_id`, `p_line_no`, `p_source_event_id` → 42883; (2) funciones de uso diario que ningún contrato nombra (`set_invoice_recipients`, `close_many_as_context`, `pending_board`…) → 42501; (3) `read` usado sobre una función.
+- [PROPOSED] `sql/057_f4_1_connector_names.sql` + `tests/connector/names_smoke.sql`:
+  - `foundation.connector_arg` resuelve el nombre abreviado: exacto; `p_<k>`; `p_<k>_id`; `p_<k>_label`; `p_<k>_no`; palabras de evento (`event`, `owner_event`…) y de agente (`agent`…); por último, el único parámetro que termina en `_<k>`. Si dos claves caen en el mismo parámetro, se rechaza; no se adivina.
+  - No se reescriben los contratos (presupuesto R2 de 2,500 caracteres y se volverían a desfasar). La acción `contract` devuelve además las firmas exactas, generadas en vivo.
+  - `foundation.connector_extra`: lista corta y explícita, cada una con su motivo, de funciones que ningún contrato nombra y los agentes necesitan. Todo lo demás sigue cerrado.
+  - `read` sobre una función responde con la pista «usa call».
+  - Guarda permanente en CI: todo nombre de argumento que escribe un contrato debe resolverse a un parámetro real de esa función (F41 DRIFT).
+- [VERIFIED — LOCAL PG16] Cadena limpia 239 PASS, regresión por etapas 265 PASS, 0 errores.
+- NO VERIFICADO: CI PG17 (en el PR); aplicación en alojado.
