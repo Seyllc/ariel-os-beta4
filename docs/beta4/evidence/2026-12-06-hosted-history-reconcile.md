@@ -48,4 +48,7 @@ Después: 60 filas, 0 sin prefijo `canonical_NNN_`. Cada número `NNN` correspon
 
 ## 5. Regla para lo que sigue
 
+Vigente como regla del repo en `AGENTS.md` (PAR-01). Resumen:
+
+
 Cada migración nueva se aplica en alojado con el nombre `canonical_NNN_<nombre del archivo>` y el mismo texto de `sql/NNN_*.sql`. Antes y después de aplicar, correr la huella en los dos lados: `F_code`, `C`, `V`, `T`, `K`, `I` y `CONTRACTS` deben coincidir.
