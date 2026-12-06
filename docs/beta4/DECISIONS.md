@@ -776,4 +776,5 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - **Identidad del agente la pone el servidor:** `capture_event_internal` recibe siempre el `agent_id` de la llave, aunque el agente mande otro.
   - **Errores como datos:** `{status:error, sqlstate, message, hint}`; la llamada fallida se revierte sola. Cada llamada se registra (`foundation.connector_call`: acción, función, ok, sqlstate), nunca sus argumentos.
 - [VERIFIED — LOCAL PG16] Cadena limpia 233 PASS, regresión por etapas 259 PASS, 0 errores. MCP de punta a punta contra la base local (PostgREST simulado): `initialize`, `tools/list`, captura con agente del servidor, `read`, rechazo de llave inválida y de función sin contrato. `deno check` limpio.
-- NO VERIFICADO: CI PG17 (en el PR); despliegue en alojado y conexión real desde claude.ai (requiere 🟢 del propietario).
+- [VERIFIED — ALOJADO] 2026-12-05, con 🟢 del propietario (15:13 CST): CI PG17 verde (#94), 056 aplicado, F4C PASS con reversión, función desplegada y respondiendo, llave `claude` emitida ([evidencia](evidence/2026-12-05-f4-hosted.md)).
+- NO VERIFICADO: conexión real desde claude.ai.
