@@ -52,6 +52,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
+- **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`. [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
+- **Ver qué se escribe:** las capturas de materiales quedaron solo como texto (no `RESOURCE`) y no hay vista de lista de compras; el propietario la quiere diseñar (lista general, liga opcional al trabajo). [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
+
 - **60 eventos en `WAITING_INTERPRETATION` de días anteriores** sin interpretación ni nota de contexto (muchos usados por otros dominios vía `event_uses`; `event_attention` marca 7). Revisarlos uno por uno y aplicar o cerrar como contexto.
 - [VERIFIED — LOCAL PG16] **054 (AJ-01) no construía en una base limpia**: `create extension pg_trgm with schema extensions` falla fuera de Supabase. Se agregó `create schema if not exists extensions;` (en alojado no cambia nada). W7 ajustado a AJ-01: cerrar como contexto un evento DONE es `DUPLICATE` desde 054 y error 22023 antes; la prueba acepta las dos etapas. `tests/aj1` lee el grafo real y no entra al CI (NO VERIFICADO en CI).
 - [VERIFIED — ALOJADO] **Puente de sueño de punta a punta (manual), 2026-12-05:** el agente lee Health Connect desde la app de Claude en el teléfono (`SleepSessionRecord`) y escribe con `health.log_sleep(..., 'HEALTH_CONNECT', ...)`; 10 registros del 28 nov al 5 dic, un evento `health_connect` por registro. Defectos que el propietario dejó para el diseño de Health: `sleep_summary` cuenta cada bloque (siestas, fragmentos) como noche y su `min` es tiempo en cama, no tiempo dormido.
