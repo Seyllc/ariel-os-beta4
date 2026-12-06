@@ -13,7 +13,9 @@ Un solo conector MCP para todos los agentes. Decisión: DECISIONS F4-01.
 
 ## Herramientas
 
-`bootstrap` → `index(domain)` → `contract(area)` antes de escribir → `call(fn, args)` para escribir o consultar funciones que nombra un contrato. `browse`, `about`, `read` y `rules` para leer. Sin SQL libre.
+`bootstrap` → `index(domain)` → `contract(area)` antes de escribir (incluye las firmas exactas) → `call(fn, args)` para escribir o consultar funciones que nombra un contrato, con los nombres del contrato o los exactos. `browse`, `about`, `read` (solo vistas y tablas) y `rules` para leer. Sin SQL libre.
+
+Funciones que ningún contrato nombra pero se usan a diario: `foundation.connector_extra` (cada una con su motivo). Agregar una es una fila, con decisión registrada.
 
 ## Puesta en marcha (solo con 🟢 del propietario)
 
