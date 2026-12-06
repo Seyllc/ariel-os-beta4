@@ -6,6 +6,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — LOCAL PG16] **F4.2 (058), rama `feat/f4-2-capture-next`:** la respuesta de una captura trae `next` con el paso que falta en el mismo turno. Local 242 / 268 PASS. **Sin aplicar.** DECISIONS F4-03.
 - [VERIFIED — ALOJADO] **F4.1 (057) aplicado** 2026-12-05 con 🟢 del propietario: el conector resuelve los nombres abreviados de los contratos, `contract` devuelve firmas exactas, lista `connector_extra` y guarda de desfase en CI. F41 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-1-hosted.md). DECISIONS F4-02.
 - [VERIFIED — ALOJADO] **Multiagente en uso real (2026-12-05):** llaves `claude` y `chatgpt`. ChatGPT entra por SQL con el conector de Supabase y la misma entrada `public.ariel_os_connector` (instrucciones personalizadas, ~1,200 caracteres). Primer día: 124 llamadas, 20 fallidas (origen de F4.1); 2 capturas de trabajo de ChatGPT aplicadas (Teasley: abanico del baño, boiler); 5 capturas personales de ChatGPT quedaron en `WAITING_INTERPRETATION`.
 - [VERIFIED — ALOJADO] **F4 (056) aplicado** 2026-12-05 con 🟢 del propietario; F4C PASS en alojado con reversión, cero residuos; función `ariel-os-beta4-mcp` desplegada y respondiendo (`initialize`, `bootstrap`); llave `claude` emitida (no está en Git). [Evidencia](evidence/2026-12-05-f4-hosted.md).
