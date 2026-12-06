@@ -6,7 +6,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 1. Qué quedó hecho y verificado
 
-- [VERIFIED — LOCAL PG16] **F4.2 (058), rama `feat/f4-2-capture-next`:** la respuesta de una captura trae `next` con el paso que falta en el mismo turno. Local 242 / 268 PASS. **Sin aplicar.** DECISIONS F4-03.
+- [VERIFIED — ALOJADO] **F4.2 (058) aplicado** 2026-12-05 con 🟢 del propietario: la respuesta de una captura todavía sin usar trae `next` con el paso que falta en el mismo turno. F42 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-2-hosted.md). DECISIONS F4-03.
 - [VERIFIED — ALOJADO] **F4.1 (057) aplicado** 2026-12-05 con 🟢 del propietario: el conector resuelve los nombres abreviados de los contratos, `contract` devuelve firmas exactas, lista `connector_extra` y guarda de desfase en CI. F41 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-1-hosted.md). DECISIONS F4-02.
 - [VERIFIED — ALOJADO] **Multiagente en uso real (2026-12-05):** llaves `claude` y `chatgpt`. ChatGPT entra por SQL con el conector de Supabase y la misma entrada `public.ariel_os_connector` (instrucciones personalizadas, ~1,200 caracteres). Primer día: 124 llamadas, 20 fallidas (origen de F4.1); 2 capturas de trabajo de ChatGPT aplicadas (Teasley: abanico del baño, boiler); 5 capturas personales de ChatGPT quedaron en `WAITING_INTERPRETATION`.
 - [VERIFIED — ALOJADO] **F4 (056) aplicado** 2026-12-05 con 🟢 del propietario; F4C PASS en alojado con reversión, cero residuos; función `ariel-os-beta4-mcp` desplegada y respondiendo (`initialize`, `bootstrap`); llave `claude` emitida (no está en Git). [Evidencia](evidence/2026-12-05-f4-hosted.md).
@@ -70,7 +70,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-0. **F4 — Cerrar la conexión.** El propietario edita el conector SPM en claude.ai con la URL privada (no está en Git; si se pierde, revocar `d6c7eca0-…` y emitir otra). Probar desde un chat nuevo: `bootstrap` → Beta 4, una lectura y una captura real. Después: actualizar memoria/índice para que «carga beta 4» use el conector; ChatGPT tendría su propia llave (`chatgpt`) cuando el propietario lo pida. Beta 3 no se toca.
+0. **F4 — En uso (Claude y ChatGPT).** Medir en `foundation.connector_call` la tasa de error desde 2026-12-05 22:45 CST (antes de F4.1: 20 de 124) y si las capturas nuevas terminan usadas en el mismo turno (F4.2). Los 5 eventos personales de ChatGPT del 2026-12-05 esperan interpretación con el propietario en Modo Terapeuta; no interpretarlos sin él.
 0. **L1-01 — Reglas aprendidas** (decisión en `main`, PR #88): diseño físico pendiente (dónde viven, contador, aviso y resumen semanal, prueba de que lo no graduable nunca llega a `SILENT`). Depende de F4 para que cualquier agente lo reciba desde la base.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (resuelto 2026-12-05: Health Connect sí devuelve sesiones con fases). Sin SQL todavía.
