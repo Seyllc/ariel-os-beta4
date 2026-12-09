@@ -6,6 +6,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 1. Qué quedó hecho y verificado
 
+- [PROPOSED — RAMA DE TRABAJO, NO ALOJADO] W12 (059): el propietario autorizó preparar la corrección de horas. Contrato alineado con AJ-01; `direct_report` para reportes inequívocos con hora real de mensaje; confirmación estructurada se aplica en una llamada del conector, con recibo de la decisión o error conservando la captura. Prueba `tests/w12/hours_confirmation_smoke.sql` integrada en ambos CI. [VERIFIED — CI PG17] [Run #132](https://github.com/Seyllc/ariel-os-beta4/actions/runs/48211235753), cadena limpia 001–059 y regresión por etapas verdes; baseline 058 reproduce captura YES sin decisión y W12 pasa incluyendo reportes directos de llegada/salida. **Ninguna migración aplicada ni horas históricas modificadas.**
+
 - [VERIFIED — ALOJADO + LOCAL PG16] **Historial alojado conciliado (2026-12-06):** 6 filas de `schema_migrations` renombradas para que cada `canonical_NNN_` corresponda a `sql/NNN_*.sql` (041, 039, 040 y las tres partes de 054); solo metadatos. Esquema vivo igual a una base limpia de `sql/001`–`058` en código de funciones, columnas, vistas, triggers, restricciones, índices y los 17 contratos; 4 funciones difieren solo en comentarios. Huella reutilizable en `tools/parity/schema_fingerprint.sql`; regla PAR-01 en `AGENTS.md`. [Evidencia](evidence/2026-12-06-hosted-history-reconcile.md).
 - [VERIFIED — ALOJADO] **F4.2 (058) aplicado** 2026-12-05 con 🟢 del propietario: la respuesta de una captura todavía sin usar trae `next` con el paso que falta en el mismo turno. F42 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-2-hosted.md). DECISIONS F4-03.
 - [VERIFIED — ALOJADO] **F4.1 (057) aplicado** 2026-12-05 con 🟢 del propietario: el conector resuelve los nombres abreviados de los contratos, `contract` devuelve firmas exactas, lista `connector_extra` y guarda de desfase en CI. F41 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-1-hosted.md). DECISIONS F4-02.
@@ -53,6 +55,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
+- W12: las marcas pendientes históricas requieren recuperar evidencia individual de confirmación; no contar ETA ni aceptar una nota de agente como autorización. No se ha modificado ningún dato real. EDL1 queda fuera de este tramo.
+
 - **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`. [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
 - **Ver qué se escribe:** las capturas de materiales quedaron solo como texto (no `RESOURCE`) y no hay vista de lista de compras; el propietario la quiere diseñar (lista general, liga opcional al trabajo). [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
 
@@ -73,6 +77,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Antigüedad de saldos solo por *Billed To*; `DECISION` con quién decide en texto libre; procedencia `confirmed` sin asignar.
 
 ## 3. Siguiente paso exacto
+
+- W12: CI PG17 limpio y por etapas PASS. Obtener autorización explícita antes de fusionar y aplicar 059 conforme a PAR-01. Pruebas alojadas con reversión y verificación multiagente real antes de declarar cierre. Recuperar confirmaciones históricas verificables después, sin inferir evidencia faltante.
 
 0. **F4 — En uso (Claude y ChatGPT).** Medir en `foundation.connector_call` la tasa de error desde 2026-12-05 22:45 CST (antes de F4.1: 20 de 124) y si las capturas nuevas terminan usadas en el mismo turno (F4.2). Los 5 eventos personales de ChatGPT del 2026-12-05 esperan interpretación con el propietario en Modo Terapeuta; no interpretarlos sin él.
 0. **L1-01 — Reglas aprendidas** (decisión en `main`, PR #88): diseño físico pendiente (dónde viven, contador, aviso y resumen semanal, prueba de que lo no graduable nunca llega a `SILENT`). Depende de F4 para que cualquier agente lo reciba desde la base.

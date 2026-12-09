@@ -816,3 +816,15 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Todo lo dicho de un trabajo se captura como evento en el mismo turno, aunque no genere horas ni cargos (`work/capture_every_work_statement`). El propietario ajusta cuánto se escribe apretando o aflojando contratos y reglas según dónde se atore el pipeline.
 - [PROPOSED] W11: no abrir pendientes mientras el evento espera identidad (o deduplicar por trabajo + clave) y mostrar propuestas abiertas al cargar Work. Mismo número de ticket + misma unidad con otro `system` → incidente, no trabajo nuevo.
 - Rescatado 2026-12-05 del PR #86 (quedó sin fusionar por conflictos con HANDOFF).
+
+
+### W12-01 — Menos fricción y confirmaciones consumadas (2026-12-08 CST) [DECIDED — OWNER / PROPOSED]
+
+- [DECIDED — OWNER] Luz verde en chat a preparar, probar y presentar en rama el arreglo de las primeras dos etapas. AJ-01 ya autoriza inferencias obvias; no autoriza convertir ETA en llegada ni emitir cobros. W5 conserva procedencia y cálculo de tiempo en sitio, no transporte.
+- [VERIFIED — LECTURA] El contrato vivo de `work.hours` todavía exige confirmar toda marca MESSAGE_TIME/INFERRED y muestra ejemplo sintético, pese a W6. `work.time_mark_inbox` contenía estimaciones pendientes, incluida una cuya base reportaba confirmación verbal sin decisión aplicada. El conector 058 devuelve un `next` genérico al capturar, no aplica la confirmación estructurada. Causa exacta de cada caso histórico NO VERIFICADA.
+- [PROPOSED] 059: `direct_report:true` solo para reporte inequívoco de llegada o salida actual y una marca MESSAGE_TIME igual a `event.occurred_at`; requiere base, no reetiqueta STATED, no reemplaza una marca contada diferente. ETA y estimaciones permanecen pendientes. `auto_accepted` conserva autorización independiente de origen. No backfill.
+- [PROPOSED] El conector, para una captura explícita `owner_confirmation` con identificador de marca, aplica YES/NO y devuelve la decisión, permite replay idempotente; UNSURE mantiene pendiente; un fallo devuelve error y conserva la captura. El ejemplo para reales usa `pilot: W6`, no sintético. Aislamiento entre evidencia piloto y sintética.
+- [PROPOSED] Prueba W12 con dos llaves ficticias del conector, reporte directo, ETA, timestamp inválido, confirmación, replay, fallo de marca desconocida, conflicto, UNSURE/NO. CI limpio y regresión por etapas. NO VERIFICADO hasta CI; no aplicarlo a alojado sin autorización y paridad PAR-01.
+- EDL1 y recuperación histórica quedan fuera del cambio automático. La aprobación de una regla aprendida nunca autoriza montos ni facturas.
+
+- [VERIFIED — CI PG17] Primer PR #103, run #131: cadena limpia 001–059, regresión histórica y pruebas de herramientas de factura verdes. [VERIFIED — CI PG17] [Run #132](https://github.com/Seyllc/ariel-os-beta4/actions/runs/48211235753): baseline reproduce el defecto en 058, pruebas W12 verdes tras 059, incluye llegada y salida directa en una misma visita. Ambos trabajos verdes.
