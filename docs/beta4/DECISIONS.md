@@ -827,4 +827,4 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [PROPOSED] Prueba W12 con dos llaves ficticias del conector, reporte directo, ETA, timestamp inválido, confirmación, replay, fallo de marca desconocida, conflicto, UNSURE/NO. CI limpio y regresión por etapas. NO VERIFICADO hasta CI; no aplicarlo a alojado sin autorización y paridad PAR-01.
 - EDL1 y recuperación histórica quedan fuera del cambio automático. La aprobación de una regla aprendida nunca autoriza montos ni facturas.
 
-- [VERIFIED — CI PG17] Primer PR #103, run #131: cadena limpia 001–059, regresión histórica y pruebas de herramientas de factura verdes. Se amplía prueba con reproducción específica sobre 058 y doble reporte directo; requiere nuevo CI.
+- [VERIFIED — CI PG17] Primer PR #103, run #131: cadena limpia 001–059, regresión histórica y pruebas de herramientas de factura verdes. [VERIFIED — CI PG17] [Run #132](https://github.com/Seyllc/ariel-os-beta4/actions/runs/48211235753): baseline reproduce el defecto en 058, pruebas W12 verdes tras 059, incluye llegada y salida directa en una misma visita. Ambos trabajos verdes.
