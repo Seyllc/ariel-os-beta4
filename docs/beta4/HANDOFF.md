@@ -1,12 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-05 (America/Chicago) por Claude Opus 5.5.** `main` incluye AJ-01 (054) y E1 (055), **los dos aplicados en alojado**, y L1-01 (PR #88, solo decisión). **F4 (056, conector propio) aplicado y desplegado** (`ariel-os-beta4-mcp`, llave `claude` emitida). Siguiente: el propietario pega la URL en el conector SPM de claude.ai y se prueba desde un chat nuevo ([CONNECTOR](CONNECTOR.md)).
+**Actualizado 2026-12-08 (America/Chicago) por ChatGPT.** `main` y alojado incluyen 059 (W12); CI PG17 y PAR-01 antes/después PASS. Próximo: validar captura de horas en conversaciones reales de los agentes y revisar confirmaciones históricas con evidencia. EDL1 sigue pendiente de diseño.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
-- [PROPOSED — RAMA DE TRABAJO, NO ALOJADO] W12 (059): el propietario autorizó preparar la corrección de horas. Contrato alineado con AJ-01; `direct_report` para reportes inequívocos con hora real de mensaje; confirmación estructurada se aplica en una llamada del conector, con recibo de la decisión o error conservando la captura. Prueba `tests/w12/hours_confirmation_smoke.sql` integrada en ambos CI. [VERIFIED — CI PG17] [Run #132](https://github.com/Seyllc/ariel-os-beta4/actions/runs/48211235753), cadena limpia 001–059 y regresión por etapas verdes; baseline 058 reproduce captura YES sin decisión y W12 pasa incluyendo reportes directos de llegada/salida. **Ninguna migración aplicada ni horas históricas modificadas.**
+- [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] **W12 (059)** aplicado y fusionado [PR #103](https://github.com/Seyllc/ariel-os-beta4/pull/103). Contrato AJ-01 alineado: reportes directos con procedencia MESSAGE_TIME, ETA pendiente, confirmación estructurada en una llamada con recibo verificable. CI #134 verde, PAR-01 antes/después coincide, W12 PASS alojado con reversión y sin residuos. [Evidencia](evidence/2026-12-08-w12-hosted.md). No se alteraron horas históricas.
 
 - [VERIFIED — ALOJADO + LOCAL PG16] **Historial alojado conciliado (2026-12-06):** 6 filas de `schema_migrations` renombradas para que cada `canonical_NNN_` corresponda a `sql/NNN_*.sql` (041, 039, 040 y las tres partes de 054); solo metadatos. Esquema vivo igual a una base limpia de `sql/001`–`058` en código de funciones, columnas, vistas, triggers, restricciones, índices y los 17 contratos; 4 funciones difieren solo en comentarios. Huella reutilizable en `tools/parity/schema_fingerprint.sql`; regla PAR-01 en `AGENTS.md`. [Evidencia](evidence/2026-12-06-hosted-history-reconcile.md).
 - [VERIFIED — ALOJADO] **F4.2 (058) aplicado** 2026-12-05 con 🟢 del propietario: la respuesta de una captura todavía sin usar trae `next` con el paso que falta en el mismo turno. F42 PASS en alojado con reversión, cero residuos. [Evidencia](evidence/2026-12-05-f4-2-hosted.md). DECISIONS F4-03.
@@ -78,7 +78,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-- W12: CI PG17 limpio y por etapas PASS. Obtener autorización explícita antes de fusionar y aplicar 059 conforme a PAR-01. Pruebas alojadas con reversión y verificación multiagente real antes de declarar cierre. Recuperar confirmaciones históricas verificables después, sin inferir evidencia faltante.
+- W12: código, aplicación y pruebas alojadas PASS. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT; revisar las 10 marcas históricas con evidencia individual (sin backfill por inferencia). EDL1 no iniciado.
 
 0. **F4 — En uso (Claude y ChatGPT).** Medir en `foundation.connector_call` la tasa de error desde 2026-12-05 22:45 CST (antes de F4.1: 20 de 124) y si las capturas nuevas terminan usadas en el mismo turno (F4.2). Los 5 eventos personales de ChatGPT del 2026-12-05 esperan interpretación con el propietario en Modo Terapeuta; no interpretarlos sin él.
 0. **L1-01 — Reglas aprendidas** (decisión en `main`, PR #88): diseño físico pendiente (dónde viven, contador, aviso y resumen semanal, prueba de que lo no graduable nunca llega a `SILENT`). Depende de F4 para que cualquier agente lo reciba desde la base.
