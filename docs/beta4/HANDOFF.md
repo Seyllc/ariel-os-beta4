@@ -1,6 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-09 (America/Chicago) por ChatGPT, conciliación EDL1.1.** 060 (EU1) y 061 (B1) en `main` y alojado; PR #109 fusionado (`1d92ba9`), primer respaldo real en Drive y restauración probada tabla por tabla (evidencia de Claude). EDL1.1: PR #110 fusionado (`aea9d87`), criterios y validación aprobados; PR #111 (persistencia) y #112 (adaptador Work) fusionados. PORT-01 #107 reconciliado y pendiente de integración. PR #113 (062) fusionado, CI verde, alojado pendiente. PR #114 (063) fusionado, CI verde, alojado pendiente. EDL1.4 (064) en rama, validación pendiente.
+**Actualizado 2026-12-09 (America/Chicago) por ChatGPT, EDL1.5.** 060 y 061 en `main` y alojado, respaldo real restaurado por Claude. EDL1.1 #110–112 diseño aprobado; #113–115 (062–064) fusionados y migraciones alojadas con PAR-01 íntegra. EDL1.5 iniciado sin reglas sembradas. PORT-01 #107 pendiente de integración.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
@@ -62,13 +62,13 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - [VERIFIED] **PR #11 cerrado** sin fusionar (3AB, superado por la reconstrucción canónica). No quedan PR viejos abiertos.
 - [VERIFIED] Reglas del dominio Therapy guardadas en alojado (11, scope `therapy`, 2026-11-27 19:53 CST).
 
-- [VERIFIED — GIT + CI PG17 + PARIDAD LIMPIA PG16] 062, PR #113 fusionado (91d9ef0): EDL2 PASS en cadena limpia y por etapas; B1 RESTORE PASS (100 tablas, 3898 filas). Sin despliegue alojado.
-- [VERIFIED — GIT + CI PG17 + PARIDAD LIMPIA PG16] 063, PR #114 fusionado (8e231b5): EDL3 PASS, manifiesto, reserva exclusiva, entrega, W12 parcial/replay/obsolescencia; B1 RESTORE PASS (103 tablas, 3994 filas). Sin despliegue alojado.
-- [PROPOSED — RAMA EDL1.4] 064: evidencia posterior específica del propietario, revisión explícita agrupada atómica, progresión por casos independientes, graduación, suspensión y revocación. Sin verificador multidominio ni reanudación automática de contradicciones; CI pendiente, no alojado.
+- [VERIFIED — GIT + CI PG17 + PARIDAD LIMPIA PG16] 062, PR #113 fusionado (91d9ef0): EDL2 PASS en cadena limpia y por etapas; B1 RESTORE PASS (100 tablas, 3898 filas). Alojado verificado por PAR-01.
+- [VERIFIED — GIT + CI PG17 + PARIDAD LIMPIA PG16] 063, PR #114 fusionado (8e231b5): EDL3 PASS, manifiesto, reserva exclusiva, entrega, W12 parcial/replay/obsolescencia; B1 RESTORE PASS (103 tablas, 3994 filas). Alojado verificado por PAR-01.
+- [VERIFIED — GIT + CI PG17 + PARIDAD ALOJADA PG16] **064 / EDL1.4**, PR #115 fusionado (`e70983f`): evidencia posterior específica, revisión explícita agrupada atómica, progreso por casos independientes, graduación, suspensión y revocación; EDL4 PASS, B1 RESTORE PASS (103 tablas, 4166 filas). 062–064 aplicadas con las siete huellas PAR-01 coincidentes antes/después de cada etapa. Contratos accesibles por el conector real; `find_learning(work)` vacío, sin siembra. [Evidencia y piloto](evidence/2026-12-09-edl1-hosted.md).
 
 ## 2. Qué quedó a medias
 
-- W12: la reconciliación histórica se realizó; no usar una nota de agente como autorización automática. Falta validar nuevas capturas directas y confirmaciones desde Claude, y verificación independiente de precisión de la muestra. EDL1.1 es solo diseño; criterios iniciales y validación aprobados. #112 documenta criterio y manifiesto del primer adaptador; EDL1.2 fusionado, no aplicado; EDL1.3 fusionado, 064 en rama. Falta validación y posterior EDL1.5.
+- W12: la reconciliación histórica se realizó; no usar una nota de agente como autorización automática. Falta validar nuevas capturas directas y confirmaciones desde Claude, y verificación independiente de precisión de la muestra. EDL1.1 es solo diseño; criterios iniciales y validación aprobados. #112 documenta criterio y manifiesto del primer adaptador; EDL1.2–1.4 fusionadas y alojadas; NO VERIFICADO todavía el aprendizaje longitudinal real ni el uso de estos contratos desde Claude.
 
 - **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`. [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
 - **Ver qué se escribe:** las capturas de materiales quedaron solo como texto (no `RESOURCE`) y no hay vista de lista de compras; el propietario la quiere diseñar (lista general, liga opcional al trabajo). [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
@@ -93,10 +93,10 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - B1: PR #109 ya fusionado. Decidir frecuencia y automatización del respaldo (tarea programada). Luego los 18 eventos reales: 14 de trabajo con el agente, 4 de Therapy con el propietario.
 
 - W12: código, aplicación y pruebas alojadas PASS; 10 marcas históricas confirmadas y bandeja vacía al cierre de la sesión. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT.
-- EDL1.4: validar 064 en CI, revisar graduación, fuentes y revocación; autorización separada para fusionar y para aplicar 062–064 alojado con PAR-01 antes/después. No iniciar EDL1.5 piloto sin cierre y despliegue autorizados. #107 se deberá re-conciliar si main avanza; no perder PORT-01.
+- EDL1.5: observar el uso natural de ChatGPT y Claude; consultar contratos EDL ante fricción real y reconciliar pruebas sin forzar descubrimientos ni aplicaciones. No activar una regla sin autorización específica ni computar utilidad sin evidencia independiente. #107 se deberá re-conciliar si main avanza; no perder PORT-01.
 
 0. **F4 — En uso (Claude y ChatGPT).** Medir en `foundation.connector_call` la tasa de error desde 2026-12-05 22:45 CST (antes de F4.1: 20 de 124) y si las capturas nuevas terminan usadas en el mismo turno (F4.2). Los 5 eventos personales de ChatGPT del 2026-12-05 esperan interpretación con el propietario en Modo Terapeuta; no interpretarlos sin él.
-0. **EDL1-01 — Reglas aprendidas**: propuesta de revisión de L1-01 (PR #88). Diseño físico y procedimiento en EDL1_DESIGN; 062/063 fusionados y 064 en revisión, con F4 como único conector.
+0. **EDL1-01 — Reglas aprendidas**: propuesta de revisión de L1-01 (PR #88). Diseño físico y procedimiento en EDL1_DESIGN; 062–064 fusionados y alojados, con F4 como único conector; EDL1.5 piloto natural iniciado.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
 0. **Health/Personal v1 (aprobado, H0-01):** diseño conjunto con Therapy en [HEALTH_PERSONAL_V1](HEALTH_PERSONAL_V1.md), con respuestas del propietario a P-1…P-5. Orden decidido: Health primero. Faltan del propietario: medicamento y dolor desde H1/H2, app del reloj para el puente de sueño (resuelto 2026-12-05: Health Connect sí devuelve sesiones con fases). Sin SQL todavía.
 
