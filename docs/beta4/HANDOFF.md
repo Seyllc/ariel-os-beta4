@@ -1,12 +1,13 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-09 (America/Chicago) por Claude (rama `claude/eu1-event-use-settles`).** 060 (EU1): usar un evento lo termina; reconciliación de los eventos ya usados. Estado de PR, CI y alojado abajo.
+**Actualizado 2026-12-09 (America/Chicago) por Claude (rama `claude/eu1-event-use-settles`).** 060 (EU1) aplicado en alojado con 🟢 del propietario: usar un evento lo termina; 115 eventos ya usados reconciliados; `needs_agent` 134 → 19. PR #108 con CI verde, sin fusionar (falta 🟢 para merge).
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
-- [VERIFIED — LOCAL PG16] **EU1 (060):** una escritura en cualquier dominio salvo Work e Identity que cite un evento lo cierra (DONE + nota `USED`); `raw_payload.domains` mantiene abierta una captura mixta hasta que cada dominio declarado la usó; `needs_agent` ya no cuenta eventos usados; reconciliación de los ya usados. Cadena limpia 248 PASS y regresión por etapas 274 PASS, 0 errores; EU1 falla sin 060; W7 ajustado a las dos etapas. PAR-01 antes de 060: alojado = base limpia en `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS`. Ver DECISIONS EU1-01. CI PG17 y alojado: NO VERIFICADO al escribir esta línea.
+- [VERIFIED — LOCAL PG16] **EU1 (060):** una escritura en cualquier dominio salvo Work e Identity que cite un evento lo cierra (DONE + nota `USED`); `raw_payload.domains` mantiene abierta una captura mixta hasta que cada dominio declarado la usó; `needs_agent` ya no cuenta eventos usados; reconciliación de los ya usados. Cadena limpia 248 PASS y regresión por etapas 274 PASS, 0 errores; EU1 falla sin 060; W7 ajustado a las dos etapas. PAR-01 antes de 060: alojado = base limpia en `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS`. Ver DECISIONS EU1-01.
+- [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] **EU1 aplicado** (`canonical_060_event_use_settles`): 46 triggers, 115 notas `USED`, quedan 18 eventos reales sin usar + 1 pregunta; EU1 PASS en alojado con reversión y cero residuos; PAR-01 antes/después coincide; CI PR #108 verde. [Evidencia](evidence/2026-12-09-eu1-hosted.md).
 
 - [VERIFIED — USO W12] Reconciliación conversacional de 10 marcas: 10 decisiones CONFIRMED y bandeja `work.time_mark_inbox` vacía al cierre de la sesión. Dos con fuente histórica que incluía una cita y atribución de alcance por agente; ocho con una confirmación colectiva explícita. No verificación independiente de exactitud de horas ni alcance literal de la cita histórica. No es una prueba técnica EDL1.
 - [PROPOSED — DISEÑO EN RAMA] [EDL1_DESIGN](EDL1_DESIGN.md): procedimiento conversacional, persistencia, contratos, autoridad, graduación, corrección y pruebas. EDL1-01 en DECISIONS; sin SQL ni cambios a producción.
@@ -82,6 +83,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Antigüedad de saldos solo por *Billed To*; `DECISION` con quién decide en texto libre; procedencia `confirmed` sin asignar.
 
 ## 3. Siguiente paso exacto
+
+- Fusionar PR #108 con 🟢 del propietario. Luego los 18 eventos reales: 14 de trabajo con el agente, 4 de Therapy con el propietario.
 
 - W12: código, aplicación y pruebas alojadas PASS; 10 marcas históricas confirmadas y bandeja vacía al cierre de la sesión. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT.
 - EDL1.1: revisar esta propuesta de diseño y resolver sus parámetros (criterio de verificación, 3 casos, 30 días, primer adaptador) antes de iniciar EDL1.2. Autorización separada para merge y cada migración.
