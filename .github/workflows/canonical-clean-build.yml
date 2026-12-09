@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..062 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + F42 + W12 + EU1 + B1 + P5 + invoice tools + backup restore
+    name: Fresh PG17 | apply 001..063 then P4 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + F42 + W12 + EU1 + B1 + P5 + invoice tools + backup restore
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -34,13 +34,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..062, no gaps, from a blank database
+      - name: Canonical migration chain 001..063, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "62" ]] || { echo "Expected 62 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "63" ]] || { echo "Expected 63 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -102,6 +102,7 @@ jobs:
               -f tests/eu1/event_use_settles_smoke.sql \
               -f tests/b1/backup_smoke.sql \
               -f tests/edl1/discovery_smoke.sql \
+              -f tests/edl1/work_groups_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -150,6 +151,7 @@ jobs:
           grep -F "EU1 PASS" test-artifacts/*.log
           grep -F "B1 PASS" test-artifacts/*.log
           grep -F "EDL2 PASS" test-artifacts/*.log
+          grep -F "EDL3 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-clean-build.log
       - uses: actions/setup-python@v5
@@ -190,7 +192,7 @@ jobs:
           if-no-files-found: warn
 
   staged-regression:
-    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..062 at its stage
+    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..063 at its stage
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -336,6 +338,8 @@ jobs:
               -f tests/b1/backup_smoke.sql \
               -f sql/062_edl1_discovery.sql \
               -f tests/edl1/discovery_smoke.sql \
+              -f sql/063_edl1_work_groups.sql \
+              -f tests/edl1/work_groups_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
@@ -385,6 +389,7 @@ jobs:
           grep -F "EU1 PASS" test-artifacts/*.log
           grep -F "B1 PASS" test-artifacts/*.log
           grep -F "EDL2 PASS" test-artifacts/*.log
+          grep -F "EDL3 PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
       - name: Archive all F0-F5 regression evidence
@@ -396,7 +401,7 @@ jobs:
           if-no-files-found: warn
 
   parity-fingerprint:
-    name: PAR-01 | clean PG16 fingerprints before and after 062
+    name: PAR-01 | clean PG16 fingerprints before and after 063
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -419,14 +424,14 @@ jobs:
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t files < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#files[@]}" == 62 ]]
+          [[ "${#files[@]}" == 63 ]]
           psql_cmd=(docker run --rm --network host -e PGPASSWORD=fictional_only -v "$PWD:/workspace:ro" -w /workspace postgres:16 psql -X -h 127.0.0.1 -U postgres -d ariel_parity -v ON_ERROR_STOP=1)
           args=()
-          for file in "${files[@]:0:61}"; do args+=(-f "$file"); done
+          for file in "${files[@]:0:62}"; do args+=(-f "$file"); done
           "${psql_cmd[@]}" "${args[@]}" > test-artifacts/parity-install.log 2>&1
-          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-before-062.txt
-          "${psql_cmd[@]}" -f "${files[61]}" >> test-artifacts/parity-install.log 2>&1
-          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-062.txt
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-before-063.txt
+          "${psql_cmd[@]}" -f "${files[62]}" >> test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-063.txt
       - name: Archive PAR-01 evidence
         if: always()
         uses: actions/upload-artifact@v4
