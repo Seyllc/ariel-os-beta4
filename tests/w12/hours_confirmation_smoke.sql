@@ -99,6 +99,24 @@ begin
  if r#>>'{confirmation,decision}' is distinct from 'REJECTED' or exists(select 1 from work.time_mark_inbox() where time_mark_id=m) then
    raise exception 'W12 FAIL: NO did not reject: %',r;
  end if;
+ -- Both arrival and departure direct, on a separate visit: no question or ETA.
+ select event_id into e from foundation.capture_event_internal('w12-chat','fictional:w12:v2-arrival','SYNTHETIC: ya llegue',
+   '{"synthetic":true}'::jsonb,'2026-12-12T08:00:00-06:00',agent);
+ perform foundation.submit_interpretation(e,'fictional:w12:v2-arrival:1','fixture',
+   jsonb_build_object('domain','work','summary','Fictional direct arrival','job',job,
+    'visit',jsonb_build_object('key','v2','state','DONE','start','2026-12-12T08:00:00-06:00','end','2026-12-12T08:30:00-06:00'),
+    'time_marks',jsonb_build_array(jsonb_build_object('visit_key','v2','kind','ARRIVAL','at','2026-12-12T08:00:00-06:00','origin','MESSAGE_TIME','basis','direct arrival report','direct_report',true))));
+ select event_id into e from foundation.capture_event_internal('w12-chat','fictional:w12:v2-departure','SYNTHETIC: ya sali',
+   '{"synthetic":true}'::jsonb,'2026-12-12T08:30:00-06:00',agent);
+ perform foundation.submit_interpretation(e,'fictional:w12:v2-departure:1','fixture',
+   jsonb_build_object('domain','work','summary','Fictional direct departure','job',job,
+    'time_marks',jsonb_build_array(jsonb_build_object('visit_key','v2','kind','DEPARTURE','at','2026-12-12T08:30:00-06:00','origin','MESSAGE_TIME','basis','direct departure report','direct_report',true))));
+ select visit_id into v from work.visit_current where job_id=j and visit_key='v2';
+ if v is null or (select hours_status||'/'||minutes from work.visit_hours where visit_id=v) is distinct from 'COMPLETE/30'
+     or (select count(*) from work.time_mark_status where visit_id=v and auto_accepted and standing='COUNTED')<>2
+     or exists(select 1 from work.time_mark_inbox() where visit_id=v) then
+   raise exception 'W12 FAIL: direct arrival and departure should count without questions';
+ end if;
  perform foundation.connector_revoke_key(k1id,'W12 synthetic test');
  perform foundation.connector_revoke_key(k2id,'W12 synthetic test');
  raise notice 'W12 HOURS PASS: direct report, ETA pending, confirmation same call, replay, failure, conflict and UNSURE/NO';
