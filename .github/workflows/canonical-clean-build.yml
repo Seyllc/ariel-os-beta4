@@ -308,6 +308,7 @@ jobs:
               -f tests/connector/names_smoke.sql \
               -f sql/058_f4_2_capture_next.sql \
               -f tests/connector/capture_next_smoke.sql \
+              -f tests/w12/pre059_baseline.sql \
               -f sql/059_work_hours_confirmation.sql \
               -f tests/w12/hours_confirmation_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
@@ -354,6 +355,7 @@ jobs:
           grep -F "F4 CONNECTOR PASS" test-artifacts/*.log
           grep -F "F4.1 CONNECTOR NAMES PASS" test-artifacts/*.log
           grep -F "F4.2 CAPTURE NEXT PASS" test-artifacts/*.log
+          grep -F "W12 BASELINE REPRODUCED" test-artifacts/*.log
           grep -F "W12 HOURS PASS" test-artifacts/*.log
           grep -F "THREE PROPERTIES ACCEPTANCE PASS" \
             test-artifacts/canonical-staged-regression.log
