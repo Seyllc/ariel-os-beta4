@@ -152,7 +152,8 @@ begin
  if not found or not foundation.event_admitted(e.raw_payload) then
   raise exception 'EDL requires admitted evidence' using errcode='22023';
  end if;
- if coalesce((e.raw_payload->>'synthetic')::boolean,false) then
+ -- Classification after admission: synthetic and real are both accepted.
+ if coalesce(e.raw_payload->'synthetic' = to_jsonb(true),false) then
   v_lane:='synthetic';
  else
   if not exists(select 1 from foundation.pilot p where p.pilot=e.raw_payload->>'pilot'
@@ -218,7 +219,8 @@ begin
   raise exception 'Presentation reference required' using errcode='22023'; end if;
  perform 1 from foundation.learned_rule where id=p_rule_id for update;
  select * into c from foundation.learned_rule_current where rule_id=p_rule_id;
- if not found or c.version is distinct from p_version or c.definition_hash is distinct from p_definition_hash then
+ if not found or c.version is distinct from p_version or c.definition_hash is distinct from p_definition_hash
+    or (c.lane<>'synthetic' and not exists(select 1 from foundation.pilot p where 'pilot:'||p.pilot=c.lane and p.closed_at is null and 'work'=any(p.domains))) then
   raise exception 'Unknown or stale proposal' using errcode='22023'; end if;
  if c.state<>'OBSERVED' then return jsonb_build_object('status','NOT_ELIGIBLE','state',c.state); end if;
  if c.presentation_ref is not null then
@@ -239,7 +241,8 @@ begin
   raise exception 'Presentation reference required' using errcode='22023'; end if;
  perform 1 from foundation.learned_rule where id=p_rule_id for update;
  select * into c from foundation.learned_rule_current where rule_id=p_rule_id;
- if not found or c.version is distinct from p_version or c.definition_hash is distinct from p_definition_hash then
+ if not found or c.version is distinct from p_version or c.definition_hash is distinct from p_definition_hash
+    or (c.lane<>'synthetic' and not exists(select 1 from foundation.pilot p where 'pilot:'||p.pilot=c.lane and p.closed_at is null and 'work'=any(p.domains))) then
   raise exception 'Unknown or stale proposal' using errcode='22023'; end if;
  if c.state='PROPOSED' then
   return jsonb_build_object('status','ALREADY_PRESENTED','rule_id',p_rule_id,'version',p_version,'presentation_ref',c.presentation_ref);
@@ -259,7 +262,8 @@ begin
  select * into e from foundation.event where id=p_owner_confirmation_event_id;
  j:=e.raw_payload->'learning_decision';
  if jsonb_typeof(j) is distinct from 'object' or j->>'rule_id' is null or j->>'version' is null
-  or j->>'definition_hash' is null or j->>'presentation_ref' is null then
+  or j->>'definition_hash' is null or j->>'presentation_ref' is null
+  or (e.raw_payload - 'synthetic' - 'pilot' - 'learning_decision') <> '{}'::jsonb then
    raise exception 'Explicit decision must reference rule/version/hash and presentation' using errcode='22023'; end if;
  rid:=(j->>'rule_id')::uuid;
  perform 1 from foundation.learned_rule where id=rid for update;
@@ -276,7 +280,9 @@ begin
     or e.recorded_at<c.recorded_at or (e.raw_payload ? 'owner_confirmation') then
    raise exception 'Decision does not match the presented learning proposal' using errcode='22023'; end if;
  v_answer:=j->>'answer';
- if v_answer='UNSURE' then return jsonb_build_object('status','PENDING','rule_id',rid,'execution_enabled',false); end if;
+ if v_answer='UNSURE' then
+  perform foundation.close_as_context(e.id,'Owner unsure about EDL learning; proposal remains pending','EDL1');
+  return jsonb_build_object('status','PENDING','rule_id',rid,'execution_enabled',false); end if;
  if v_answer is null or v_answer not in ('YES','NO') then raise exception 'Learning decision must be YES/NO/UNSURE' using errcode='22023'; end if;
  v_state:=case when v_answer='YES' then 'TEMPORARY' else 'REJECTED' end;
  v_exp:=case when v_answer='YES' then clock_timestamp()+interval '30 days' end;
