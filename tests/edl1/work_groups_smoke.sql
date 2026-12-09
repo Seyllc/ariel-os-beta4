@@ -58,7 +58,29 @@ begin
   jsonb_build_object('synthetic',true,'time_group_decision',q||jsonb_build_object('items',jsonb_build_object(m2::text,'NO'))),null,a2);
  r:=public.ariel_os_connector(k2,'call',jsonb_build_object('fn','work.decide_time_group','args',jsonb_build_object('owner_response_event_id',e)));
  if r#>>'{result,status}' is distinct from 'PROCESSED' or not exists(select 1 from work.time_mark_decision where time_mark_id=m2 and decision='REJECTED') then raise exception 'EDL3 no reply: %',r; end if;
+ if foundation.inspect_learning(c.rule_id,true)->>'work_group_enabled' is distinct from 'true' then raise exception 'EDL3 active group capability missing'; end if;
+ -- A second reservation becomes stale if normal W12 decides a mark before delivery.
+ select event_id into e from foundation.capture_event_internal('fixture','fictional:edl3:visit2','SYNTHETIC marks',
+  '{"synthetic":true,"domains":["work"]}',null,a1);
+ perform foundation.submit_interpretation(e,'fictional:edl3:visit:2','fixture',
+ jsonb_build_object('domain','work','summary','Fictional EDL3 visit 2','job',job,
+  'visit',jsonb_build_object('key','v2','state','DONE','start','2026-12-13T08:00:00-06:00','end','2026-12-13T09:00:00-06:00'),
+  'time_marks',jsonb_build_array(
+   jsonb_build_object('visit_key','v2','kind','ARRIVAL','at','2026-12-13T08:00:00-06:00','origin','INFERRED','basis','estimate'),
+   jsonb_build_object('visit_key','v2','kind','DEPARTURE','at','2026-12-13T09:00:00-06:00','origin','INFERRED','basis','estimate'))));
+ select visit_id into v from work.visit_current where job_id=j and visit_key='v2';
+ select id into m from work.time_mark_status where visit_id=v and kind='ARRIVAL' and standing='PENDING';
+ select id into m2 from work.time_mark_status where visit_id=v and kind='DEPARTURE' and standing='PENDING';
+ p:=p||jsonb_build_object('input_event_id',e,'mark_ids',jsonb_build_array(m,m2),'attempt_ref','fictional:edl3:stale');
+ r:=public.ariel_os_connector(k1,'call',jsonb_build_object('fn','work.reserve_time_group','args',p));
+ if r#>>'{result,status}' is distinct from 'RESERVED' then raise exception 'EDL3 stale fixture reserve: %',r; end if;
+ g:=(r#>>'{result,group_id}')::uuid; h:=r#>>'{result,manifest_hash}';
+ select event_id into e from foundation.capture_event_internal('owner_confirmation','fictional:edl3:normal-w12','SYNTHETIC yes',
+ jsonb_build_object('synthetic',true,'owner_confirmation',jsonb_build_object('time_mark_id',m,'answer','YES')),null,a2);
+ if work.decide_time_mark(m,e)<>'CONFIRMED' then raise exception 'EDL3 normal W12 fallback failed'; end if;
+ r:=public.ariel_os_connector(k1,'call',jsonb_build_object('fn','work.present_time_group','args',jsonb_build_object('group_id',g,'manifest_hash',h)));
+ if r#>>'{result,status}' is distinct from 'STALE' or (select count(*) from foundation.learned_application)<>1 or exists(select 1 from work.time_group_delivery where group_id=g) then raise exception 'EDL3 stale group delivered: %',r; end if;
  if exists(select 1 from foundation.learned_application_review) or has_table_privilege('authenticated','work.time_group','SELECT')
     or has_function_privilege('service_role','work.decide_time_group(uuid,uuid)','EXECUTE') then raise exception 'EDL3 utility or privacy breach'; end if;
- raise notice 'EDL3 PASS: manifest reservation, concurrency dedup, reported delivery, distinct partial W12 reply, replay, no semantic verification';
+ raise notice 'EDL3 PASS: manifest reservation, concurrency dedup, reported delivery, distinct partial W12 reply, stale reservation, replay, no semantic verification';
 end $edl3$;

@@ -56,6 +56,7 @@ begin
       or (x.kind<>m.kind and (case when m.kind='ARRIVAL' then x.at-m.at else m.at-x.at end) not between interval '1 microsecond' and interval '24 hours')))
  then return null; end if;
  return jsonb_build_object('time_mark_id',m.id,'visit_id',m.visit_id,'job_title',c.job_title,'site',c.site,'unit',c.unit,
+   'visit_state',c.state,'visit_state_at',to_char(c.state_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
    'kind',m.kind,'at_utc',to_char(m.at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
    'local_time',to_char(m.at at time zone 'America/Chicago','YYYY-MM-DD HH24:MI:SS'),
    'timezone','America/Chicago','origin',m.origin,'basis',m.basis,'origin_event_id',m.source_event_id,'state','PENDING');
@@ -196,8 +197,32 @@ begin
  return jsonb_build_object('status',case when failed then 'PARTIAL_ERROR' else 'PROCESSED' end,'group_id',g.id,'items',result,'owner_utility_verified',false);
 end $f$;
 
+create or replace function foundation.find_learning(p_domain text,p_synthetic boolean default false)
+returns jsonb language sql stable set search_path='' as $f$
+ select coalesce(jsonb_agg(jsonb_build_object('rule_id',c.rule_id,'version',c.version,'definition_hash',c.definition_hash,
+  'state',c.state,'description',c.description,'presentation_ref',c.presentation_ref,'expires_at',c.effective_expires_at,'execution_enabled',false,'work_group_enabled',c.state='TEMPORARY')), '[]'::jsonb)
+ from foundation.learned_rule_current c
+ where c.domain=p_domain and ((p_synthetic and c.lane='synthetic') or (not p_synthetic and c.lane like 'pilot:%'
+  and exists(select 1 from foundation.pilot p where 'pilot:'||p.pilot=c.lane and p.closed_at is null and 'work'=any(p.domains))))
+$f$;
+create or replace function foundation.inspect_learning(p_rule_id uuid,p_synthetic boolean default false)
+returns jsonb language plpgsql stable set search_path='' as $f$
+declare c foundation.learned_rule_current%rowtype;
+begin
+ select * into c from foundation.learned_rule_current x where x.rule_id=p_rule_id
+  and ((p_synthetic and x.lane='synthetic') or (not p_synthetic and x.lane like 'pilot:%'
+   and exists(select 1 from foundation.pilot p where 'pilot:'||p.pilot=x.lane and p.closed_at is null and 'work'=any(p.domains))));
+ if not found then raise exception 'Unknown learning rule in selected lane' using errcode='22023'; end if;
+ return jsonb_build_object('rule',to_jsonb(c),'execution_enabled',false,'work_group_enabled',c.state='TEMPORARY',
+  'transitions',(select coalesce(jsonb_agg(to_jsonb(t) order by t.seq),'[]'::jsonb) from foundation.learned_rule_transition t where t.rule_id=p_rule_id),
+  'evidence',(select coalesce(jsonb_agg(jsonb_build_object('origin_event_id',e.origin_event_id,'role',e.evidence_role,'kind',e.evidence_kind,'agent_id',e.agent_id)),'[]'::jsonb) from foundation.learned_evidence e where e.rule_id=p_rule_id),
+  'applications',(select coalesce(jsonb_agg(jsonb_build_object('application_id',a.id,'receipt_ref',a.adapter_receipt_ref,'outcome',a.outcome,'recorded_at',a.created_at) order by a.created_at),'[]'::jsonb) from foundation.learned_application a where a.rule_id=p_rule_id),
+  'verified_cases',0);
+end $f$;
+
+
 update foundation.capability set contract=contract||jsonb_build_object(
- 'scope','Work grouping only. EDL1.3 presents eligible questions; no graduation or semantic verification. Read Work hours contract first.',
+ 'scope','Work grouping only. EDL1.3 presents eligible questions; work_group_enabled indicates active temporary rule; execution_enabled=false means no generic executor. No graduation or semantic verification. Read Work hours contract first.',
  'decide','Capture standalone owner_confirmation with literal response and raw_payload.learning_decision {rule_id,version,definition_hash,presentation_ref,answer: YES|NO|UNSURE}; call foundation.decide_learning(owner_confirmation_event_id). TEMPORARY allows only the typed Work group operation, not other execution.',
  'authority','Agent identity injected by connector. Discovery responses do not authorize execution directly; use Work group contract. Do not confirm hours from learning approval.')
  where area='foundation.learning';
