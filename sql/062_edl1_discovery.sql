@@ -324,7 +324,7 @@ insert into foundation.capability(area,domain,sort_order,purpose,contract) value
  'reserve','foundation.reserve_learning(rule_id, version, definition_hash, presentation_ref): only RESERVED/may_present=true permits showing. A reserved uncertain delivery is not repeated automatically.',
  'present','foundation.present_learning(rule_id, version, definition_hash, presentation_ref): records declared presentation, not proof of reading.',
  'decide','Capture standalone owner_confirmation with literal response and raw_payload.learning_decision {rule_id,version,definition_hash,presentation_ref,answer: YES|NO|UNSURE}; call foundation.decide_learning(owner_confirmation_event_id). TEMPORARY is not permission to execute in this release.',
- 'read','foundation.find_learning(domain, synthetic=false); foundation.inspect_learning(rule_id, synthetic=false). No raw text, no global evidence. Synthetic only for tests.',
+ 'read','foundation.find_learning(domain, synthetic); foundation.inspect_learning(rule_id, synthetic). The optional synthetic argument defaults to false. No raw text, no global evidence. Synthetic only for tests.',
  'authority','Agent identity injected by connector. Do not claim APPLIED, do not ask again by default, do not confirm hours from learning approval.'));
 
 -- Keep F4 argument resolver; only extend the exact injection allowlist.
