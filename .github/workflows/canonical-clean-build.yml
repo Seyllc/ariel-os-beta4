@@ -366,3 +366,43 @@ jobs:
           name: full-f0-f5-regression
           path: test-artifacts/
           if-no-files-found: warn
+
+  parity-fingerprint:
+    name: PAR-01 | clean PG16 fingerprints before and after 059
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ariel_parity
+          POSTGRES_PASSWORD: fictional_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ariel_parity"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute clean fingerprints without fixture data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-artifacts
+          mapfile -t files < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
+          [[ "${#files[@]}" == 59 ]]
+          psql_cmd=(docker run --rm --network host -e PGPASSWORD=fictional_only -v "$PWD:/workspace:ro" -w /workspace postgres:16 psql -X -h 127.0.0.1 -U postgres -d ariel_parity -v ON_ERROR_STOP=1)
+          args=()
+          for file in "${files[@]:0:58}"; do args+=(-f "$file"); done
+          "${psql_cmd[@]}" "${args[@]}" > test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-before-059.txt
+          "${psql_cmd[@]}" -f "${files[58]}" >> test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-059.txt
+      - name: Archive PAR-01 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: par01-clean-fingerprints
+          path: test-artifacts/
+          if-no-files-found: warn
