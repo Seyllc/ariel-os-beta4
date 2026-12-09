@@ -848,3 +848,12 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - Regla (060): una escritura en cualquier dominio salvo Work e Identity que cite un evento lo cierra (DONE) con una nota `USED` que dice qué tablas lo usaron. Work conserva su ciclo; Identity es un paso previo, no el final. Una captura de varios dominios los declara en `raw_payload.domains` y sigue abierta hasta que cada uno la usó; sin declaración, el primer uso la cierra. `needs_agent` ya no cuenta eventos usados. Tablas nuevas: `foundation.attach_event_use_triggers()`; EU1 falla si alguna tabla de un dominio no exento no tiene el trigger.
 - Reconciliación: los eventos usados (incluidos los usados solo por Identity, por decisión del propietario de quitar ese ruido) pasan a DONE con nota `USED` de `canonical_060 reconcile`. Nada se edita ni se borra; cada cambio queda en `foundation.event_transition`.
 - Riesgo aceptado: un agente que capture algo de dos dominios sin declararlos y escriba primero en el que no es Work pierde la revisión de Work en ese evento (22023: capturar uno nuevo). El contrato de `foundation.events` lo dice en la regla de captura.
+
+
+### B1-01 — Respaldo propio con restauración probada (2026-12-09 CST) [DECIDED — OWNER]
+
+- [VERIFIED — ALOJADO] El proyecto está en el plan gratuito de Supabase: no hay respaldos descargables. Respaldo y restauración nunca se habían probado (auditoría de paridad 2026-12-08).
+- [DECIDED — OWNER] «Dale con el respaldo» (chat 2026-12-09 15:05 CST), elegido como prioridad antes que EDL1.1 por ser lo único sin vuelta atrás.
+- Diseño (061): llave de un solo uso con vencimiento, emitida por SQL y guardada solo como hash; `public.ariel_os_backup(key)` detrás de la función Edge `ariel-os-backup` (misma puerta que F4); todas las tablas de los esquemas de dominio en una instantánea, con conteo y md5 por tabla; `foundation.backup_table_hashes()` para comparar una copia restaurada. Solo datos: el esquema sale de `sql/`.
+- El respaldo tiene datos reales sensibles: fuera de Git, en Drive del propietario (`Ariel OS / Backups`), comprimido. Sin cifrado propio: depende de la privacidad de su Drive. Ver [BACKUP](BACKUP.md).
+- Pendiente: frecuencia y automatización (tarea programada), NO decidido.
