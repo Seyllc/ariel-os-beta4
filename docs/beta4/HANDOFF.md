@@ -1,13 +1,16 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-08 (America/Chicago) por ChatGPT (rama de diseño EDL1).** `main` y alojado incluyen 059 (W12); CI PG17 y PAR-01 antes/después PASS. Reconciliación de marcas históricas concluida en conversación; propuesta EDL1.1 pendiente de revisión. Sin SQL ni despliegue de EDL1.
+**Actualizado 2026-12-08 (America/Chicago) por ChatGPT (rama documental de portabilidad).** `main` y alojado incluyen 059 (W12); EDL1.1 está fusionado en main (PR #106, CI #137 verde), sin SQL ni despliegue de EDL1. Nuevas líneas de diseño Profile y Development documentadas para revisión; no autorizada distribución ni implementación.
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
 
+- [VERIFIED — GIT] EDL1.1, PR #106 fusionado en `main` (`86f9024`), CI #137 tres trabajos PASS; diseño íntegro verificado. EDL1.2–5 aún no implementados.
+- [PROPOSED — DOCUMENTACIÓN EN RAMA] [PORTABILITY_PROFILE_DEVELOPMENT](PORTABILITY_PROFILE_DEVELOPMENT.md), PORT-01: visión del propietario para betas privadas por instancia, conocimiento compartido de la persona y gobierno de personalización estructural. Guardado para continuidad, sin SQL ni distribución.
+
 - [VERIFIED — USO W12] Reconciliación conversacional de 10 marcas: 10 decisiones CONFIRMED y bandeja `work.time_mark_inbox` vacía al cierre de la sesión. Dos con fuente histórica que incluía una cita y atribución de alcance por agente; ocho con una confirmación colectiva explícita. No verificación independiente de exactitud de horas ni alcance literal de la cita histórica. No es una prueba técnica EDL1.
-- [PROPOSED — DISEÑO EN RAMA] [EDL1_DESIGN](EDL1_DESIGN.md): procedimiento conversacional, persistencia, contratos, autoridad, graduación, corrección y pruebas. EDL1-01 en DECISIONS; sin SQL ni cambios a producción.
+- [PROPOSED — DISEÑO EN MAIN] [EDL1_DESIGN](EDL1_DESIGN.md): procedimiento conversacional, persistencia, contratos, autoridad, graduación, corrección y pruebas. EDL1-01 en DECISIONS; sin SQL ni cambios a producción.
 
 - [VERIFIED — ALOJADO SOLO LECTURA + PARIDAD PG16] **Auditoría de paridad 2026-12-08 (Claude):** `main` `3ce44ed` contra alojado: 59 archivos / 61 filas (054 en tres partes), `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS` idénticos; `F` difiere solo en comentarios de 3 funciones; 0 tablas de dominio sin RLS; conector desplegado equivalente al del repo (NO VERIFICADO byte por byte). Hueco: sin respaldo y restauración probados de los datos reales. [Evidencia](evidence/2026-12-08-parity-audit.md)
 - [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] **W12 (059)** aplicado y fusionado [PR #103](https://github.com/Seyllc/ariel-os-beta4/pull/103). Contrato AJ-01 alineado: reportes directos con procedencia MESSAGE_TIME, ETA pendiente, confirmación estructurada en una llamada con recibo verificable. CI #134 verde, PAR-01 antes/después coincide, W12 PASS alojado con reversión y sin residuos. [Evidencia](evidence/2026-12-08-w12-hosted.md). No se alteraron horas históricas.
@@ -59,6 +62,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
+- Profile y Development: necesidades documentadas, selección de fronteras, contratos y diseño físico aún pendientes. Portabilidad: checklist de instancia independiente, ausencia de datos del creador, permisos y respaldo/restauración por probar. No bloquear avance personal con requisitos hipotéticos de distribución masiva.
+
 - W12: la reconciliación histórica se realizó; no usar una nota de agente como autorización automática. Falta validar nuevas capturas directas y confirmaciones desde Claude, y verificación independiente de precisión de la muestra. EDL1.1 es solo diseño; falta revisión del propietario y del contrato antes de SQL.
 
 - **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`. [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
@@ -81,6 +86,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Antigüedad de saldos solo por *Billed To*; `DECISION` con quién decide en texto libre; procedencia `confirmed` sin asignar.
 
 ## 3. Siguiente paso exacto
+
+- Revisar PORT-01 y acordar prioridades de diseño Profile/Development y condiciones de un eventual piloto privado antes de abrir un tramo nuevo. No iniciar cambios de esquema ni entregar instancias por la mera documentación. EDL1: completar implementación y pruebas antes de observar aprendizaje longitudinal natural, sin inducir casos de aprendizaje.
 
 - W12: código, aplicación y pruebas alojadas PASS; 10 marcas históricas confirmadas y bandeja vacía al cierre de la sesión. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT.
 - EDL1.1: revisar esta propuesta de diseño y resolver sus parámetros (criterio de verificación, 3 casos, 30 días, primer adaptador) antes de iniciar EDL1.2. Autorización separada para merge y cada migración.
