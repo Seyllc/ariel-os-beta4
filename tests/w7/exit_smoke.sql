@@ -120,7 +120,12 @@ begin
     or exists(select 1 from foundation.event_attention(0,false) where event_id=v_e) then
    raise exception 'W7 FAIL: event_attention';
  end if;
- if (select technical_state from foundation.event_processing where event_id=v_e2)<>'WAITING_INTERPRETATION' then
+ -- A use by Office leaves the state untouched before 060, and from 060 (EU1-01)
+ -- that use finishes the event. Both stages must hold.
+ if (to_regprocedure('foundation.settle_used_event(uuid,text,boolean)') is null
+     and (select technical_state from foundation.event_processing where event_id=v_e2)<>'WAITING_INTERPRETATION')
+    or (to_regprocedure('foundation.settle_used_event(uuid,text,boolean)') is not null
+     and (select technical_state from foundation.event_processing where event_id=v_e2)<>'DONE') then
    raise exception 'W7 FAIL: technical state rewritten';
  end if;
  raise notice 'W7 ATTENTION PASS: unused waiting events show; used and closed ones do not; states untouched';
