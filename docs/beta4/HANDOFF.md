@@ -1,10 +1,12 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Actualizado 2026-12-09 (America/Chicago) por Claude (rama `claude/eu1-event-use-settles`).** 060 (EU1) aplicado en alojado con 🟢 del propietario: usar un evento lo termina; 115 eventos ya usados reconciliados; `needs_agent` 134 → 19. PR #108 con CI verde, sin fusionar (falta 🟢 para merge).
+**Actualizado 2026-12-09 (America/Chicago) por Claude (rama `claude/b1-backup`).** 060 (EU1) en `main` y alojado. 061 (B1) aplicado en alojado: primer respaldo real en Drive y restauración probada tabla por tabla. PR #109 sin fusionar (falta 🟢).
 
 Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.index();` → `foundation.index('<dominio>')` solo para el dominio que toca la conversación.
 
 ## 1. Qué quedó hecho y verificado
+
+- [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16 + RESTAURACIÓN LOCAL] **B1 (061): respaldo propio.** Llave de un solo uso → función Edge `ariel-os-backup` → todas las tablas de dominio en una instantánea con conteo y md5. Primer respaldo real (94 tablas, 5,046 filas) en Drive `Ariel OS / Backups`; restaurado en una base en blanco desde `sql/`: todas las tablas iguales. La restauración encontró un defecto propio (orden dependiente de la intercalación) corregido como parte 2 de 061. Procedimiento en [BACKUP](BACKUP.md); [evidencia](evidence/2026-12-09-b1-backup-hosted.md).
 
 - [VERIFIED — LOCAL PG16] **EU1 (060):** una escritura en cualquier dominio salvo Work e Identity que cite un evento lo cierra (DONE + nota `USED`); `raw_payload.domains` mantiene abierta una captura mixta hasta que cada dominio declarado la usó; `needs_agent` ya no cuenta eventos usados; reconciliación de los ya usados. Cadena limpia 248 PASS y regresión por etapas 274 PASS, 0 errores; EU1 falla sin 060; W7 ajustado a las dos etapas. PAR-01 antes de 060: alojado = base limpia en `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS`. Ver DECISIONS EU1-01.
 - [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] **EU1 aplicado** (`canonical_060_event_use_settles`): 46 triggers, 115 notas `USED`, quedan 18 eventos reales sin usar + 1 pregunta; EU1 PASS en alojado con reversión y cero residuos; PAR-01 antes/después coincide; CI PR #108 verde. [Evidencia](evidence/2026-12-09-eu1-hosted.md).
@@ -12,7 +14,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - [VERIFIED — USO W12] Reconciliación conversacional de 10 marcas: 10 decisiones CONFIRMED y bandeja `work.time_mark_inbox` vacía al cierre de la sesión. Dos con fuente histórica que incluía una cita y atribución de alcance por agente; ocho con una confirmación colectiva explícita. No verificación independiente de exactitud de horas ni alcance literal de la cita histórica. No es una prueba técnica EDL1.
 - [PROPOSED — DISEÑO EN RAMA] [EDL1_DESIGN](EDL1_DESIGN.md): procedimiento conversacional, persistencia, contratos, autoridad, graduación, corrección y pruebas. EDL1-01 en DECISIONS; sin SQL ni cambios a producción.
 
-- [VERIFIED — ALOJADO SOLO LECTURA + PARIDAD PG16] **Auditoría de paridad 2026-12-08 (Claude):** `main` `3ce44ed` contra alojado: 59 archivos / 61 filas (054 en tres partes), `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS` idénticos; `F` difiere solo en comentarios de 3 funciones; 0 tablas de dominio sin RLS; conector desplegado equivalente al del repo (NO VERIFICADO byte por byte). Hueco: sin respaldo y restauración probados de los datos reales. [Evidencia](evidence/2026-12-08-parity-audit.md)
+- [VERIFIED — ALOJADO SOLO LECTURA + PARIDAD PG16] **Auditoría de paridad 2026-12-08 (Claude):** `main` `3ce44ed` contra alojado: 59 archivos / 61 filas (054 en tres partes), `F_code`, `C`, `V`, `T`, `K`, `I`, `CONTRACTS` idénticos; `F` difiere solo en comentarios de 3 funciones; 0 tablas de dominio sin RLS; conector desplegado equivalente al del repo (NO VERIFICADO byte por byte). Hueco (cerrado 2026-12-09 por B1): sin respaldo y restauración probados de los datos reales. [Evidencia](evidence/2026-12-08-parity-audit.md)
 - [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] **W12 (059)** aplicado y fusionado [PR #103](https://github.com/Seyllc/ariel-os-beta4/pull/103). Contrato AJ-01 alineado: reportes directos con procedencia MESSAGE_TIME, ETA pendiente, confirmación estructurada en una llamada con recibo verificable. CI #134 verde, PAR-01 antes/después coincide, W12 PASS alojado con reversión y sin residuos. [Evidencia](evidence/2026-12-08-w12-hosted.md). No se alteraron horas históricas.
 
 - [VERIFIED — ALOJADO + LOCAL PG16] **Historial alojado conciliado (2026-12-06):** 6 filas de `schema_migrations` renombradas para que cada `canonical_NNN_` corresponda a `sql/NNN_*.sql` (041, 039, 040 y las tres partes de 054); solo metadatos. Esquema vivo igual a una base limpia de `sql/001`–`058` en código de funciones, columnas, vistas, triggers, restricciones, índices y los 17 contratos; 4 funciones difieren solo en comentarios. Huella reutilizable en `tools/parity/schema_fingerprint.sql`; regla PAR-01 en `AGENTS.md`. [Evidencia](evidence/2026-12-06-hosted-history-reconcile.md).
@@ -84,7 +86,7 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 3. Siguiente paso exacto
 
-- Fusionar PR #108 con 🟢 del propietario. Luego los 18 eventos reales: 14 de trabajo con el agente, 4 de Therapy con el propietario.
+- Fusionar PR #109 (B1) con 🟢 del propietario. Decidir frecuencia y automatización del respaldo (tarea programada). Luego los 18 eventos reales: 14 de trabajo con el agente, 4 de Therapy con el propietario.
 
 - W12: código, aplicación y pruebas alojadas PASS; 10 marcas históricas confirmadas y bandeja vacía al cierre de la sesión. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT.
 - EDL1.1: revisar esta propuesta de diseño y resolver sus parámetros (criterio de verificación, 3 casos, 30 días, primer adaptador) antes de iniciar EDL1.2. Autorización separada para merge y cada migración.
