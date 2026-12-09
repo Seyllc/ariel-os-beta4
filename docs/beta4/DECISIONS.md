@@ -828,3 +828,5 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - EDL1 y recuperación histórica quedan fuera del cambio automático. La aprobación de una regla aprendida nunca autoriza montos ni facturas.
 
 - [VERIFIED — CI PG17] Primer PR #103, run #131: cadena limpia 001–059, regresión histórica y pruebas de herramientas de factura verdes. [VERIFIED — CI PG17] [Run #132](https://github.com/Seyllc/ariel-os-beta4/actions/runs/48211235753): baseline reproduce el defecto en 058, pruebas W12 verdes tras 059, incluye llegada y salida directa en una misma visita. Ambos trabajos verdes.
+
+- [VERIFIED — ALOJADO + CI PG17 + PARIDAD PG16] Segunda 🟢 del propietario (2026-12-08 CST); PR #103 fusionado, 059 aplicado con nombre canónico, PAR-01 antes/después coincide. W12 PASS alojado con reversión y cero residuos. Contrato vivo verificado desde ChatGPT. [Evidencia](evidence/2026-12-08-w12-hosted.md). No se hizo backfill, ni verificación conversacional real con Claude todavía.
