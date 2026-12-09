@@ -19,6 +19,10 @@
 -- Data only: the schema is rebuilt from sql/. Row text is hashed in UTC. The
 -- key table itself is never exported. The restore check is
 -- tools/backup/restore_check.sh (clean database from sql/, load, compare).
+-- Applied in hosted in two parts: canonical_061_backup_export, then
+-- canonical_061_backup_export_part2_c_collation (rows ordered by byte order,
+-- collate "C", so the md5 does not depend on the server's default collation;
+-- found by the first restore of the real backup). This file is the final state.
 
 create table foundation.backup_key (
   id uuid primary key default gen_random_uuid(),
@@ -67,7 +71,7 @@ declare r record;
 begin
   for r in select t.rel from foundation.backup_tables() t loop
     rel:=r.rel;
-    execute format('select count(*), md5(coalesce(string_agg(x::text, E''\n'' order by x::text),'''')) from %s x',
+    execute format('select count(*), md5(coalesce(string_agg(x::text, E''\n'' order by x::text collate "C"),'''')) from %s x',
                    r.rel) into n, md5;
     return next;
   end loop;
@@ -79,8 +83,8 @@ language plpgsql stable set search_path='' set timezone='UTC' as $f$
 declare r record; v_rows jsonb; v_n bigint; v_md5 text; v_tables jsonb:='{}'::jsonb; v_mig jsonb:='[]'::jsonb;
 begin
   for r in select t.rel from foundation.backup_tables() t loop
-    execute format('select coalesce(jsonb_agg(to_jsonb(x) order by x::text),''[]''::jsonb), count(*), '
-                   ||'md5(coalesce(string_agg(x::text, E''\n'' order by x::text),'''')) from %s x', r.rel)
+    execute format('select coalesce(jsonb_agg(to_jsonb(x) order by x::text collate "C"),''[]''::jsonb), count(*), '
+                   ||'md5(coalesce(string_agg(x::text, E''\n'' order by x::text collate "C"),'''')) from %s x', r.rel)
        into v_rows, v_n, v_md5;
     v_tables:=v_tables||jsonb_build_object(r.rel, jsonb_build_object('n',v_n,'md5',v_md5,'rows',v_rows));
   end loop;
