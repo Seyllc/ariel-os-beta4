@@ -32,7 +32,7 @@ $f$;
 -- contradiction anywhere in the version blocks graduation, and remains visible.
 create function foundation.edl_progress(p_rule_id uuid,p_version integer)
 returns jsonb language plpgsql stable set search_path='' as $f$
-declare a record; seen text[]:='{}'; ks text[]; n int:=0; applied int; contradicted int; overlaps int:=0; reviewed int;
+declare a record; seen text[]:='{}'; ks text[]; n int:=0; applied int; contradicted int; overlap_count int:=0; reviewed int;
 begin
  select count(*) into applied from foundation.learned_application la
   where la.rule_id=p_rule_id and la.version=p_version and la.outcome='APPLIED';
@@ -57,9 +57,9 @@ begin
    order by la.created_at,la.id
  loop
   ks:=foundation.edl_group_case_keys(a.gid);
-  if cardinality(ks)=0 or ks && seen then overlaps:=overlaps+1; else n:=n+1; seen:=seen||ks; end if;
+  if cardinality(ks)=0 or ks && seen then overlap_count:=overlap_count+1; else n:=n+1; seen:=seen||ks; end if;
  end loop;
- return jsonb_build_object('applied',applied,'reviewed',reviewed,'verified_cases',n,'overlapping_cases_excluded',overlaps,
+ return jsonb_build_object('applied',applied,'reviewed',reviewed,'verified_cases',n,'overlapping_cases_excluded',overlap_count,
    'unresolved_contradictions',contradicted,'required_cases',3,'ready',n>=3 and contradicted=0);
 end $f$;
 
