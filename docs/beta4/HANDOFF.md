@@ -105,3 +105,5 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
    - El propietario elige cuáles de las 10 definiciones de Beta 3 (`therapy.interventions`, todas `active`) se copian. Según THERAPY_V1, una intervención es una herramienta del propietario; `comparative_hypothesis_refinement`, `mechanism_discrimination_protocol` y `session_structure` parecen protocolos del agente.
    - Beta 3 solo tiene `label` y `purpose` (3 sin `purpose`); «en qué consiste» se completa con el propietario o queda vacío.
    - Después: `sql/044`, `tests/t2/`, CI, aplicar con autorización y copiar las definiciones de base a base, fuera de Git.
+
+- **Profile (PRF-01, propuesta, 2026-12-09 CST):** revisar [PROFILE_DESIGN](PROFILE_DESIGN.md). El propietario acepta el enfoque longitudinal y añade contrato de consumo de frutos; distinguir propósito, evidencia, vigencia y consecuencias. Antes de SQL, cerrar contrato, diseño de persistencia y límites de uso. EDL1.5 sigue su piloto natural (evidencia alojada en #116); PORT-01 #107 se conserva pendiente de conciliación.
