@@ -1,6 +1,6 @@
 # Profile — contrato fundamental y consumo (PRF-01)
 
-**Estado:** [PROPOSED] Diseño, conversación del propietario 2026-12-09 CST. El propietario acepta abordar contrato, persistencia y recuperación y añade expresamente un contrato de uso de los frutos de Profile. Los detalles de este documento son propuestas para revisión, no autorización de SQL ni de uso de datos reales. Antecedente: PORT-01, PR #107 (pendiente de integración); [CORE](CORE.md), [FUNCTIONAL_REQUIREMENTS](FUNCTIONAL_REQUIREMENTS.md), [EDL1_DESIGN](EDL1_DESIGN.md). EDL1.2–1.4 en main y alojado, piloto EDL1.5 documentado en PR #116 pendiente de integrar; B1 restauración real comprobada.
+**Estado:** [DECIDED — PRINCIPIOS; PROPOSED — DETALLES] Diseño de conversación del propietario 2026-12-09 CST, aprobado para avanzar (🟢, PR #117 fusionado). El propietario acepta abordar contrato, persistencia y recuperación y añade expresamente un contrato de uso de los frutos de Profile. Los detalles de este documento son propuestas para revisión, no autorización de SQL ni de uso de datos reales. Antecedente: PORT-01, PR #107 (pendiente de integración); [CORE](CORE.md), [FUNCTIONAL_REQUIREMENTS](FUNCTIONAL_REQUIREMENTS.md), [EDL1_DESIGN](EDL1_DESIGN.md). EDL1.2–1.4 en main y alojado, piloto EDL1.5 documentado en PR #116 pendiente de integrar; B1 restauración real comprobada.
 
 ## Principio invariante
 
@@ -30,7 +30,7 @@ Separar interfaces propuestas de contribución, consulta interna, consumo contex
 ## Tramos de desarrollo propuestos
 
 PRF-01 contrato fundamental: temporalidad y separación de autoridad, categorías, límites y contrato de consumo como parte del diseño desde el inicio.
-PRF-02 persistencia: observaciones, hipótesis, relaciones con evidencia, revisiones y controles del dueño. Diseñar validez temporal y tiempo de conocimiento, dedup por fuente y dependencia; fijar modelo físico y permisos después de revisión.
+PRF-02 persistencia: véase [PROFILE_PERSISTENCE](PROFILE_PERSISTENCE.md), modelo candidato.  observaciones, hipótesis, relaciones con evidencia, revisiones y controles del dueño. Diseñar validez temporal y tiempo de conocimiento, dedup por fuente y dependencia; fijar modelo físico y permisos después de revisión.
 PRF-03 recuperación progresiva: proyección actual y consultas históricas con contexto/propósito, presupuesto de información, procedencia y ausencia explícita de conocimiento; no carga universal.
 PRF-04 consumo gobernado: implementar interfaces de uso según propósito, restricciones y trazabilidad; no permitir que PRF-03 habilite uso productivo de Profile antes de cerrar este contrato. Separar lecturas de introspección y contexto disponible para una decisión. Implementar pruebas sintéticas y revisión.
 PRF-05 piloto natural multiagente con datos reales solo tras autorización. Inicialización mínima, no llenar desde memorias o conversaciones históricas sin consentimiento y política de importación; preservar límites de fuentes. No fabricar descubrimientos ni puntuar agentes por cantidad de hipótesis.
