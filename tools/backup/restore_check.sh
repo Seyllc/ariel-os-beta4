@@ -23,7 +23,8 @@ open(out, 'w', encoding='utf-8').write(esc + '\n')
 PY
 psql -X -v ON_ERROR_STOP=1 -d "$DB" -q \
   -c "create table backup_doc(doc jsonb)" \
-  -c "\\copy backup_doc from '$TMP'" \
+  -c "\\copy backup_doc from stdin" < "$TMP"
+psql -X -v ON_ERROR_STOP=1 -d "$DB" -q \
   -c "create table backup_load(rel text primary key, n bigint, md5 text, rows jsonb)" \
   -c "insert into backup_load select t.key, (t.value->>'n')::bigint, t.value->>'md5', t.value->'rows'
         from backup_doc d, jsonb_each(coalesce(d.doc->'backup',d.doc)->'tables') t
