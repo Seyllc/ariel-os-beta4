@@ -85,6 +85,21 @@ Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el ín
 
 Diseño: [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md).
 
+## Lista de compras de materiales — prioridad alta (registrado 2026-12-10)
+
+**Alta, no la primera.** El propietario pidió ponerla alto en la lista sin desplazar lo que está en curso; el orden exacto frente a EDL1, Profile y la ronda T2/P2 lo decide él. Ya estaba anotada como pendiente en HANDOFF (capturas de materiales solo como texto, no `RESOURCE`; sin vista de lista de compras; lista general con liga opcional al trabajo).
+
+**Problema real:** va a la tienda dos o tres veces por el mismo trabajo y se le olvida algo. Llega en modo «agarro lo que ocupo y me salgo» porque las tiendas concurridas le dan ansiedad; en ese momento no hay espacio para recordar. La lista no puede depender de que él se acuerde.
+
+Principios propuestos por el agente el 2026-12-10 y aceptados por el propietario como base del diseño:
+
+1. **Apuntar sin costo:** cualquier «se me acabó X» o «me falta X», dicho en cualquier conversación o dominio, entra a la lista sin que lo pida.
+2. **Aparece en el momento justo:** cuando dice «voy a la tienda» (o equivalente), el agente le da la lista completa sin que la pida.
+3. **Ordenada para recorrer la tienda:** por pasillo o tipo de material (plomería, eléctrico, tornillería…), para entrar y salir.
+4. **Corta y para oírla:** se escucha manejando antes de bajarse; sin bloques de código.
+
+Diseño en una instancia aparte; sin SQL hasta que el propietario apruebe el diseño.
+
 ## Ideas futuras (sin plan ni fecha)
 
 Ideas que el propietario considera valiosas pero que **no están planeadas a corto plazo**: primero se termina la base del sistema. No se diseñan ni se implementan sin una instrucción nueva del propietario.
