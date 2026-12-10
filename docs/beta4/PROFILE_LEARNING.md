@@ -42,12 +42,31 @@ Propuesta de procedimiento: buscar aportaciones relacionadas; registrar contribu
 
 La persistencia admisible de una observación o hipótesis no exige confirmación individual; autorización de uso depende de propósito, impacto y contrato de dominio. Una hipótesis débil puede orientar una pregunta o adaptación reversible, no justificar hechos ni decisiones de alto impacto. Las acciones externas siguen su autorización separada. Si falta claridad decisiva, pedir confirmación; si no bloquea, conservar incertidumbre sin convertir Profile en otra bandeja de pendientes. Controles de corrección, disputa, exclusión/restitución y retención de PRF-02 permanecen vigentes. No interpretar ausencia de confirmación como acuerdo.
 
+## Catálogo temático y frontera de propiedad
+
+[DECIDED — OWNER] Los acontecimientos biográficos, hitos y fechas pertenecen a Personal, no a Profile. Profile representa las comprensiones y significados cambiantes asociados a ellos; un hecho no se vuelve rasgo por ser importante. El procesamiento emocional y las explicaciones terapéuticas permanecen en Therapy. Igual distinción para otros dominios: una actividad registrada en Work puede ser evidencia de una capacidad o preferencia contextual, pero Profile no reescribe el trabajo ni infiere autorización.
+
+[PROPOSED] Catálogo temático abierto, con etiquetas normalizadas no obligatorias: gustos e intereses (referencia al gusto declarado canónico de Personal, matices y significado en Profile), valores y principios, habilidades y conocimientos, hábitos y tendencias, comunicación, dinámica interpersonal y motivaciones, y significado evolutivo de experiencias. Un tema desconocido puede registrarse sin clasificación temática definitiva; lo que sí se exige desde la entrada es categoría epistémica, procedencia, contexto y finalidad. Sin casillas obligatorias ni inventario de la persona. No crear un segundo archivo biográfico.
+
+## Proyección longitudinal del significado
+
+[DECIDED — OWNER] Un mismo acontecimiento puede tener múltiples proyecciones en momentos y contextos distintos; no son necesariamente contradictorias ni obligatoriamente sucesivas. Conservarlas en paralelo si corresponden a lentes distintos. No crear proyecciones automáticamente para todo evento, solo cuando exista evidencia pertinente de comprensión y valor legítimo de uso.
+
+[PROPOSED] Separar tres coordenadas: tiempo de la experiencia referenciada (evidence_occurrence y fuente canónica); tiempo de vigencia de la perspectiva sobre esa experiencia (valid_time de la aportación); tiempo de registro/conocimiento del agente (recorded_at). Ejemplo ficticio: una mudanza en el año A puede verse como pérdida en A, oportunidad en B y aprendizaje en C. Si en C se relata cómo se vivió en A, la fecha de conocimiento es C, la perspectiva reportada se refiere a A y el evento sigue fechado en A. Una nueva perspectiva no corrige automáticamente la anterior; una corrección de quién dijo qué o cuándo sí corrige nuestra comprensión. La precisión temporal desconocida se conserva, no se rellena.
+
+Consultas objetivo de PRF-03: dado un acontecimiento autorizado, recuperar cómo el propietario lo veía en un periodo (autodescripción o interpretación claramente distinguida); cómo lo considera según evidencia actual pertinente; y qué entendía el sistema en un corte histórico de conocimiento. El resultado conserva las perspectivas coexistentes y sus límites, no reconstruye estados mentales ausentes. Exclusión del usuario y permisos se aplican incluso a cortes históricos. El modelo candidato contiene las coordenadas necesarias conceptualmente; verificar que las consultas y pruebas de concurrencia las respetan antes de congelar el esquema físico.
+
+## Fuentes candidatas y admisión
+
+[PROPOSED] En primera instancia, declaraciones directas capturadas con procedencia; observaciones de interacciones naturales (distinguir reporte, conducta observable e interpretación); referencias a evidencia canónica disponible en dominios autorizados. Una cita de otro agente requiere rastrear el origen, no cuenta como declaración directa del propietario ni corroboración independiente. Personal/Identity conservan autoridad sobre gustos, biografía e identidad; Work/Office/Finance sobre sus hechos operativos. Profile no los copia ni los modifica. Health/Therapy y contenido íntimo permanecen restringidos: no admitir por defecto en carril general, ni inferir permiso de lectura de una referencia. Material externo/histórico fuera de Beta 4 excluido inicialmente hasta política de importación explícita. El catálogo de fuentes habilitadas, controles de retención y borrado quedan sujetos a revisión antes de implementación.
+
 ## Aceptación propuesta (solo fixtures)
 
 - Una autodescripción literal se conserva como tal; inferencia de un agente sobre ella no se vuelve verdad ni se confunde con preferencia canónica.
 - Una reacción inducida se registra únicamente en su alcance; no aumenta corroboración causal. Una reacción intensa no invalida una petición explícita de tratar el tema.
 - Misma conducta con dos motivos plausibles; ambas hipótesis permanecen disponibles y una decisión anterior no se proyecta después de perder pertinencia. La corrección de una interpretación sobre el pasado no se reporta como cambio del propietario.
 - Contraevidencia o contexto incompatible impide consolidación universal; dos agentes que citan una fuente común no cuentan como dos corroboraciones. Una síntesis derivada conserva desacuerdo y desconocidos.
+- Un evento canónico único con tres perspectivas fechadas y una aportación tardía permite distinguir experiencia, perspectiva y conocimiento; dos perspectivas compatibles no se sobrescriben. No se duplican hechos biográficos ni se inventan perspectivas ausentes.
 - Menor fricción observada sin crear confirmaciones innecesarias; no se obtienen nuevos permisos de un patrón; fuente sensible excluida de contexto operativo y no duplicada.
 
-**Siguiente:** delimitar catálogo temático inicial, elegibilidad de fuentes y retención/control antes de congelar el esquema físico; después PRF-03/04 recuperación y consumo gobernados. No se han ejecutado pruebas de implementación: únicamente revisión documental.
+**Siguiente:** revisar catálogo temático inicial y elegibilidad de fuentes propuestas; definir retención/control antes de congelar el esquema físico; después PRF-03/04 recuperación y consumo gobernados. No se han ejecutado pruebas de implementación: únicamente revisión documental.
