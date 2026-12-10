@@ -31,3 +31,15 @@ Se mantiene el hallazgo de autoridad de #120. F4 identifica a la plataforma; la 
 ## Siguiente paso exacto
 
 Revisar la migración 065, la prueba de contrato, la restauración B1 y el diff contra 81a8b77. Reconciliar el HANDOFF con #107 y #116 cuando se autorice integrar. Rama y commit permanecen locales.
+
+### Compatibilidad B1 entre 064 y 065
+
+PostgreSQL 17.6 local. Se reconstruyó 001–064 desde `81a8b77`, se capturó el evento sintético `fictional:b1:pre065` y se exportó con `public.ariel_os_backup`. La lista de migraciones alojadas estaba vacía en esta instancia local. El SHA-256 del archivo, antes y después de las pruebas, fue `bdbb020351c6d754ed88dceb9f434e5773870b71d7ab7f54b5b1fd8f7c381fb6`.
+
+| Operación sobre bases desechables independientes | Resultado observado |
+|---|---|
+| Restaurar el archivo con el esquema y el script B1 de `81a8b77` | `B1 RESTORE PASS: 103 tables, 91 rows`. Todos los conteos y MD5 coincidieron. |
+| Restaurar el mismo archivo con el esquema y el script B1 de `9948a2e` | El script devolvió error. `B1 RESTORE FAIL: table sets differ (backup vs sql/)` antes de cargar las filas. |
+| Aplicar 065 sobre la copia que había pasado B1 en 064 | 108 tablas en el respaldo, cinco de Profile con cero filas en total, una fila para el evento de control. Pasaron `tests/profile/contributions.sql` y `tests/p5/rls_all_tables_smoke.sql`. |
+
+El control de igualdad de conjuntos se ejecutó tal como está en cada revisión. En Git Bash para Windows, la prueba de 064 suministró a `mktemp` una ruta legible por el cliente PostgreSQL nativo. La prueba usó exclusivamente el archivo ficticio recién generado.
