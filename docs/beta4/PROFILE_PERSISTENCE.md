@@ -1,0 +1,47 @@
+# PRF-02 — Persistencia longitudinal de Profile
+
+**Estado:** [PROPOSED] Modelo candidato para revisión del propietario. PRF-01 integrado (#117, ef0d527); propietario dio luz verde para continuar. Este tramo diseña persistencia, no crea SQL ni activa Profile. Contrato rector: [PROFILE_DESIGN](PROFILE_DESIGN.md), CORE, FR-AUT/ROUTE/RETRIEVAL. Precedentes técnicos: 049 (Personal), 062–064 (EDL); reutilizar principios, no la máquina de estados de reglas operativas.
+
+## 1. Unidad de conocimiento
+
+La unidad es una afirmación contextual y revisable sobre el propietario, no un atributo de personalidad cuyo valor actual es único. Su identidad técnica agrupa la conversación acerca de una misma hipótesis o comprensión; un identificador de tema sirve para descubrir relaciones, no para imponer consenso. El propietario puede preferir algo en contexto A y lo contrario en B, o cambiar aun dentro del mismo día. No exigir valores de una taxonomía psicológica ni una puntuación.
+
+Observaciones y autodescripciones se recuperan de sus fuentes canónicas. Una observación debe describir lo sucedido sin inferir intención; una autodescripción se atribuye al propietario sin extrapolarla. Las interpretaciones y patrones respaldados siguen siendo comprensión del sistema, nunca hechos canónicos. La síntesis actual se deriva y no se vuelve fuente independiente.
+
+## 2. Modelo relacional candidato
+
+| Relación | Responsabilidad y campos conceptuales |
+|---|---|
+| profile.claim | id, owner_id FK a Identity (solo propietario vigente), topic_key normalizada no exclusiva, created_at, created_by FK al agente, lane REAL/SYNTHETIC. Agrupa historia de una afirmación; no contiene el supuesto valor actual. |
+| profile.contribution | id, claim_id FK, parent_contribution_id opcional dentro de claim, agent_id, submission_ref, kind OBSERVATION/SELF_DESCRIPTION/INTERPRETATION/HYPOTHESIS/SYNTHESIS, statement mínimo, context tipado + alcance textual mínimo, sensitivity, valid_time (desde/hasta/instante con precisión/explícitamente desconocido), recorded_at servidor, relation NEW/REFINE/CHALLENGE/CORRECT/CHANGE_REPORTED, rationale y límites. Inmutable durante retención; alternativas concurrentes permitidas. |
+| profile.evidence | id, contribution_id FK, source_event_id FK Foundation, role SUPPORT/CONTRADICT/LIMIT, source_origin_key(s) verificables normalizados, evidence_occurrence, source_domain validado, dependence INDEPENDENT/EXPOSED/ELICITED/UNKNOWN, assessed_by FK. Referencias, no transcripción del evento. Distintas fuentes pueden apoyar/refutar una aportación. |
+| profile.contribution_dependency | contribution_id, prior_contribution_id, relation DERIVED_FROM/EXPOSED_TO/CONTRASTS, FK a aportaciones del mismo propietario y carril; rechazar ciclos. Identifica exposición a interpretaciones previas, incluso de otro agente/claim; no genera corroboración. |
+| profile.owner_control | id, claim_id, contribution_id opcional, action CORRECT/DISPUTE/CONFIRM_SELF_DESCRIPTION/EXCLUDE_USE/RESTORE_USE/REQUEST_ERASURE, owner_event_id FK, recorded_at, agent_id, submission_ref, scope tipado. Confirmación literal y alcance exacto; historial de control, autoridad distinta de evidencia semántica. |
+
+No materializar una tabla de perfil definitivo ni contador de confianza. Una vista interna deriva ramas vigentes, evidencia única, contraevidencia y restricciones de consumo, con versiones y dos dimensiones temporales. PRF-03/04 definirán consulta/acceso de consumo; no exponer la vista directamente al conector de operación. Si una evidencia solo existe en contexto externo, no enlazar un evento inventado ni copiar memoria histórica sin política de importación aprobada; capturar solo fuentes admisibles con procedencia.
+
+## 3. Dos tiempos, no un estado permanente
+
+Tiempo de realidad: instante/intervalo del que habla la aportación; precisión y límites explícitos. No usar timestamp de registro para completar una fecha desconocida. Tiempo de conocimiento: timestamp servidor de incorporación de aporte, evidencia o control. Permitir consultas conceptuales as_of_valid(t), known_at(k), ambas con contexto. Si llega hoy una fuente de ayer, no altera lo que el sistema sabía ayer. Si cambia la interpretación sobre ayer, representar una corrección retrospectiva y no afirmar que cambió el propietario. Si el propietario dice que ahora prefiere otra cosa, registrar la nueva autodescripción con tiempo pertinente, sin borrar la anterior. Sin fecha final, no convertir vigencia abierta en certeza eterna: la actualidad depende de pertinencia, contexto y evidencia temporal.
+
+La relación CHANGE_REPORTED exige una fuente que indique cambio; CORRECT modifica entendimiento de una fuente o alcance, no la historia de la persona. CHALLENGE expresa desacuerdo, no supersesión. Una revisión posterior no gana solo por ser posterior. La proyección debe señalar simultaneidad, incompatibilidad, contexto distinto o desconocido. Pasado y actual no se confunden.
+
+## 4. Escritura con evidencia, colaboración y sesgo
+
+Entrada conceptual: contribute(claim?, topic, kind, statement, scope, time, source_refs, dependencies, submission_ref), attach_evidence(contribution, source_refs y roles, submission_ref), owner_control(owner_event_id). No fijar firmas SQL todavía. Usar F4 para inyectar agente e idempotencia por agente+submission_ref; mismo payload devuelve recibo, distinto payload con misma clave se rechaza. Cada aporte incluyendo evidencia inicial se valida atómicamente. Debe existir fuente pertinente, no hipótesis sin fuente. Contribuciones divergentes no requieren permiso de su autor anterior. Reutilizar claim existente si la afirmación realmente es la misma; si hay duda mantener aportaciones separadas relacionadas en vez de unir semántica a fuerza. Evitar proliferación por paráfrasis mediante búsqueda previa y claves técnicas, sin pretender dedup semántico perfecto.
+
+No equiparar UUID distinto con independencia. Deducción de duplicados de fuente como en 064 (identidad original cuando existe y huella contextual conservadora); agrupar reenvíos y ecos. Declarar exposición a una hipótesis previamente consultada y marcar evidencia inducida o desconocida; una captura espontánea posterior puede ser nueva evidencia si no depende de la hipótesis y es pertinente. Nunca computar la síntesis misma ni el acuerdo entre agentes como prueba independiente. No fijar número universal de pruebas ni promover automáticamente a hecho por frecuencia: una evidencia explícita puede bastar para una autodescripción, mientras un patrón requiere apoyo longitudinal y límites. Contraevidencia material permanece visible; desacuerdo no se resuelve por mayoría.
+
+El servidor valida estructura, identidad, integridad de referencias, admisión de fuentes, carril, idempotencia y controles, no la verdad del lenguaje. Dependencia y pertinencia declaradas por agente requieren revisión y pruebas de comportamiento; no prometer que se conocen todas las exposiciones externas.
+
+## 5. Autoridad y seguridad
+
+Un solo propietario; FK de identidad, carril inmutable, agente verificado por conector y permisos/contratos existentes. Todas las tablas nuevas con RLS y revocación directa conforme a Foundation. Las funciones de escritura/control de Profile no se pueden usar para cambiar Identity, Personal, Therapy, Work, Finance, Health, Office ni reglas EDL. Los hechos canónicos solo se referencian. Fuentes sensibles/no pertinentes excluidas del carril general; no importar material terapéutico al dominio Profile no clínico ni contenido de terceros para perfilarles. Una clasificación de sensibilidad no es permiso; aplicar el propósito/impacto antes de entregar datos. La clasificación de fuentes y categorías por dominio requiere definición explícita previa a la implementación.
+
+Control del propietario con evento literal y alcance; disputa o corrección tiene prioridad en proyección de consumo, sin borrar interpretaciones históricas por defecto. EXCLUDE_USE bloquea entrega futura incluso por consultas históricas de consumo; RESTORE_USE requiere acción explícita. Una revisión por agente no puede levantar exclusión. La conservación append-only es una propiedad durante retención, no un compromiso de conservar información personal para siempre. Erasure es procedimiento separado: definir alcance, relaciones, copia de seguridad y no resurrección por restauración; no prometer borrado criptográfico/remoto previo a diseñarlo. No exponer contenido excluido salvo inspección explícita del propietario con contrato específico.
+
+## 6. Aceptación y siguiente etapa
+
+Pruebas aisladas: propietario vacío, dos aportes simultáneos con el mismo tema y distintos agentes, retry y colisión idempotente, desafío/refinamiento no destructivo, duplicación de fuente y evidencia inducida sin independencia, fecha desconocida, información tardía, corrección retrospectiva, cambio temporal, exclusión no levantable por agente, separación sintético/real y fuente inexistente/no permitida. Revisar RLS, permisos, integridad, restauración B1 y PAR-01. Probar consumidores por separado en PRF-03/04; no dar al agente operativo una vía de lectura indiscriminada ni activar piloto hasta cerrar consumo.
+
+Pendiente de revisión: catálogo inicial mínimo de temas y categorías de uso; límites de retención, política de fuente sensible y borrado; criterios de consolidación por categoría; elección de estructura física exacta. Modelo deliberadamente pequeño y extensible. Ninguna migración ni datos reales en este tramo.
