@@ -23,13 +23,38 @@ begin
   end loop;
 end $load$;
 set session_replication_role=origin;
+-- Replica mode skips FK triggers. Verify every Profile FK against restored
+-- rows (including the ordinal keys that enforce strict dependency order).
+do $profile_fk$
+declare fk record; predicates text; present text; broken boolean;
+begin
+ for fk in select * from pg_constraint where connamespace='profile'::regnamespace and contype='f' loop
+   select string_agg(format('p.%I=c.%I',p.attname,c.attname),' and '),
+          string_agg(format('c.%I is not null',c.attname),' and ')
+     into predicates,present
+     from unnest(fk.conkey,fk.confkey) k(child,parent)
+     join pg_attribute c on c.attrelid=fk.conrelid and c.attnum=k.child
+     join pg_attribute p on p.attrelid=fk.confrelid and p.attnum=k.parent;
+   execute format('select exists(select from %s c where %s and not exists(select from %s p where %s))',
+                  fk.conrelid::regclass,present,fk.confrelid::regclass,predicates) into broken;
+   if broken then raise exception 'B1 RESTORE FAIL: invalid Profile FK %',fk.conname; end if;
+ end loop;
+ if exists(select from profile.evidence e join foundation.event f on f.id=e.fixture_event_id
+           where f.source_kind<>'profile_fixture' or f.raw_payload<>'{"synthetic":true,"domain":"profile"}'::jsonb
+              or e.source_hash<>f.content_sha256 or e.source_origin_key<>f.source_ref or e.occurrence_at is distinct from f.occurred_at)
+ or exists(select from profile.contribution c where
+   not exists(select from profile.evidence e where e.contribution_id=c.id and e.role='SUPPORT' and e.submission_ref is null)
+   or (c.kind='SYNTHESIS' and not exists(select from profile.contribution_dependency d where d.contribution_id=c.id)))
+ or exists(select from profile.contribution c join profile.contribution p on p.id=c.parent_id where p.ordinal>=c.ordinal)
+ then raise exception 'B1 RESTORE FAIL: invalid Profile provenance or ancestry'; end if;
+end $profile_fk$;
 -- Identity columns continue after the highest restored value.
 do $seq$
 declare r record; v_max bigint;
 begin
   for r in select a.attrelid::regclass::text rel, a.attname col, pg_get_serial_sequence(a.attrelid::regclass::text, a.attname) seq
              from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
-            where a.attidentity<>'' and n.nspname in ('foundation','identity','work','office','finance','health','personal','therapy') loop
+            where a.attidentity<>'' and n.nspname in ('foundation','identity','work','office','finance','health','personal','therapy','profile') loop
     execute format('select max(%I) from %s', r.col, r.rel) into v_max;
     if v_max is not null then perform setval(r.seq, v_max); end if;
   end loop;

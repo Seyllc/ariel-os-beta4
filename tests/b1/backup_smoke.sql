@@ -49,7 +49,7 @@ begin
  end if;
  if (select count(*) from jsonb_object_keys(v_b#>'{backup,tables}'))
     <> (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
-         where c.relkind='r' and n.nspname in ('foundation','identity','work','office','finance','health','personal','therapy'))-1 then
+         where c.relkind='r' and n.nspname in ('foundation','identity','work','office','finance','health','personal','therapy','profile'))-1 then
    raise exception 'B1 FAIL: the backup misses tables of the domain schemas';
  end if;
  raise notice 'B1 CONTENT PASS: every domain table, no keys, counts and md5 equal to the live tables';
