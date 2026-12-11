@@ -1,0 +1,44 @@
+# PRF-03/04 — Recuperación progresiva y consumo gobernado de Profile
+
+**Estado:** [DECIDED — OWNER: principios de recuperación/consumo, 2026-12-10 CST; PROPOSED — mecánica pendiente]. Continúa PRF-01, PRF-02L, PRF-02P y PRF-P3-01. No autoriza SQL, despliegue ni piloto real. P3a/P3b delegado en issue #124; no modificar sus contratos físicos en este tramo. La retroalimentación de Claude procede de uso reportado del sistema, no de una prueba de Profile desplegado. Sus síntomas generales se trasladan a ROADMAP, no se convierten en responsabilidades de Profile.
+
+## 1. Descubrimiento sin carga universal
+
+[DECIDED — OWNER] Combinar iniciativa contextual del agente y disparadores concretos. El agente no sabe lo que no sabe; el patrón de index/Progressive Retrieval permite descubrir existencia de contexto sin cargar todo. Una identidad resuelta o dominio abierto activa una comprobación ligera y contextual; no implica carga de todo Profile. No usar nombres sin resolver como equivalentes de entidades conocidas. El contexto mínimo de identidad procede de Identity; la comprensión del propietario procede de Profile. Las fechas y parentescos son canónicos, no atributos de Profile.
+
+[DECIDED — OWNER] Filtrar según finalidad y dominio de entrada. Una consulta Work conserva ámbito operativo (Work, Office y Finance solo cuando la finalidad lo requiera; Identity como resolución). Personal y Therapy pueden requerir un espectro más amplio de recuperación automática, sujeto a pertinencia, contrato y políticas independientes; no admitir fuentes Health/Therapy por defecto ni revelar señal sensible no autorizada. No deducir autorización por el dominio elegido. Una entrada mixta se procesa por facetas explícitas, no por la unión indiscriminada de sus permisos. La petición actual prevalece sobre inferencias históricas. Identificar relevancia transversal no equivale a acceso ni a uso.
+
+[PROPOSED] Reutilizar R1/R3/R4: señal mínima autorizada de disponibilidad/pertinencia (sin contenido, metadatos sensibles ni conteo de datos restringidos); contexto breve si procede; profundización por pregunta concreta y fuente autorizada. No introducir Profile completo en bootstrap ni requerir una consulta adicional por cada mención repetida. Una señal puede ser indistinguible de ausencia cuando no hay permiso. Considerar disparadores: resolución de entidad, apertura/cambio de dominio, referencia temporal/histórica explícita, discrepancia material, solicitud de reflexión o cambio de propósito. Los últimos son candidatos, no políticas aprobadas por dominio. En el caso mixto evaluar cada propósito por separado. El backend aplica controles P3 y permisos por origen, clase, sensibilidad, propósito y operación; el agente no puede elevarlos declarando otro propósito.
+
+## 2. Correcciones y guía de trato
+
+[DECIDED — OWNER] Priorizar correcciones pertinentes a la comprensión del propietario; conservar fuente, categoría, alcance, fecha y autoridad de origen en backend; no narrarlas todas en el chat cotidiano. Distinguirlas de correcciones de identidad, hechos, reglas de Foundation/EDL1 u otros dominios. Sus pesos epistémicos dependen del tipo de evidencia y de la operación (inferencia, sugerencia, regla), no conceden autoridad. Una corrección no elimina perspectiva histórica ni prueba cambio de la persona. Su procedencia se puede inspeccionar cuando se necesite o el propietario pregunte. La corrección explícita relevante prevalece sobre la interpretación errónea, sin convertir toda autodescripción en hecho universal.
+
+[DECIDED — OWNER] Una guía de trato pertinente puede devolverse separada del contenido íntimo; orienta forma, ritmo, tono y cuidado. No fija evitación, sobreprotección, diagnóstico ni restricción permanente. La petición actual prevalece; incluso una guía mínima requiere permiso y no debe revelar por implicación un dato restringido. Una observación de intensidad en otro contexto no autoriza inferir vulnerabilidad presente. No guardar ni devolver detalles de terceros como perfiles.
+
+## 3. Temporalidad y suficiencia
+
+[DECIDED — OWNER] Pertinencia contextual y temporal relativa al punto de consulta: sin caducidad global. Recuperar periodo de perspectiva, corte de conocimiento, fecha/precisión de la experiencia cuando se conoce, evidencia actual o límites y contraevidencia pertinente. No presentar una explicación histórica como causalidad presente; si se desconoce su aplicabilidad, devolver incertidumbre. Consultas históricas no eluden las restricciones actuales.
+
+[DECIDED — OWNER] Parar cuando una ampliación tenga poca probabilidad de cambiar materialmente la respuesta; no agotar el almacén. Cache conversacional con invalidación por corrección, nueva evidencia, cambio de finalidad, restricciones y política; no reutilizar datos fuera del ámbito de autorización original.
+
+[PROPOSED] Límites de candidatos, bytes/tokens y profundidad por solicitud, salida explícita de suficiente/insuficiente, cursor y motivo de ampliación. No afirmar una certeza contrafactual sobre datos todavía no leídos: el criterio se prueba mediante escenarios con y sin dato decisivo. Si falta un dato material, profundizar con permiso, preguntar si bloquea, o reflejar desconocimiento. Caché acotada a conversación, propietario, carril, propósito, dominio, consulta temporal y versión de fuente/políticas/controles; revalidar antes de entregar o registrar uso, nunca permitir que la caché sustituya revocación. Límite de sesión no implica poder borrar lo ya leído por un modelo. No prometer control de inferencias externas.
+
+## 4. Consumo (PRF-04)
+
+[DECIDED — OWNER] Consumo silencioso si afecta únicamente la forma, en ajustes reversibles de bajo impacto (tono, longitud, presentación); explicitar fundamento y procedencia cuando modifica materialmente interpretación, conclusión, recomendación o pregunta. Una pregunta trivial de seguimiento no requiere sobrecargar de citas. En uso material permitir al propietario revisar, cuestionar y corregir premisas; distinguir hipótesis propia de palabras del propietario, fecha exacta o aproximada solo cuando conocida. No exponer información íntima en comunicaciones a terceros. Metadatos completos quedan disponibles en backend, no en cada respuesta. No usar Profile para invalidar instrucciones actuales o sustituir contrato de dominio; comprender nunca concede autoridad.
+
+[PROPOSED] Recibo de uso material con referencia de consulta/operación, contribuciones/versiones, finalidad e impacto, sin duplicar texto íntimo; revalidar dependencias, exclusiones y políticas antes de emitirlo. No registrar cada ajuste de forma. Separar inspección del dueño, reconocimiento, acceso puntual a fuentes y entrega para uso; evaluar permisos independientes P3 y cierre transitivo sobre antecedentes. No dar bypass por browse/read/about ni por contexto histórico. El backend verifica límites y trazabilidad, no puede demostrar que un agente citó fielmente o interpretó bien después de recibir contenido; pruebas adversariales de comportamiento complementan pruebas SQL.
+
+## 5. Pruebas candidatas
+
+- Una mención de entidad en Work no carga contexto íntimo ni revela su existencia; una consulta Personal/Therapy relevante puede descubrir contexto permitido. Una mención sin resolver no asume identidad. Entrada mixta conserva fronteras.
+- Una corrección relevante aparece antes de la hipótesis equivocada, con fuente y ámbito; corrección de fecha/identidad se resuelve por productor, no Profile. Una preferencia presente contradice guía previa y prevalece.
+- Un tema sin datos permitidos no induce invención ni consulta indiscriminada. Reconocimiento sin acceso no revela contenido; acceso sin aprendizaje no persiste; aprendizaje sin uso no entrega. Ausencia y denegación no filtran existencia.
+- Una perspectiva histórica relevante, otra contemporánea y una corrección retrospectiva mantienen los tres tiempos y desconocidos. Análisis actual no presume continuidad. Restricción vigente bloquea historia y derivado.
+- Cambio de propósito, nueva evidencia/corrección o revocación invalida/revalida caché y recibo. Presupuesto y criterio de parada requieren menos contexto sin omitir dato material.
+- Ajuste de formato silencioso, decisión sustantiva sustentada y corregible, no divulgación sensible a terceros, no autorización por perfil. Sin piloto real antes de P3 efectivo, PRF-03/04 CI, B1/PAR-01 y autorización de despliegue.
+
+## 6. Pendiente de cerrar el diseño
+
+Precisar señal mínima y su contrato físico (incluida exactitud/coste del disparo), matriz de rutas y casos mixtos, formato de entrega con presupuesto y criterios de parada, recibo y pruebas de caché. No duplicar tablas canónicas ni resolver aquí las deficiencias generales de recuperación que quedan en ROADMAP. Después revisión, implementación sintética por tramo y autorización separada de despliegue/piloto. No se han ejecutado pruebas de implementación.
