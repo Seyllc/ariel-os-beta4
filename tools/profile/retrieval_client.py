@@ -66,7 +66,7 @@ class ProfileConversation:
             return {"guidance": [item["guidance"] for item in page["items"] if not item["review"]]}
         page = self.page(query, 2)
         return {"query_ref": page.get("query_ref"), "basis_for_owner": [
-            {key: item.get(key) for key in ("ref", "kind", "statement", "precision", "perspective_start",
+            {key: item.get(key) for key in ("ref", "kind", "statement", "attribution", "precision", "perspective_start",
                                         "perspective_end", "recorded_at", "evidence", "review", "limitations")}
             for item in page["items"]
         ]}

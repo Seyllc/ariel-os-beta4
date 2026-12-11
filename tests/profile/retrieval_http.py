@@ -60,6 +60,13 @@ def main():
     assert client.response_context(query, impact="FORM", current_preference="Explain fully.") == {"guidance": ["Explain fully."]}
     basis = client.response_context(query, impact="QUESTION")["basis_for_owner"][0]
     assert basis["kind"] == "OBSERVATION" and basis["precision"] == "UNKNOWN" and basis["evidence"]
+    assert basis["attribution"] == {"kind": "AGENT_OBSERVATION", "agent_id": agent, "model": "UNKNOWN"}
+    evidence = basis["evidence"][0]
+    inspected = call("profile.inspect_source", dict(query=query, ref=evidence["ref"]))
+    assert evidence["origin_domain"] == "profile" and evidence["source_ref"] == source
+    assert UUID(inspected["source_agent_id"]) and inspected["source_agent_id"] == evidence["source_agent_id"]
+    assert inspected["source_ref"] == source and inspected["assessed_by"] == agent
+    assert not {"raw_text", "raw_payload", "statement"}.intersection(inspected)
     receipt = client.report(query, page, "INTERPRETATION", topic)
     assert client.report(query, page, "INTERPRETATION", topic) == receipt
     external = dict(query, audience="EXTERNAL_DRAFT", purpose="COMMUNICATION")

@@ -108,26 +108,71 @@ create function profile.scope_matches(p_id uuid,q jsonb,broad boolean) returns b
  else f.purpose<>q->>'purpose' or f.route_domain<>q->>'route_domain' end)
 $$;
 
-create function profile.review_marks(p_id uuid,p_purpose text) returns jsonb language sql stable set search_path='' as $$
+create function profile.review_marks(p_id uuid,p_purpose text,p_known_at timestamptz) returns jsonb language sql stable set search_path='' as $$
  with recursive ancestors(id) as (
  select p_id union select edge.id from ancestors a join profile.contribution c on c.id=a.id
  cross join lateral (select c.parent_id as id where c.parent_id is not null union all
  select d.prior_id from profile.contribution_dependency d where d.contribution_id=c.id) edge
  )
- select coalesce(jsonb_agg(jsonb_build_object('action',m.action,'ref',m.id) order by m.recorded_at,m.id),'[]')
+ select coalesce(jsonb_agg(jsonb_build_object('action',m.action,'ref',m.id,'recorded_at',m.recorded_at,'authority','OWNER_CONTROL','at_cut',m.recorded_at<=coalesce(p_known_at,'infinity')) order by m.recorded_at,m.id),'[]')
  from profile.owner_control m where m.action in ('CORRECT','DISPUTE','CONFIRM_SELF_DESCRIPTION')
  and m.purpose in ('ALL',p_purpose) and exists(select from ancestors a join profile.contribution c on c.id=a.id
  where m.claim_id=c.claim_id and (m.contribution_id is null or m.contribution_id=c.id))
 $$;
 
+-- Parent/dependency edges are immutable and point to older contributions.
+create view profile_runtime.retrieval_edge as
+ select id as child,parent_id as prior,relation from profile.contribution where parent_id is not null
+ union all select contribution_id,prior_id,relation from profile.contribution_dependency;
+revoke all on profile_runtime.retrieval_edge from public,anon,authenticated,service_role;
+
+create function profile.material_version(p_id uuid,q jsonb) returns bytea language sql stable set search_path='' as $$
+ with recursive ancestors(id) as (
+   select p_id union select e.prior from ancestors a join profile_runtime.retrieval_edge e on e.child=a.id
+ ), descendants(id) as (
+   select id from ancestors union select e.child from descendants d join profile_runtime.retrieval_edge e on e.prior=d.id
+ ), material(id) as (
+   select id from ancestors
+   union select c.id from descendants d join profile.contribution c on c.id=d.id
+   left join profile.retrieval_facet f on f.contribution_id=c.id
+   where c.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')
+   and (c.relation in ('CORRECT','CHALLENGE') or f.guidance_kind='CORRECTION'
+        or exists(select from profile.contribution_dependency dep where dep.contribution_id=c.id and dep.relation='CONTRASTS')
+        or exists(select from profile.evidence e where e.contribution_id=c.id and e.role in ('CONTRADICT','LIMIT')
+                  and e.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')))
+ ), required(id) as (
+   select id from material union select e.prior from required r join profile_runtime.retrieval_edge e on e.child=r.id
+ )
+ select case when bool_and(profile.scope_matches(r.id,q,false)
+   and profile.retrieval_permitted(r.id,q->>'purpose','ACCESS') and profile.retrieval_permitted(r.id,q->>'purpose','USE'))
+ then sha256(convert_to(jsonb_agg(jsonb_build_array(r.id,
+   (select jsonb_agg(e.id order by e.id) from profile.evidence e where e.contribution_id=r.id
+    and e.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')),
+   (select jsonb_agg(jsonb_build_array(edge.prior,edge.relation) order by edge.prior,edge.relation)
+    from profile_runtime.retrieval_edge edge where edge.child=r.id)) order by r.id)::text,'UTF8')) end
+ from required r
+$$;
+
+create function profile.source_metadata(e profile.evidence) returns jsonb language sql stable set search_path='' as $$
+ select jsonb_build_object('ref',e.id,'role',e.role,'dependence',e.dependence,'occurrence_at',e.occurrence_at,
+ 'recorded_at',e.recorded_at,'source_ref',f.event_id,'origin_domain',f.domain,'source_agent_id',ev.verified_agent_id,'assessed_by',e.assessed_by)
+ from profile.fixture_source f join foundation.event ev on ev.id=f.event_id
+ where f.event_id=e.fixture_event_id and f.owner_id=e.owner_id and f.lane=e.lane
+$$;
+create function profile.attribution(c profile.contribution) returns jsonb language sql immutable set search_path='' as $$
+ select jsonb_build_object('agent_id',c.agent_id,'model','UNKNOWN','kind',case c.kind
+ when 'SELF_DESCRIPTION' then 'ATTRIBUTED_OWNER_WORDS' when 'OBSERVATION' then 'AGENT_OBSERVATION'
+ else 'AGENT_INFERENCE' end)
+$$;
+
 create function profile.candidates(q jsonb, l integer)
 returns table(id uuid, priority integer, item jsonb) language sql stable set search_path='' as $$
- select c.id,case when profile.review_marks(c.id,f.purpose)<>'[]' or c.relation in ('CORRECT','CHALLENGE') or f.guidance_kind='CORRECTION' then 0 else 1 end,
- case l when 0 then null when 1 then jsonb_build_object('kind',f.guidance_kind,'guidance',f.guidance,'ref',c.id,'review',profile.review_marks(c.id,f.purpose))
- else jsonb_build_object('ref',c.id,'kind',c.kind,'relation',c.relation,'statement',c.statement,
+ select c.id,case when profile.review_marks(c.id,f.purpose,(q->>'known_at')::timestamptz)<>'[]' or c.relation in ('CORRECT','CHALLENGE') or f.guidance_kind='CORRECTION' then 0 else 1 end,
+ case l when 0 then null when 1 then jsonb_build_object('kind',f.guidance_kind,'guidance',f.guidance,'ref',c.id,'guidance_recorded_at',f.admitted_at,'admission_agent_ref',f.linked_by,'attribution',profile.attribution(c),'precision',c.precision_code,'perspective_start',c.perspective_start,'perspective_end',c.perspective_end,'source',(select jsonb_build_object('ref',ev.id,'source_ref',fs.event_id,'origin_domain',fs.domain) from profile.evidence ev join profile.fixture_source fs on fs.event_id=ev.fixture_event_id where ev.contribution_id=c.id and ev.role='SUPPORT' and ev.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity') order by ev.recorded_at,ev.id limit 1),'review',profile.review_marks(c.id,f.purpose,(q->>'known_at')::timestamptz))
+ else jsonb_build_object('ref',c.id,'kind',c.kind,'relation',c.relation,'statement',c.statement,'attribution',profile.attribution(c),
  'perspective_start',c.perspective_start,'perspective_end',c.perspective_end,'precision',c.precision_code,
- 'recorded_at',c.recorded_at,'limitations',c.limitations,'review',profile.review_marks(c.id,f.purpose),'facet',f.route_domain,'evidence',
- (select jsonb_agg(jsonb_build_object('ref',e.id,'role',e.role,'dependence',e.dependence,'occurrence_at',e.occurrence_at,'recorded_at',e.recorded_at) order by e.id)
+ 'recorded_at',c.recorded_at,'limitations',c.limitations,'review',profile.review_marks(c.id,f.purpose,(q->>'known_at')::timestamptz),'facet',f.route_domain,'evidence',
+ (select jsonb_agg(profile.source_metadata(e) order by e.id)
  from profile.evidence e where e.contribution_id=c.id and e.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')))
  end
  from profile.contribution c join profile.claim k on k.id=c.claim_id join profile.retrieval_facet f on f.contribution_id=c.id
@@ -144,7 +189,7 @@ returns table(id uuid, priority integer, item jsonb) language sql stable set sea
  else q->>'audience'='OWNER_INTERNAL' and f.purpose=q->>'purpose' and f.route_domain=q->>'route_domain'
  and (q->>'purpose'<>'COMMUNICATION' or f.route_domain not in ('personal','therapy','health'))
  and profile.retrieval_permitted(c.id,f.purpose,'ACCESS') and profile.retrieval_permitted(c.id,f.purpose,'USE')
- and (l=2 or f.guidance is not null) end
+ and profile.material_version(c.id,q) is not null and (l=2 or f.guidance is not null) end
 $$;
 
 create function profile.recognize(p_query jsonb,p_verified_agent_id uuid) returns jsonb language plpgsql set search_path='' as $$
@@ -156,7 +201,7 @@ create function profile.inspect_source(p_query jsonb,p_ref uuid,p_verified_agent
 declare result jsonb;
 begin
  perform profile.check_query(p_query);
- select jsonb_build_object('ref',e.id,'role',e.role,'dependence',e.dependence,'recorded_at',e.recorded_at,'occurrence_at',e.occurrence_at)
+ select profile.source_metadata(e)||jsonb_build_object('attribution',profile.attribution(c),'perspective_precision',c.precision_code)
  into result from profile.evidence e join profile.contribution c on c.id=e.contribution_id
  join profile.claim k on k.id=c.claim_id join profile.retrieval_facet f on f.contribution_id=c.id
  where e.id=p_ref and p_verified_agent_id is not null and p_query->>'audience'='OWNER_INTERNAL'
@@ -175,7 +220,7 @@ begin
 end $$;
 
 create function profile.page_version(q jsonb,l integer) returns bytea language sql stable set search_path='' as $$
- select sha256(convert_to(coalesce(jsonb_agg(to_jsonb(v) order by v.priority,v.id),'[]')::text,'UTF8'))
+ select sha256(convert_to(coalesce(jsonb_agg(jsonb_build_array(v.item,profile.material_version(v.id,q)) order by v.priority,v.id),'[]')::text,'UTF8'))
  from profile.candidates(q,l) v
 $$;
 create function profile.retrieve(p_query jsonb,p_layer integer,p_verified_agent_id uuid,p_cursor uuid default null,p_revalidate uuid default null)
