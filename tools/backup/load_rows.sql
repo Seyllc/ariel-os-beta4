@@ -3,6 +3,8 @@
 -- (session_replication_role) and the table backup_load(rel, n, md5, rows).
 \set ON_ERROR_STOP 1
 set timezone='UTC';
+-- Close live authority before even validating the input. B1 never imports a binding.
+truncate profile_runtime.binding;
 set session_replication_role=replica;
 do $load$
 declare r record; v_cols text; v_trunc text;
@@ -13,7 +15,7 @@ begin
     raise exception 'B1 RESTORE FAIL: table sets differ (backup vs sql/)';
   end if;
   select string_agg(rel, ', ') into v_trunc from backup_load;
-  execute 'truncate '||v_trunc;
+  execute 'truncate profile_runtime.binding, '||v_trunc;
   for r in select b.rel, b.rows from backup_load b order by b.rel loop
     select string_agg(quote_ident(a.attname), ',' order by a.attnum) into v_cols
       from pg_attribute a
@@ -46,6 +48,10 @@ begin
    not exists(select from profile.evidence e where e.contribution_id=c.id and e.role='SUPPORT' and e.submission_ref is null)
    or (c.kind='SYNTHESIS' and not exists(select from profile.contribution_dependency d where d.contribution_id=c.id)))
  or exists(select from profile.contribution c join profile.contribution p on p.id=c.parent_id where p.ordinal>=c.ordinal)
+ or exists(select from profile.owner_control r left join profile.owner_control x on x.id=r.referenced_exclusion
+   where r.action='RESTORE_USE' and (x.action is distinct from 'EXCLUDE_USE' or r.owner_id<>x.owner_id or r.claim_id<>x.claim_id
+   or r.contribution_id is distinct from x.contribution_id or r.purpose<>x.purpose))
+ or exists(select from profile_runtime.binding)
  then raise exception 'B1 RESTORE FAIL: invalid Profile provenance or ancestry'; end if;
 end $profile_fk$;
 -- Identity columns continue after the highest restored value.

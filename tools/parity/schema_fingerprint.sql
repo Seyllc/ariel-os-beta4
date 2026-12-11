@@ -3,7 +3,7 @@
 -- Funciones: dos huellas, con comentarios (F) y sin comentarios (F_code). Si F difiere y F_code
 -- coincide, la diferencia son solo comentarios dentro del cuerpo.
 -- Para localizar una diferencia: agrupar por k en vez de agregar y comparar los md5.
-with s as (select unnest(array['foundation','identity','work','office','finance','health','personal','therapy','profile','public']) n),
+with s as (select unnest(array['foundation','identity','work','office','finance','health','personal','therapy','profile','profile_runtime','public']) n),
 fn as (select p.oid, n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' k
          from pg_proc p join pg_namespace n on n.oid=p.pronamespace join s on s.n=n.nspname
         where p.prokind in ('f','p')

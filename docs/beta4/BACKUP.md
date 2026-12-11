@@ -26,3 +26,5 @@ Un respaldo solo cuenta como bueno si pasó esta prueba. El CI hace la misma vue
 ## Restaurar de verdad (emergencia)
 
 Mismo procedimiento sobre un proyecto Supabase nuevo: aplicar en orden el `sql/` de la revisión compatible (PAR-01), cargar con `tools/backup/load_rows.sql` como superusuario o rol con `session_replication_role`, verificar con `foundation.backup_table_hashes()`, desplegar las funciones Edge y emitir llaves nuevas del conector. NO VERIFICADO sobre un proyecto alojado nuevo.
+
+Desde 066, B1 incluye los principales históricos, las decisiones y los controles de Profile. El vínculo operativo de propietario y el esquema Auth quedan fuera de la exportación. Antes de cargar se vacía el vínculo, incluso si la validación posterior falla. Una copia restaurada requiere reconciliación externa de decisiones posteriores y vinculación administrativa deliberada para abrir el canal. [Verificación P3](PROFILE_P3_TESTING.md).
