@@ -3,6 +3,8 @@
 -- (session_replication_role) and the table backup_load(rel, n, md5, rows).
 \set ON_ERROR_STOP 1
 set timezone='UTC';
+-- Close live authority before even validating the input. B1 never imports a binding.
+truncate profile_runtime.binding;
 set session_replication_role=replica;
 do $load$
 declare r record; v_cols text; v_trunc text;
@@ -13,7 +15,7 @@ begin
     raise exception 'B1 RESTORE FAIL: table sets differ (backup vs sql/)';
   end if;
   select string_agg(rel, ', ') into v_trunc from backup_load;
-  execute 'truncate '||v_trunc;
+  execute 'truncate profile_runtime.binding, '||v_trunc;
   for r in select b.rel, b.rows from backup_load b order by b.rel loop
     select string_agg(quote_ident(a.attname), ',' order by a.attnum) into v_cols
       from pg_attribute a
