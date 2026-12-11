@@ -858,3 +858,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - Diseño (061): llave de un solo uso con vencimiento, emitida por SQL y guardada solo como hash; `public.ariel_os_backup(key)` detrás de la función Edge `ariel-os-backup` (misma puerta que F4); todas las tablas de los esquemas de dominio en una instantánea, con conteo y md5 por tabla; `foundation.backup_table_hashes()` para comparar una copia restaurada. Solo datos: el esquema sale de `sql/`.
 - El respaldo tiene datos reales sensibles: fuera de Git, en Drive del propietario (`Ariel OS / Backups`), comprimido. Sin cifrado propio: depende de la privacidad de su Drive. Ver [BACKUP](BACKUP.md).
 - Pendiente: frecuencia y automatización (tarea programada), NO decidido.
+
+
+### PRF-P3-01 — Fronteras de autoridad y autenticación directa (2026-12-10 CST) [DECIDED — OWNER]
+
+- [DECIDED — OWNER] El propietario aprueba la separación en tres niveles: operación cotidiana dentro de contratos F4/SPM; preparación de cambios técnicos de desarrollo con autorización conversacional explícita; ampliación de privilegios, cambios de políticas de autoridad y controles reservados mediante confirmación independiente del propietario con Supabase Auth. No introducir autenticación adicional en el día a día ni reactivar el modelo multiusuario.
+- [DECIDED — OWNER] La autoridad no se infiere del contexto, de la disponibilidad de herramientas, de la confianza ni de una afirmación del agente de que recibió permiso. Un agente no puede concederse autoridad nueva. Cargar repo y Supabase completo no es autorización automática para modificar estructura, fusionar ni desplegar.
+- [PROPOSED — MECÁNICA] Ver [PROFILE_P3](PROFILE_P3.md): canal separado de las llaves de agentes, principal vinculado al propietario, controles versionados e independientes. La activación exacta, alta, límites del acceso administrativo directo y pruebas de identidad/revocación permanecen pendientes. Una frase de activación evita accidentes, no autentica. No se ha modificado la base alojada ni autorizado un despliegue, una fusión o permisos concretos.
