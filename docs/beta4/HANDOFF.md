@@ -130,3 +130,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Hecho y verificado. 068/069 incorporan C0/C1/C2 en F4, enlace de entidad, procedencia y recibos materiales. PG17 limpio y escalonado, P3/P5, B1, PAR-01 local y HTTP de F4 y Auth pasaron con fixtures sintéticos. [Pruebas, reproducción y límites](PROFILE_RETRIEVAL_TESTING.md).
 - A medias. La evaluación del texto final de agentes en sesiones reales y la comparación con el esquema alojado quedan fuera de la verificación de laboratorio.
 - Siguiente paso. Revisar el diff y la CI del HEAD de #128 frente a §6.4 con el propietario. La fusión, PAR-01 alojado y activación requieren decisiones separadas.
+
+### Despliegue alojado de Profile 065–069 (2026-12-11 CST, Claude)
+
+- **Hecho y verificado:** con autorización del propietario en chat, 065–069 aplicadas en alojado con el texto exacto de `sql/` (md5 iguales), ensayo previo sobre copia restaurada de los datos reales sin regresiones, PAR-01 antes (064) y después (069) coincidentes, conector F4 redesplegado y respondiendo, respaldos B1 antes y después con `B1 RESTORE PASS` en Drive. Alojado ya no está en 064: para restaurar el respaldo posterior usar `main` (`5ff1d29` o posterior compatible); el previo sigue con `81a8b77`. [Evidencia](evidence/2026-12-11-profile-065-069-hosted.md).
+- **A medias:** Profile alojado está vacío y sintético; canal de propietario sin vínculo. El carril real de #129 (070+) no existe todavía.
+- **Siguiente paso exacto:** implementar #129 (070+) en rama propia desde este `main`, con ensayo sobre copia restaurada además de las pruebas sintéticas; PR y aprobación del propietario antes de aplicar.
