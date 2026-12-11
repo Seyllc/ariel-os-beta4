@@ -4,17 +4,39 @@ create table profile.retrieval_facet (
  contribution_id uuid primary key references profile.contribution(id),
  route_domain text not null references foundation.domain(domain),
  purpose text not null check(purpose in ('DISCOVERY','CONTEXT','COMMUNICATION','REFLECTION')),
- entity_id uuid references identity.entity(id),
  linked_by uuid not null references foundation.connector_key(agent_id),
  guidance_kind text check(guidance_kind in ('GUIDANCE','CORRECTION')),
  guidance text check(length(guidance) between 1 and 450),
  check((guidance is null)=(guidance_kind is null)),
  admitted_at timestamptz not null default clock_timestamp()
 );
+create table profile.facet_entity (
+ contribution_id uuid primary key references profile.retrieval_facet(contribution_id),
+ entity_id uuid not null references identity.entity(id),
+ agent_id uuid not null references foundation.connector_key(agent_id),
+ linked_at timestamptz not null default clock_timestamp()
+);
+create index on profile.facet_entity(entity_id);
+create function profile.link_entity(p_contribution_id uuid,p_entity_id uuid,p_verified_agent_id uuid)
+returns jsonb language plpgsql set search_path='' as $$
+declare c profile.contribution; link profile.facet_entity;
+begin
+ select a.* into c from profile.contribution a join profile.retrieval_facet f on f.contribution_id=a.id
+ where a.id=p_contribution_id and a.agent_id=p_verified_agent_id and a.owner_id=profile.current_owner();
+ if c.id is null then raise insufficient_privilege; end if;
+ perform profile.require_learning(c.owner_id,c.claim_id,array[c.id],c.sensitivity);
+ if not exists(select from identity.entity where id=p_entity_id) then raise invalid_parameter_value; end if;
+ insert into profile.facet_entity(contribution_id,entity_id,agent_id) values(c.id,p_entity_id,p_verified_agent_id)
+ on conflict(contribution_id) do nothing;
+ select * into strict link from profile.facet_entity where contribution_id=c.id;
+ if link.entity_id<>p_entity_id then raise unique_violation; end if;
+ return jsonb_build_object('status','LINKED');
+end $$;
+
 create table profile_runtime.delivery (
  id uuid primary key default gen_random_uuid(), owner_id uuid not null, agent_id uuid not null,
  principal_id uuid not null, auth_subject uuid not null, query jsonb not null, layer integer not null,
- page_offset integer not null, selection uuid[] not null, version bytea not null,
+ page_offset integer not null, has_more boolean not null, selection uuid[] not null, version bytea not null,
  created_at timestamptz not null default clock_timestamp()
 );
 create table profile.material_use (
@@ -26,7 +48,7 @@ create table profile.material_use (
  recorded_at timestamptz not null default clock_timestamp(), unique(agent_id,submission_ref)
 );
 do $$ declare t regclass; begin
- foreach t in array array['profile.retrieval_facet'::regclass,'profile.material_use'::regclass,'profile_runtime.delivery'::regclass] loop
+ foreach t in array array['profile.facet_entity'::regclass,'profile.retrieval_facet'::regclass,'profile.material_use'::regclass,'profile_runtime.delivery'::regclass] loop
  execute format('alter table %s enable row level security',t);
  execute format('revoke all on %s from public, anon, authenticated, service_role',t);
  if t<>'profile_runtime.delivery'::regclass then
@@ -55,11 +77,13 @@ create trigger retire_profile_deliveries after insert or update or delete or tru
 create function profile.check_query(q jsonb) returns void language plpgsql set search_path='' as $$
 begin
  if q is null or jsonb_typeof(q)<>'object' or not q ?& array['conversation_ref','route_domain','purpose','audience','selector']
- or q-array['conversation_ref','route_domain','purpose','audience','selector','as_of','known_at']<>'{}'
+ or q-array['conversation_ref','route_domain','purpose','audience','selector','as_of','known_at','limit']<>'{}'
  or jsonb_typeof(q->'conversation_ref') is distinct from 'string' or length(btrim(q->>'conversation_ref')) not between 1 and 100
  or not coalesce(q->>'purpose' in ('DISCOVERY','CONTEXT','COMMUNICATION','REFLECTION'),false)
  or not coalesce(q->>'audience' in ('OWNER_INTERNAL','EXTERNAL_DRAFT'),false)
  or not exists(select from foundation.domain where domain=q->>'route_domain')
+ or (q?'limit' and (jsonb_typeof(q->'limit')<>'number' or (q->>'limit') !~ '^[1-5]$'))
+ or exists(select from jsonb_each(q) x where x.key in ('known_at','as_of') and jsonb_typeof(x.value)<>'string')
  or jsonb_typeof(q->'selector') is distinct from 'object'
  then raise exception 'Invalid retrieval query' using errcode='22023'; end if;
  if (select count(*) from jsonb_object_keys(q->'selector'))<>1
@@ -107,7 +131,7 @@ returns table(id uuid, priority integer, item jsonb) language sql stable set sea
  from profile.evidence e where e.contribution_id=c.id and e.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')))
  end
  from profile.contribution c join profile.claim k on k.id=c.claim_id join profile.retrieval_facet f on f.contribution_id=c.id
- where (k.topic_key=q#>>'{selector,domain_topic}' or f.entity_id=(q#>>'{selector,entity_id}')::uuid or k.id=(q#>>'{selector,claim_id}')::uuid)
+ where (k.topic_key=q#>>'{selector,domain_topic}' or exists(select from profile.facet_entity fe where fe.contribution_id=c.id and fe.entity_id=(q#>>'{selector,entity_id}')::uuid and fe.linked_at<=coalesce((q->>'known_at')::timestamptz,'infinity')) or k.id=(q#>>'{selector,claim_id}')::uuid)
  and c.owner_id=profile.current_owner()
  and f.admitted_at<=coalesce((q->>'known_at')::timestamptz,'infinity')
  and c.recorded_at<=coalesce((q->>'known_at')::timestamptz,'infinity')
@@ -136,7 +160,7 @@ begin
  into result from profile.evidence e join profile.contribution c on c.id=e.contribution_id
  join profile.claim k on k.id=c.claim_id join profile.retrieval_facet f on f.contribution_id=c.id
  where e.id=p_ref and p_verified_agent_id is not null and p_query->>'audience'='OWNER_INTERNAL'
- and (k.topic_key=p_query#>>'{selector,domain_topic}' or f.entity_id=(p_query#>>'{selector,entity_id}')::uuid or k.id=(p_query#>>'{selector,claim_id}')::uuid)
+ and (k.topic_key=p_query#>>'{selector,domain_topic}' or exists(select from profile.facet_entity fe where fe.contribution_id=c.id and fe.entity_id=(p_query#>>'{selector,entity_id}')::uuid and fe.linked_at<=coalesce((p_query->>'known_at')::timestamptz,'infinity')) or k.id=(p_query#>>'{selector,claim_id}')::uuid)
  and profile.scope_matches(c.id,p_query,false) and profile.retrieval_permitted(c.id,f.purpose,'ACCESS')
  and (f.purpose<>'COMMUNICATION' or f.route_domain not in ('therapy','health','personal'))
  and e.recorded_at<=coalesce((p_query->>'known_at')::timestamptz,'infinity')
@@ -147,7 +171,7 @@ end $$;
 create function profile.lock_delivery() returns void language plpgsql set search_path='' as $$
 begin
  lock table foundation.owner_identity,profile_runtime.binding,profile.source_policy,profile.owner_control,
- profile.claim,profile.contribution,profile.contribution_dependency,profile.evidence,profile.retrieval_facet in share mode;
+ profile.claim,profile.contribution,profile.contribution_dependency,profile.evidence,profile.retrieval_facet,profile.facet_entity in share mode;
 end $$;
 
 create function profile.page_version(q jsonb,l integer) returns bytea language sql stable set search_path='' as $$
@@ -173,18 +197,19 @@ begin
  and query=p_query and layer=p_layer and version=digest;
  if d.id is null then return empty_page; end if;
  if p_revalidate is not null then return jsonb_build_object('status','NOT_MODIFIED','query_ref',d.id); end if;
+ if not d.has_more then return empty_page; end if;
  n:=d.page_offset+cardinality(d.selection);
  end if;
  for row_data in select * from profile.candidates(p_query,p_layer) order by priority,id offset n loop
- if cardinality(ids)>=(case when p_layer=1 then 3 else 5 end)
+ if cardinality(ids)>=least((p_query->>'limit')::integer,case when p_layer=1 then 3 else 5 end)
  or octet_length((items||jsonb_build_array(row_data.item))::text)>(case when p_layer=1 then 2048 else 8192 end) then more:=true; exit; end if;
  items:=items||jsonb_build_array(row_data.item); ids:=array_append(ids,row_data.id);
  end loop;
  if cardinality(ids)=0 then
  if more then return jsonb_build_object('items',items,'status','LIMIT','has_more',true); end if;
  return empty_page; end if;
- insert into profile_runtime.delivery(owner_id,agent_id,principal_id,auth_subject,query,layer,page_offset,selection,version)
- values(b.owner_id,p_verified_agent_id,b.principal_id,b.auth_subject,p_query,p_layer,n,ids,digest) returning id into token;
+ insert into profile_runtime.delivery(owner_id,agent_id,principal_id,auth_subject,query,layer,page_offset,has_more,selection,version)
+ values(b.owner_id,p_verified_agent_id,b.principal_id,b.auth_subject,p_query,p_layer,n,more,ids,digest) returning id into token;
  return jsonb_strip_nulls(jsonb_build_object('items',items,'status',case when more then 'LIMIT' else 'COMPLETE_PAGE' end,
  'has_more',more,'query_ref',token,'cursor',case when more then token end));
 end $$;
@@ -209,7 +234,7 @@ begin
 end $$;
 insert into foundation.capability(area,domain,sort_order,purpose,contract) values
  ('profile.retrieval','profile',2,'Selective synthetic retrieval.',
- '{"methods":"profile.recognize(query), profile.inspect_source(query,ref), profile.retrieve(query,layer,cursor,revalidate)","query":"conversation_ref, route_domain, purpose, audience, selector with one of entity_id/domain_topic/claim_id. Optional as_of and known_at.","layers":"1 minimal guidance, 2 evidence. Revalidate query_ref before reuse."}'),
+ '{"methods":"profile.link_entity(contribution_id,entity_id), profile.recognize(query), profile.inspect_source(query,ref), profile.retrieve(query,layer,cursor,revalidate)","query":"conversation_ref, route_domain, purpose, audience, selector with one of entity_id/domain_topic/claim_id. Optional as_of, known_at and limit (1..5, capped per layer).","layers":"1 minimal guidance, 2 evidence. Revalidate query_ref before reuse."}'),
  ('profile.consumption','profile',3,'Record a reported material use.',
  '{"methods":"profile.record_material_use(submission_ref,query,query_ref,selection,impact)","selection":"Ordered refs from a delivered page. Revalidate before reporting material use."}');
 revoke all on all functions in schema profile from public, anon, authenticated, service_role;
@@ -259,10 +284,10 @@ begin
     v_nreq := r.pronargs - r.pronargdefaults;
     if exists(select 1 from generate_subscripts(v_names,1) i
                where i <= v_nreq and not (v_map ? v_names[i])
-                 and not (v_names[i]='p_verified_agent_id' and p_fn in ('foundation.capture_event_internal','foundation.observe_learning','foundation.reserve_learning','foundation.present_learning','foundation.decide_learning','work.reserve_time_group','work.present_time_group','work.decide_time_group','work.review_time_group','foundation.control_learning','profile.contribute','profile.attach_evidence','profile.recognize','profile.inspect_source','profile.retrieve','profile.record_material_use'))) then
+                 and not (v_names[i]='p_verified_agent_id' and p_fn in ('foundation.capture_event_internal','foundation.observe_learning','foundation.reserve_learning','foundation.present_learning','foundation.decide_learning','work.reserve_time_group','work.present_time_group','work.decide_time_group','work.review_time_group','foundation.control_learning','profile.contribute','profile.attach_evidence','profile.recognize','profile.link_entity','profile.inspect_source','profile.retrieve','profile.record_material_use'))) then
       continue;
     end if;
-    if p_fn in ('profile.contribute','profile.attach_evidence','profile.recognize','profile.inspect_source','profile.retrieve','profile.record_material_use') and v_map ? 'p_verified_agent_id' then
+    if p_fn in ('profile.contribute','profile.attach_evidence','profile.recognize','profile.link_entity','profile.inspect_source','profile.retrieve','profile.record_material_use') and v_map ? 'p_verified_agent_id' then
       raise exception 'Agent is server assigned' using errcode='42501';
     end if;
     v_oid := r.oid; v_types := r.types; v_ret := r.prorettype; v_retset := r.proretset;
@@ -280,7 +305,7 @@ begin
   for v_i in 1..coalesce(array_length(v_names,1),0) loop
     v_k := v_names[v_i];
     v_t := format_type(v_types[v_i], null);
-    if v_k = 'p_verified_agent_id' and p_fn in ('foundation.capture_event_internal','foundation.observe_learning','foundation.reserve_learning','foundation.present_learning','foundation.decide_learning','work.reserve_time_group','work.present_time_group','work.decide_time_group','work.review_time_group','foundation.control_learning','profile.contribute','profile.attach_evidence','profile.recognize','profile.inspect_source','profile.retrieve','profile.record_material_use') then
+    if v_k = 'p_verified_agent_id' and p_fn in ('foundation.capture_event_internal','foundation.observe_learning','foundation.reserve_learning','foundation.present_learning','foundation.decide_learning','work.reserve_time_group','work.present_time_group','work.decide_time_group','work.review_time_group','foundation.control_learning','profile.contribute','profile.attach_evidence','profile.recognize','profile.link_entity','profile.inspect_source','profile.retrieve','profile.record_material_use') then
       v_parts := v_parts || format('%I => %L::uuid', v_k, p_agent);
       continue;
     end if;
@@ -347,7 +372,7 @@ language sql stable set search_path='' as $f$
   select distinct nm.s||'.'||nm.f
     from named nm
     join schemas sc on sc.s=nm.s
-   where (nm.s<>'profile' or nm.f in ('contribute','attach_evidence','recognize','inspect_source','retrieve','record_material_use')) and exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+   where (nm.s<>'profile' or nm.f in ('contribute','attach_evidence','recognize','link_entity','inspect_source','retrieve','record_material_use')) and exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
                  where n.nspname=nm.s and p.proname=nm.f and p.prokind='f'
                    and p.prorettype<>'trigger'::regtype)
 $f$;

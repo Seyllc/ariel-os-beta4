@@ -66,7 +66,7 @@ begin
  assert (select count(distinct source_hash)=1 from profile.evidence);
  assert pg_temp.prf_call(k2,'profile.attach_evidence',attachment||jsonb_build_object('submission_ref','echo','source',src||jsonb_build_object('event_id',other)))->>'sqlstate'='23505';
  assert not exists(select from foundation.connector_readable() where rel in ('profile.claim','profile.contribution','profile.evidence','profile.fixture_source','profile.contribution_dependency'));
- assert (select array_agg(fn order by fn)=case when to_regprocedure('profile.recognize(jsonb,uuid)') is null then array['profile.attach_evidence','profile.contribute'] else array['profile.attach_evidence','profile.contribute','profile.inspect_source','profile.recognize','profile.record_material_use','profile.retrieve'] end from foundation.connector_callable() where fn like 'profile.%');
+ assert (select array_agg(fn order by fn)=case when to_regprocedure('profile.recognize(jsonb,uuid)') is null then array['profile.attach_evidence','profile.contribute'] else array['profile.attach_evidence','profile.contribute','profile.inspect_source','profile.link_entity','profile.recognize','profile.record_material_use','profile.retrieve'] end from foundation.connector_callable() where fn like 'profile.%');
  assert public.ariel_os_connector(k,'read','{"rel":"profile.evidence"}')->>'sqlstate'='42501';
  assert not exists(select from unnest(array['anon','authenticated','service_role']) roles(n) where has_schema_privilege(n,'profile','USAGE'));
  assert (select count(*)=5 from foundation.backup_tables() where rel in ('profile.claim','profile.contribution','profile.evidence','profile.fixture_source','profile.contribution_dependency'));

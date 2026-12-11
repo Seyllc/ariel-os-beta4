@@ -124,3 +124,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Verificado en PostgreSQL 17.6 aislado: instalación limpia 001–068, fixture contributions.sql por su entrada F4 (incluye owner_controls.sql de 067), policy_matrix.sql y denegación del predicado para un UUID ausente. Base 3104371, diseño de Claude desde #125 en 37e05f5, primer cambio SQL ab7335d.
 - 068 aporta únicamente la comprobación privada de fuente admitida, permisos y exclusiones transitivas. §6.4 A/B/C sigue abierto. Sin comprobación de los nuevos contratos por MCP, consumo, Auth local, restore B1, P5 ni regresión escalonada en esta revisión.
 - Siguiente paso: incorporar el selector y los metadatos privados de faceta/guía, continuar con C0/C1/C2, recibos y pruebas de revalidación por F4.
+
+### #127 · revisión PRF-03/04
+
+- Hecho y verificado. 068/069 incorporan C0/C1/C2 en F4, enlace de entidad, procedencia y recibos materiales. PG17 limpio y escalonado, P3/P5, B1, PAR-01 local y HTTP de F4 y Auth pasaron con fixtures sintéticos. [Pruebas, reproducción y límites](PROFILE_RETRIEVAL_TESTING.md).
+- A medias. La evaluación del texto final de agentes en sesiones reales y la comparación con el esquema alojado quedan fuera de la verificación de laboratorio.
+- Siguiente paso. Revisar el diff y la CI del HEAD de #128 frente a §6.4 con el propietario. La fusión, PAR-01 alojado y activación requieren decisiones separadas.

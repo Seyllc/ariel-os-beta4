@@ -55,3 +55,18 @@ class ProfileConversation:
             return None
         return page.get("cursor") if page.get("has_more") else None
 
+    def response_context(self, query, *, impact, current_preference=None):
+        """Return context for composition after a fresh server check."""
+        if query["audience"] != "OWNER_INTERNAL":
+            return {}
+        if impact == "FORM":
+            if current_preference is not None:
+                return {"guidance": [current_preference]}
+            page = self.page(query, 1)
+            return {"guidance": [item["guidance"] for item in page["items"] if not item["review"]]}
+        page = self.page(query, 2)
+        return {"query_ref": page.get("query_ref"), "basis_for_owner": [
+            {key: item.get(key) for key in ("ref", "kind", "statement", "precision", "perspective_start",
+                                        "perspective_end", "recorded_at", "evidence", "review", "limitations")}
+            for item in page["items"]
+        ]}
