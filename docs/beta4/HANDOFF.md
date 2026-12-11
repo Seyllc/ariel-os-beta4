@@ -118,3 +118,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - **#124 P3a.** 066 incorpora historial privado de principales, decisiones versionadas, controles inmutables y prueba de las 16 combinaciones. B1 excluye el vínculo operativo y lo vacía antes de cargar.
 
 - **#124 P3b (067).** Canal directo de propietario y comprobación de sesión y vínculo en cada efecto y replay. Pasaron PG17, regresión 065, RLS, restauración B1 cerrada y las dos revocaciones independientes mediante Auth real desechable. Alta, activación y perímetro administrativo alojado siguen pendientes de decisión. [Pruebas y límites](PROFILE_P3_TESTING.md).
+
+### #127 · checkpoint parcial de implementación
+
+- Verificado en PostgreSQL 17.6 aislado: instalación limpia 001–068, fixture contributions.sql por su entrada F4 (incluye owner_controls.sql de 067), policy_matrix.sql y denegación del predicado para un UUID ausente. Base 3104371, diseño de Claude desde #125 en 37e05f5, primer cambio SQL ab7335d.
+- 068 aporta únicamente la comprobación privada de fuente admitida, permisos y exclusiones transitivas. §6.4 A/B/C sigue abierto. Sin comprobación de los nuevos contratos por MCP, consumo, Auth local, restore B1, P5 ni regresión escalonada en esta revisión.
+- Siguiente paso: incorporar el selector y los metadatos privados de faceta/guía, continuar con C0/C1/C2, recibos y pruebas de revalidación por F4.
