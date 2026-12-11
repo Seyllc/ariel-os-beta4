@@ -130,3 +130,9 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - Hecho y verificado. 068/069 incorporan C0/C1/C2 en F4, enlace de entidad, procedencia y recibos materiales. PG17 limpio y escalonado, P3/P5, B1, PAR-01 local y HTTP de F4 y Auth pasaron con fixtures sintéticos. [Pruebas, reproducción y límites](PROFILE_RETRIEVAL_TESTING.md).
 - A medias. La evaluación del texto final de agentes en sesiones reales y la comparación con el esquema alojado quedan fuera de la verificación de laboratorio.
 - Siguiente paso. Revisar el diff y la CI del HEAD de #128 frente a §6.4 con el propietario. La fusión, PAR-01 alojado y activación requieren decisiones separadas.
+
+### PRF-REAL 070 — carril real de Profile (2026-12-11 CST, Claude)
+
+- **Hecho y verificado (local PG16):** `sql/070_profile_real_lane.sql` y `tests/profile/real_lane.sql`. Carril `pilot:W6`, admisión de fuentes derivada por el servidor, facetas por contrato, suspensión, alta administrativa del dueño. Cadena limpia 001–070 (256 PASS), regresión por etapas 064→070, B1 con fixture y `restored_delivery` PASS; huella limpia = escalonada. CI ajustado a 70 migraciones. [Diseño, pruebas y activación](PROFILE_REAL_LANE.md).
+- **A medias:** CI PG17 del PR; ensayo sobre copia restaurada de datos reales; aprobación del dueño de los permisos iniciales; cliente local del canal de propietario para registrar políticas.
+- **Siguiente paso exacto:** revisión del PR y luz verde del dueño. Luego ensayo con copia restaurada, respaldo, aplicar 070 con PAR-01, alta del dueño en Supabase Auth, `enroll_owner`, políticas con su sesión, prueba en vivo y respaldo posterior. No aplicar en alojado sin luz verde.
