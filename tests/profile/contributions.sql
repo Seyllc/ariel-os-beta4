@@ -13,6 +13,14 @@ begin
  select event_id into owner_event from foundation.capture_event_internal('owner_confirmation','fictional:prf:owner','SYNTHETIC FICTION','{"synthetic":true}',null,a);
  select entity_id into o from identity.register_party('person','Fictional PRF owner','[{"kind":"email","value":"prf-a@example.invalid"}]','owner_stated',owner_event);
  perform foundation.set_owner_identity(o,owner_event);
+ -- Ordinary 065 fixtures need explicit, private setup once P3 gates exist.
+ if to_regprocedure('profile.direct_principal()') is not null then
+  insert into profile.owner_principal(owner_id) values(o);
+  insert into profile_runtime.binding select true,id,o,gen_random_uuid(),true from profile.owner_principal where owner_id=o;
+  insert into profile.source_policy(principal_id,owner_id,lane,domain,source_class,sensitivity,purpose,operation,version,allowed,submission_ref,request_hash)
+  select principal_id,o,'synthetic','profile','NATURAL_OBSERVATION','NORMAL','DISCOVERY',op,1,true,op,'fixture'
+  from profile_runtime.binding cross join unnest(array['ACCESS','LEARN']) ops(op);
+ end if;
  select event_id into e from foundation.capture_event_internal('profile_fixture','fictional:prf:source','fictional observation','{"synthetic":true,"domain":"profile"}',null,a);
  select event_id into other from foundation.capture_event_internal('profile_fixture','fictional:prf:echo','fictional observation','{"synthetic":true,"domain":"profile"}',null,a2);
  select event_id into mixed from foundation.capture_event_internal('profile_fixture','fictional:prf:mixed','fictional mixed','{"synthetic":true,"domain":["profile","health"]}',null,a);
@@ -72,6 +80,10 @@ begin
  assert pg_temp.prf_call(k2,'profile.attach_evidence',attachment)->>'sqlstate'='42501';
  raise notice 'PRF P1/P2 PASS';
 end $$;
+select to_regprocedure('profile.direct_principal()') is not null as has_p3b \gset
+\if :has_p3b
+\ir owner_controls.sql
+\endif
 \if :{?prf_keep_fixture}
 commit;
 \else

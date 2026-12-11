@@ -112,3 +112,5 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - **PRF-P3 [DECIDED — OWNER: canal y fronteras; PROPOSED — mecánica]:** el 2026-12-10 CST el propietario eligió Supabase Auth para el último nivel de autoridad, sin autenticación adicional cotidiana. PRF-P3-01 en DECISIONS y [diseño](PROFILE_P3.md). Siguiente: revisión/fusión autorizada del PR #122; ejecutar P3a/P3b aislados, resolver activación, alta y perímetro de acceso administrativo, y después PRF-03/04. Sin SQL, pruebas P3, despliegue ni piloto real; autorización separada y PAR-01 requeridos.
 
 - **#124 P3a.** 066 incorpora historial privado de principales, decisiones versionadas, controles inmutables y prueba de las 16 combinaciones. B1 excluye el vínculo operativo y lo vacía antes de cargar.
+
+- **#124 P3b (067).** Canal directo de propietario y comprobación de sesión y vínculo en cada efecto y replay. Pasaron PG17, regresión 065, RLS, restauración B1 cerrada y las dos revocaciones independientes mediante Auth real desechable. Alta, activación y perímetro administrativo alojado siguen pendientes de decisión. [Pruebas y límites](PROFILE_P3_TESTING.md).
