@@ -5,6 +5,8 @@
 set timezone='UTC';
 -- Close live authority before even validating the input. B1 never imports a binding.
 truncate profile_runtime.binding;
+-- Delivery handles are ephemeral and carry no historical authority.
+delete from profile_runtime.delivery;
 set session_replication_role=replica;
 do $load$
 declare r record; v_cols text; v_trunc text;
@@ -51,7 +53,7 @@ begin
  or exists(select from profile.owner_control r left join profile.owner_control x on x.id=r.referenced_exclusion
    where r.action='RESTORE_USE' and (x.action is distinct from 'EXCLUDE_USE' or r.owner_id<>x.owner_id or r.claim_id<>x.claim_id
    or r.contribution_id is distinct from x.contribution_id or r.purpose<>x.purpose))
- or exists(select from profile_runtime.binding)
+ or exists(select from profile_runtime.binding) or exists(select from profile_runtime.delivery)
  then raise exception 'B1 RESTORE FAIL: invalid Profile provenance or ancestry'; end if;
 end $profile_fk$;
 -- Identity columns continue after the highest restored value.

@@ -95,6 +95,10 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - W12: código, aplicación y pruebas alojadas PASS; 10 marcas históricas confirmadas y bandeja vacía al cierre de la sesión. Validar nuevas capturas y confirmaciones en conversación real desde Claude/ChatGPT.
 - EDL1.4: validar 064 en CI, revisar graduación, fuentes y revocación; autorización separada para fusionar y para aplicar 062–064 alojado con PAR-01 antes/después. No iniciar EDL1.5 piloto sin cierre y despliegue autorizados. #107 se deberá re-conciliar si main avanza; no perder PORT-01.
 
+- **PRF-03/04 — siguiente tramo de Profile:** principios acordados por el propietario y [contrato técnico preparado](PROFILE_RETRIEVAL_CONSUMPTION.md#6-especificación-de-implementación-prf-0304-proposed--mecánica-2026-12-10-cst). #126 integrado (3104371; CI PR verde, Auth de laboratorio y B1 reportados y documentados). Preparar implementación sintética PRF-03/04 sobre ese main, incorporando este diseño sin perder 066/067. No autoriza fusionar el diseño, desplegar, activar vínculo, admitir datos reales ni abordar [pendientes transversales](ROADMAP.md#recuperación-general-y-precisión-contextual--prioridad-alta-después-de-profile-2026-12-10-cst); causas NO VERIFICADAS. Mecánica candidata; CI de implementación pendiente.
+
+- **B1/PAR-01 — atención durante el desfase deliberado de Profile (065–067+):** mientras alojado continúe en 064, confirmar versión contra `backup.migrations` y probar cada respaldo con checkout separado de `81a8b77a6ee179c7f01db49d22191a624ae32019` (cadena 001–064 y sus herramientas B1), no con main/ramas de Profile. No alterar el JSON ni excluir tablas para pasar el control. Un `table sets differ` requiere comprobar versión antes de declarar corrupción. Antes del despliegue de Profile, respaldo de la versión alojada con B1 RESTORE PASS; después, respaldo nuevo y prueba con la revisión ya aplicada. Ver [BACKUP](BACKUP.md), sección Cómo se prueba la restauración. El estado 064 fue reportado; verificar al exportar. No iniciar restauración en base real ni aplicar migraciones por esta nota.
+
 0. **F4 — En uso (Claude y ChatGPT).** Medir en `foundation.connector_call` la tasa de error desde 2026-12-05 22:45 CST (antes de F4.1: 20 de 124) y si las capturas nuevas terminan usadas en el mismo turno (F4.2). Los 5 eventos personales de ChatGPT del 2026-12-05 esperan interpretación con el propietario en Modo Terapeuta; no interpretarlos sin él.
 0. **EDL1-01 — Reglas aprendidas**: propuesta de revisión de L1-01 (PR #88). Diseño físico y procedimiento en EDL1_DESIGN; 062/063 fusionados y 064 en revisión, con F4 como único conector.
 0. **T2** (Therapy: intervenciones y aplicaciones; enlace con antojos de Health) y luego **P2** (Personal: rutinas y ayudas a otros). Un agente al arrancar lee R1 y, si la conversación es técnica u operativa, `foundation.rules()`. Pendiente menor: R1 mide 3,645 caracteres (objetivo P4: 3,000).
@@ -114,3 +118,15 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 - **#124 P3a.** 066 incorpora historial privado de principales, decisiones versionadas, controles inmutables y prueba de las 16 combinaciones. B1 excluye el vínculo operativo y lo vacía antes de cargar.
 
 - **#124 P3b (067).** Canal directo de propietario y comprobación de sesión y vínculo en cada efecto y replay. Pasaron PG17, regresión 065, RLS, restauración B1 cerrada y las dos revocaciones independientes mediante Auth real desechable. Alta, activación y perímetro administrativo alojado siguen pendientes de decisión. [Pruebas y límites](PROFILE_P3_TESTING.md).
+
+### #127 · checkpoint parcial de implementación
+
+- Verificado en PostgreSQL 17.6 aislado: instalación limpia 001–068, fixture contributions.sql por su entrada F4 (incluye owner_controls.sql de 067), policy_matrix.sql y denegación del predicado para un UUID ausente. Base 3104371, diseño de Claude desde #125 en 37e05f5, primer cambio SQL ab7335d.
+- 068 aporta únicamente la comprobación privada de fuente admitida, permisos y exclusiones transitivas. §6.4 A/B/C sigue abierto. Sin comprobación de los nuevos contratos por MCP, consumo, Auth local, restore B1, P5 ni regresión escalonada en esta revisión.
+- Siguiente paso: incorporar el selector y los metadatos privados de faceta/guía, continuar con C0/C1/C2, recibos y pruebas de revalidación por F4.
+
+### #127 · revisión PRF-03/04
+
+- Hecho y verificado. 068/069 incorporan C0/C1/C2 en F4, enlace de entidad, procedencia y recibos materiales. PG17 limpio y escalonado, P3/P5, B1, PAR-01 local y HTTP de F4 y Auth pasaron con fixtures sintéticos. [Pruebas, reproducción y límites](PROFILE_RETRIEVAL_TESTING.md).
+- A medias. La evaluación del texto final de agentes en sesiones reales y la comparación con el esquema alojado quedan fuera de la verificación de laboratorio.
+- Siguiente paso. Revisar el diff y la CI del HEAD de #128 frente a §6.4 con el propietario. La fusión, PAR-01 alojado y activación requieren decisiones separadas.

@@ -75,6 +75,17 @@ Aprobado por el propietario el 2026-12-01 08:42 CST (🟢). Prueba ficticia, com
 
 Incluye afilar las líneas «ábreme cuando…» de cada dominio para que el índice R1 vuelva a quedar bajo 3,000 caracteres.
 
+## Recuperación general y precisión contextual — prioridad alta después de Profile (2026-12-10 CST)
+
+[DECIDED — OWNER] Terminar Profile y dejarlo andando primero, luego atender con prioridad alta los problemas transversales descubiertos en el uso conversacional por Claude. No convertir Profile en un parche para fallos de otros dominios ni desplazar el tramo PRF actual. Orden entre estos pendientes y otros de prioridad alta por decidir después del cierre de Profile. Los síntomas son reportes de uso del agente; causa técnica y reproducción aún NO VERIFICADAS.
+
+- **Identity — identificación y relaciones:** auditar resolución de personas y contexto mínimo canónico (identidad/rol/relación con procedencia y límites); no inferir parentesco ni confundir persona identificada con datos procesados. Probar nombres ambiguos, relaciones desconocidas y consulta contextual al resolver identidad.
+- **Foundation / Progressive Retrieval — descubrimiento y enrutamiento:** revisar disparadores del índice y recuperación a partir de entidades resueltas, dominios y referencias temporales. Exponer contexto mínimo pertinente, indicar qué más se puede consultar sin volcar toda la base, conservar alcance Work/Office/Finance según solicitud y distinguir entradas mixtas. Identificar si el fallo es contrato, dato inexistente o el agente no consultó; no añadir duplicación de hechos en Profile.
+- **Dominios canónicos / procedencia temporal:** revisar recuperación de fechas e hitos y diferenciar tiempo del hecho, registro, precisión, ausencia y fecha inferida. Probar que una fecha desconocida no se sustituye por la fecha de conversación o captura; cronología recuperada desde el productor (Personal, Therapy, Work, etc., según el hecho) antes de afirmar antigüedad o secuencia.
+- **Foundation / EDL1 — correcciones operativas y aprendizaje:** revisar descubrimiento de reglas, aclaraciones de semántica del sistema y errores recurrentes de agentes; comprobar que correcciones ya registradas sean recuperables en el ámbito pertinente y que no se conviertan automáticamente en reglas autorizadas. Las correcciones de comprensión del propietario permanecen en Profile, las de identidad/hecho en su productor.
+
+Diseñar y reproducir por separado tras Profile, con pruebas multiagente y casos adversariales sintéticos; no hay todavía cambio de código ni diagnóstico de causa definitivo. Ver [PROFILE_RETRIEVAL_CONSUMPTION](PROFILE_RETRIEVAL_CONSUMPTION.md) para los aspectos que sí corresponden a Profile.
+
 ## Datos reales
 
 **Abiertos bajo el piloto W6** (autorizaciones del propietario por dominio: work e identity 2026-11-21, office 2026-11-21, finance 2026-11-24, therapy 2026-11-27). Cerrar W6 es el interruptor de apagado y detiene toda captura real. Direcciones reales, fotos, mensajes de terceros y datos de los dominios sensibles nunca entran en Git.

@@ -3,6 +3,10 @@ begin;
 create function pg_temp.prf_call(k text,fn text,a jsonb) returns jsonb language sql as $$
  select public.ariel_os_connector(k,'call',jsonb_build_object('fn',fn,'args',a))
 $$;
+select to_regprocedure('profile.recognize(jsonb,uuid)') is not null as has_delivery \gset
+\if :has_delivery
+\ir retrieval.sql
+\endif
 do $$
 declare k text; k2 text; a uuid; a2 uuid; o uuid; e uuid; other uuid; mixed uuid; owner_event uuid;
  args jsonb; r jsonb; src jsonb; item jsonb; attachment jsonb; cid uuid; first_id uuid; second_id uuid; bad jsonb; initial_state text;
@@ -62,7 +66,7 @@ begin
  assert (select count(distinct source_hash)=1 from profile.evidence);
  assert pg_temp.prf_call(k2,'profile.attach_evidence',attachment||jsonb_build_object('submission_ref','echo','source',src||jsonb_build_object('event_id',other)))->>'sqlstate'='23505';
  assert not exists(select from foundation.connector_readable() where rel in ('profile.claim','profile.contribution','profile.evidence','profile.fixture_source','profile.contribution_dependency'));
- assert (select array_agg(fn order by fn)=array['profile.attach_evidence','profile.contribute'] from foundation.connector_callable() where fn like 'profile.%');
+ assert (select array_agg(fn order by fn)=case when to_regprocedure('profile.recognize(jsonb,uuid)') is null then array['profile.attach_evidence','profile.contribute'] else array['profile.attach_evidence','profile.contribute','profile.inspect_source','profile.link_entity','profile.recognize','profile.record_material_use','profile.retrieve'] end from foundation.connector_callable() where fn like 'profile.%');
  assert public.ariel_os_connector(k,'read','{"rel":"profile.evidence"}')->>'sqlstate'='42501';
  assert not exists(select from unnest(array['anon','authenticated','service_role']) roles(n) where has_schema_privilege(n,'profile','USAGE'));
  assert (select count(*)=5 from foundation.backup_tables() where rel in ('profile.claim','profile.contribution','profile.evidence','profile.fixture_source','profile.contribution_dependency'));
@@ -74,6 +78,9 @@ begin
  begin
  insert into profile.fixture_source values(gen_random_uuid(),o,'pilot:fiction','profile'); raise exception 'Pilot accepted'; exception when check_violation then null; end;
  assert exists(select from foundation.event_processing where event_id=e and technical_state=initial_state);
+ if to_regprocedure('pg_temp.test_retrieval(text,text,uuid,uuid,uuid,uuid)') is not null then
+ perform pg_temp.test_retrieval(k,k2,o,a,first_id,second_id);
+ end if;
  perform pg_sleep(0.01);
  select entity_id into o from identity.register_party('person','Fictional PRF other','[{"kind":"email","value":"prf-b@example.invalid"}]','owner_stated',owner_event);
  insert into foundation.owner_identity(entity_id,source_event_id,recorded_at) values(o,owner_event,clock_timestamp());
