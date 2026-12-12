@@ -68,6 +68,8 @@ Arranque de agentes: `select public.ariel_os_probe();` → `select foundation.in
 
 ## 2. Qué quedó a medias
 
+- **Conector Android (APK):** desarrollo iniciado según el propietario (2026-12-11 CST), pendiente de recuperar estado técnico y completar. Registrado en [ROADMAP](ROADMAP.md#conector-android-apk--desarrollo-iniciado-pendiente-de-retomar-2026-12-11-cst); capacidades y pruebas NO VERIFICADAS, sin nueva autorización de implementación.
+
 - W12: la reconciliación histórica se realizó; no usar una nota de agente como autorización automática. Falta validar nuevas capturas directas y confirmaciones desde Claude, y verificación independiente de precisión de la muestra. EDL1.1 es solo diseño; criterios iniciales y validación aprobados. #112 documenta criterio y manifiesto del primer adaptador; EDL1.2 fusionado, no aplicado; EDL1.3 fusionado, 064 en rama. Falta validación y posterior EDL1.5.
 
 - **Defecto W11 (sin corregir):** los pendientes se abren en el trigger de la interpretación aunque el evento quede en `WAITING_IDENTITY`; un reenvío del mismo mensaje (otro evento) los duplica. Además, `process_event` retiene todo el evento por un solo equipo sin registrar y nada se lo muestra al propietario al cargar si el agente no usa `foundation.index('work')`. [Rescatado de #86; NO VERIFICADO si sigue igual tras 054–058.]
