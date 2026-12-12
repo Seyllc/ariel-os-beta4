@@ -100,6 +100,12 @@ Principios propuestos por el agente el 2026-12-10 y aceptados por el propietario
 
 Diseño en una instancia aparte; sin SQL hasta que el propietario apruebe el diseño.
 
+## Conector Android (APK) — desarrollo iniciado, pendiente de retomar (2026-12-11 CST)
+
+[REPORTADO POR EL PROPIETARIO] Existe un APK de Android en desarrollo para conectar Ariel OS con el teléfono y permitir operaciones autorizadas sobre el dispositivo. Está a medio camino; estado técnico, repositorio o ubicación del código, capacidades ya implementadas y pruebas aún NO VERIFICADOS.
+
+Siguiente paso cuando se priorice: localizar y revisar el trabajo existente, recuperar su checkpoint, delimitar las operaciones del dispositivo y su contrato de integración con Ariel OS. Mantener permisos mínimos, revocabilidad, trazabilidad y consentimiento explícito para acciones sensibles; no incorporar credenciales privilegiadas en el APK ni activar monitorización continua por defecto. No se fija fecha, versión de Beta ni orden frente a los pendientes actuales. Este registro no autoriza implementación ni despliegue.
+
 ## Ideas futuras (sin plan ni fecha)
 
 Ideas que el propietario considera valiosas pero que **no están planeadas a corto plazo**: primero se termina la base del sistema. No se diseñan ni se implementan sin una instrucción nueva del propietario.
