@@ -43,15 +43,26 @@ def main():
     public_key = input("Project publishable key: ").strip()
     if not public_key.startswith("sb_publishable_"):
         parser.error("A project publishable key is required")
-    request = json.loads(args.request_file.read_text(encoding="utf8"))
+    loaded = json.loads(args.request_file.read_text(encoding="utf8"))
+    # One request object, or a list of them sent in order under one session.
+    # Re-running the same file is safe: each submission_ref replays as DUPLICATE.
+    requests = loaded if isinstance(loaded, list) else [loaded]
     auth = base + "/auth/v1"
     session = post(auth + "/token?grant_type=password", {
         "email": input("Owner email: "), "password": getpass.getpass()
     }, public_key)
     token = session["access_token"]
+    done = 0
     try:
-        receipt = submit(base + "/rest/v1", public_key, token, request)
-        print(json.dumps(receipt))
+        for request in requests:
+            try:
+                receipt = submit(base + "/rest/v1", public_key, token, request)
+            except HTTPError as error:
+                sys.exit(f"Owner request {done + 1} of {len(requests)} failed "
+                         f"(HTTP {error.code}, {request.get('submission_ref')}); {done} sent before it")
+            print(json.dumps(receipt))
+            done += 1
+        print(f"{done} of {len(requests)} owner requests sent")
     finally:
         post(auth + "/logout?scope=local", None, public_key, token)
 
