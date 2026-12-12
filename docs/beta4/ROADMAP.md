@@ -92,6 +92,19 @@ Diseñar y reproducir por separado tras Profile, con pruebas multiagente y casos
 
 [HANDOFF actual](HANDOFF.md) · [DECISIONS](DECISIONS.md) · [HISTORY](HISTORY.md)
 
+## Migración de datos de Beta 3 — pendiente, prioridad sin decidir (registrado 2026-12-12)
+
+Pedido por el propietario: que quede como pendiente explícito; la prioridad la decide él más adelante. Hoy Beta 4 trabaja con lo capturado desde el piloto W6; la historia de Beta 3 (`tfxgsndeaebctdatueox`) sigue allá, intacta.
+
+Lo ya acordado, sin rediseñar:
+
+- Beta 3 es solo lectura durante todo Beta 4 (AGENTS.md); ninguna sincronización hacia Beta 3.
+- Se exportan los datos y estructuras que funcionaron, no los parches (decisión del propietario para v4).
+- Orden (2026-11-17): primero un pipeline completo de punta a punta en Beta 4; después pasar por él los casos `needs_interpretation` de Beta 3, uno de punta a punta y luego más; migrar de verdad solo cuando procese todos.
+- Por dominio: Therapy no migra hasta que el dominio esté estable y el propietario elige qué intervenciones copiar (T2); Profile no se llena desde memorias o conversaciones históricas sin consentimiento y política de importación (PRF-05).
+- Pendiente de diseño: inventario de qué hay en Beta 3 por dominio, mapeo a Beta 4, procedencia de lo importado (marca de origen, sin mezclarse con lo capturado en vivo), ensayo sobre copia restaurada con B1 antes y después, y criterio de cierre.
+
+
 ## X2 — índice de arranque v2 — **cerrado** (PR #82, alojado; R1 2,000)
 
 Diseño: [X2_ENTRY_INDEX_V2](X2_ENTRY_INDEX_V2.md).
