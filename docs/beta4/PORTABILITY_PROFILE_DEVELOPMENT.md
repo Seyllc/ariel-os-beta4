@@ -96,6 +96,33 @@ Invariantes a conservar: autoridad del propietario, evidencia original inmutable
 
 Así, Ariel OS aplica a su propio desarrollo el mismo principio que persigue para la vida del propietario: liberar atención de la fricción repetitiva sin sacrificar precisión ni autoridad. Esta nota **no autoriza iniciar Development, desplegar cambios, variar prioridades ni modificar los gates vigentes**.
 
+### Development — autonomía e interoperabilidad (diseño conceptual, 2026-12-13 CST)
+
+[DECIDED — OWNER] Empezar el diseño de Development por el proceso propio de Ariel OS y utilizarlo como piloto de autonomía gobernada. El propietario optó por diseñar capacidad de preparación y ejecución de cambios en alcance autorizado (no solo coordinación/supervisión), sin iniciar implementación. Un agente no amplía por sí mismo su autorización; ante un bloqueo fuera del alcance, preservar progreso y solicitar decisión. Medir tanto la capacidad de avanzar como el reconocimiento correcto de los límites.
+
+[DECIDED — OWNER] Distinguir proyecto (objetivo o producto), tramo (unidad de autorización con criterios de aceptación), tarea (unidad de ejecución). Formalizar el tramo como contrato versionado; Git conserva autoridad sobre diseño/código, Foundation sobre identidad/confirmación del propietario y Development sobre estado, coordinación y evidencias del proceso. Las mecánicas físicas y el canal privilegiado siguen pendientes. No transformar la aprobación del diseño en permiso para desplegar.
+
+[DECIDED — OWNER] Estandarizar el **proceso de transformación y la interoperabilidad**, no las posibles aplicaciones o tipos de dominio. No intentar anticipar todos los usos futuros ni imponer un catálogo de perfiles funcionales para cada oficio. Dar libertad de diseño dentro de los límites de impacto autorizados, contratos, seguridad e integridad. Evaluar las garantías técnicas sin confundir confianza en un agente con autorización ilimitada.
+
+#### Bus de comunicación entre dominios — inicio de formalización (diseño, no implementación)
+
+[DECIDED — OWNER] Formalizar ahora el concepto de un canal transversal de baja fricción y potencial alta velocidad para comunicar componentes y dominios futuros, incluidos dominios que otros propietarios puedan crear. Diferir la construcción física hasta que una necesidad medible de volumen, latencia o concurrencia la justifique; no imponer un broker, worker, LLM, tecnología de transporte ni esquema nuevo en esta fase. El productor no debe conocer previamente a todos los posibles consumidores. Que los componentes autorizados puedan descubrir/escuchar el canal no implica que deban recuperar, procesar o acceder indiscriminadamente a todos los mensajes.
+
+[VERIFIED — GIT, fuentes técnicas] Los mecanismos actuales de Beta 4 ya ofrecen base semántica: `foundation.event` (001, procedencia), `foundation.capability` (020, contratos y consultas), `foundation.domain` y `foundation.area_effect` (022, descubrimiento y efectos declarados), F4 (056–058, contrato y llamada), EU1 (060, efectos de captura) y contratos específicos Identity, Work, Office, Finance, Therapy, Health, Personal y Profile. Son mecanismos reales; su existencia no demuestra un bus universal de alta velocidad ni garantiza que todos los dominios tengan las mismas dependencias. RV1-01 define autodescripción/estado; EDL1 y Profile conservan autoridades y permisos propios. Recuperar estas piezas antes de diseñar estructuras adicionales.
+
+[DECIDED — OWNER; PROPOSED — taxonomía inicial] Separar semántica de comunicación de su mecanismo físico. Cuatro formas candidatas para precisar:
+
+- Consulta: solicitar información a su autoridad mediante un contrato de recuperación; no duplicar el estado canónico.
+- Publicación: anunciar un hecho registrado o cambio de estado a consumidores pertinentes, sin exigir que el productor preconozca a cada consumidor. Acontecimiento informado no concede autorización ni obliga a actuar.
+- Solicitud de acción: pedir a otra autoridad una operación; el receptor comprueba identidad, alcance, contrato, vigencia y permiso, y puede aplicarla, rechazarla o esperar una decisión.
+- Recibo: resultado verificable de una solicitud, con vínculo a la solicitud original y evidencia cuando proceda. Distinguir recepción técnica de efecto canónico.
+
+[DECIDED — OWNER] El bus debe facilitar desacoplamiento, no convertirse en segunda base de datos canónica: transportar información necesaria o referencias con procedencia; la autoridad de cada significado y su persistencia continúan en el dominio productor. La publicación no altera autorizaciones y una consulta no debe otorgar permiso de escribir. La pertinencia/protección de datos privados y la revisión de salidas externas siguen aplicándose. Mantener Progressive Retrieval y el principio de autodescripción: contratos y enlaces a información suficiente para descubrir qué consultar después, no volcar todos los mensajes al bootstrap.
+
+[PROPOSED — pendiente de revisión] Definir una envoltura semántica común (identidad de mensaje y productor, tipo de comunicación, contrato/versión, alcance y destino si corresponde, referencia canónica, momento/procedencia, correlación de solicitudes/recibos). Campos mínimos por tipo y formato físico aún sin decidir. Las publicaciones no necesitan un destinatario individual; las solicitudes de acción sí necesitan autoridad destinataria identificable. Una lectura de consulta no se obliga a pasar físicamente por un bus asíncrono: usar el mecanismo más simple. No almacenar el texto completo por defecto cuando una referencia suficiente conserva el significado.
+
+[OPEN] Siguiente decisión de diseño: determinar qué hace que un mensaje sea publicable (p. ej., semántica registrada y referencia canónica) y distinguir anuncio, evidencia original y orden; después reglas de descubrimiento/consumo, filtrado y autorización, deduplicación, bucles, reintento/recibo, concurrencia, orden por agregado cuando sea necesario, retención y contratos/versionado compatibles con dominios desconocidos. Definir medidas de necesidad de un transporte nuevo; no prometer latencia, entrega exacta o orden global sin prueba. Los cuatro tipos y la envoltura son propuestas de formalización, no funciones implementadas ni autorización de despliegue.
+
 **Preguntas abiertas:** modelo de configuración declarativa y extensión de dominios, plantillas mínimas, catálogos y contratos tipados, relación Git/BD por instalación, estrategias de upgrade y resolución de divergencias, rollback/restauración, permisos del canal privilegiado, límites de cambios no técnicos, discovery y versionado de capacidades. No crear código o UI en esta fase.
 
 ## 5. Tres ejes de evolución, no tres duplicados
