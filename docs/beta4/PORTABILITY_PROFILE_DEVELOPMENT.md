@@ -84,6 +84,18 @@ Ejemplos ficticios: un mecánico adapta Work a órdenes de reparación por vehí
 
 Invariantes a conservar: autoridad del propietario, evidencia original inmutable, separación de hechos/interpretación/permiso, enrutamiento por pertinencia, semántica de dominios, integridad referencial, recuperación, seguridad y trazabilidad, estados técnicos no confundidos con confirmaciones humanas, idempotencia y compatibilidad. El propietario puede querer cambiar una decisión fundamental en su instancia; eso requiere un procedimiento explícito diferente de la configuración cotidiana.
 
+### Fricción de la verificación y automatización del desarrollo — 2026-12-13 CST
+
+[DECIDED — OWNER, NECESIDAD] El propietario identificó durante RV1 que incluso cambios pequeños ya consumen un tiempo considerable por el proceso de paridad, huellas, hashes, pruebas, respaldos y revisión. Solicitó conservar este hallazgo como base para el diseño futuro del dominio Development. El costo actual es una observación cualitativa, no una medición ni evidencia de que sobren controles.
+
+[PROPOSED — ChatGPT, aceptado por el propietario para explorar] El cuello de botella ha pasado de construir funcionalidad a demostrar que un cambio no rompe las garantías existentes. Distinguir el costo inherente a la comprobación del costo accidental de orquestarla manualmente. **Reducir la fricción de cumplir los controles, no reducir los controles.** Development debería procurar automatizar el ciclo de validación reproducible (construcción limpia, regresión, huellas PAR-01, hashes, detección de discrepancias, respaldo/restauración cuando corresponda y registro de evidencia/checkpoints) para que los agentes concentren su atención en interpretar discrepancias, evaluar riesgos y diseñar soluciones, no en repetir rutinas mecánicas.
+
+- Los resultados exitosos o fallidos deben mantener evidencia trazable, versión/commit probado y alcance; detener y escalar discrepancias, no convertir un fallo en PASS mediante excepciones silenciosas. No eliminar la revisión semántica, las autorizaciones separadas de fusión/despliegue ni los controles de producción.
+- Explorar primero la reutilización y coordinación de CI, scripts PAR-01, herramientas B1 y contratos existentes. No crear un orquestador, motor de reglas ni infraestructura nueva sin demostrar la necesidad no cubierta.
+- Medir, cuando se diseñe Development, tiempo/costo manual evitable frente a tiempo de ejecución necesario, repetibilidad y calidad de detección, sin incentivar recortar pruebas. Caso inicial de referencia: RV1 y su revisión en PR #137 (sin incorporar reglas ni datos personales).
+
+Así, Ariel OS aplica a su propio desarrollo el mismo principio que persigue para la vida del propietario: liberar atención de la fricción repetitiva sin sacrificar precisión ni autoridad. Esta nota **no autoriza iniciar Development, desplegar cambios, variar prioridades ni modificar los gates vigentes**.
+
 **Preguntas abiertas:** modelo de configuración declarativa y extensión de dominios, plantillas mínimas, catálogos y contratos tipados, relación Git/BD por instalación, estrategias de upgrade y resolución de divergencias, rollback/restauración, permisos del canal privilegiado, límites de cambios no técnicos, discovery y versionado de capacidades. No crear código o UI en esta fase.
 
 ## 5. Tres ejes de evolución, no tres duplicados
