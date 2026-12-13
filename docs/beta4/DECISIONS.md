@@ -884,3 +884,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - La disponibilidad no concede permisos de ejecución. Autoridad (`OWNER`, `SYSTEM`, `NONE`) y procedencia son conceptos separados; una propuesta de agente tiene autoridad `NONE` y conserva al agente en su procedencia.
 - La máquina de estados interna de EDL1 (`learned_rule_*`) no se modifica; si se proyecta al tablero, su vencimiento se mostrará como `EXPIRED`.
 - Primera implementación: reglas del propietario, migración 072 (`valid_until`, máximo 30 días por versión; bloque propio de reglas temporales globales en R1 con presupuesto 3 reglas / 600 caracteres; vencidas contadas para decisión del propietario). Fase 2 (estado en dominios/capacidades), avisos y evaluaciones: no aprobados.
+
+### RV1-02 — Presupuesto de presentación de reglas temporales en R1 (2026-12-13) [DECIDED — OWNER]
+
+- [DECIDED — OWNER, 2026-12-13 01:41 CST, chat con Claude] R1 muestra como máximo 3 reglas temporales globales activas y 600 caracteres de texto, la más próxima a vencer primero. El almacenamiento no tiene tope de temporales (corrección 073 tras la revisión de #137); si alguna no cabe, R1 indica total, mostradas y la ruta `foundation.owner_rule_list` para leerlas antes de actuar.
+- Se acepta que el peor caso de R1 (14 dominios, 6 CORE al tope, bloque temporal al tope con desborde y vencidas) llegue a ~4100 caracteres (medido 4076), frente a 3000 sin temporales. Alternativas consideradas: 2 reglas / 400 (~3850) y 1 regla (~3600); diferencia estimada ~150 tokens y latencia despreciable.

@@ -123,7 +123,7 @@ begin
    raise notice 'RV1.1 OFFICE PASS: an expired rule cannot justify new recipients';
  end if;
 
- -- 10. R1 worst case (total cap 4100 for 3 rules / 600 chars: PENDING OWNER, HANDOFF RV1.1):
+ -- 10. R1 worst case (total cap 4100 for 3 rules / 600 chars, owner 2026-12-13 01:41 CST, DECISIONS RV1-02):
  --     14 domains with 80-character lines, 6 CORE rules at their
  --     cap, temporary block at its cap plus overflow and expired indicators.
  for i in 1..6 loop
