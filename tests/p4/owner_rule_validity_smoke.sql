@@ -1,6 +1,7 @@
 -- RV1 acceptance (sql/072): temporary owner rules and the shared availability
 -- contract (scope, authority, valid_from, valid_until, status, ref).
--- Synthetic texts. Run after sql/072 and tests/p4/owner_rules_smoke.sql.
+-- Synthetic texts. Run after sql/073 and tests/p4/owner_rules_smoke.sql.
+-- Steps 4 and 5 follow 073 (storage without temporary cap; explicit promotion).
 do $rv1$
 declare
  v_agent constant uuid:='00000000-0000-4000-8000-00000000c018';
@@ -46,16 +47,18 @@ begin
  exception when sqlstate '22023' then null; end;
  raise notice 'RV1 LIMITS PASS';
 
- -- 4. Temporary budget is separate: 3 rules max, permanent budget untouched.
+ -- 4. Temporary rules are not capped in storage (073): a fourth is stored;
+ --    presentation in R1 is limited (tests/p4/owner_rule_validity_fixes_smoke.sql).
  perform foundation.set_owner_rule('global','zz_rv1_tmp2','SYNTHETIC: t2','owner',v_own,clock_timestamp()+interval '1 day');
  perform foundation.set_owner_rule('global','zz_rv1_tmp3','SYNTHETIC: t3','owner',v_own,clock_timestamp()+interval '1 day');
- begin perform foundation.set_owner_rule('global','zz_rv1_tmp4','SYNTHETIC: t4','owner',v_own,clock_timestamp()+interval '1 day');
-   raise exception 'RV1 FAIL: temporary budget';
- exception when sqlstate '22023' then null; end;
- raise notice 'RV1 BUDGET PASS: three temporary global rules at most';
+ perform foundation.set_owner_rule('global','zz_rv1_tmp4','SYNTHETIC: t4','owner',v_own,clock_timestamp()+interval '1 day');
+ if (select status from foundation.owner_rule_current where scope='global' and rule_key='zz_rv1_tmp4')<>'ACTIVE' then
+   raise exception 'RV1 FAIL: a fourth temporary rule was not stored';
+ end if;
+ raise notice 'RV1 BUDGET PASS: temporary rules are stored without a cap (073)';
 
- -- 5. Make permanent: same text, no validity, new version.
- v_ver:=foundation.set_owner_rule('global','zz_rv1_tmp3','SYNTHETIC: t3','owner',v_own);
+ -- 5. Make permanent only on purpose (073): p_permanent => true.
+ v_ver:=foundation.set_owner_rule('global','zz_rv1_tmp3','SYNTHETIC: t3','owner',v_own,null,true);
  select * into v_r from foundation.owner_rule_current where scope='global' and rule_key='zz_rv1_tmp3';
  if v_ver<>2 or v_r.valid_until is not null or v_r.tier<>'STANDARD' then
    raise exception 'RV1 FAIL: make permanent';

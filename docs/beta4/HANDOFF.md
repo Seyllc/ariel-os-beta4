@@ -1,10 +1,19 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Conciliado 2026-12-13 (America/Chicago) por ChatGPT, con autorización del propietario para actualizar y fusionar documentación.** Base de revisión: `main` `cb3dda6` (#135). La última migración canónica en Git es **071**; 071 está aplicada en alojado según la evidencia del 2026-12-11 y el PR #134, no por una nueva auditoría de paridad en esta sesión. Profile tiene carril real W6, dueño enrolado y políticas iniciales registradas; su primera admisión y aportación real con recibo verificable sigue siendo el último gate funcional sin evidencia de cierre en Git. EDL1.5 está en piloto natural.
+**Actualizado 2026-12-13 01:45 CST por Claude en la rama `claude/rv1-rule-validity` (PR #137).** La última migración canónica en Git es **073**. En alojado está aplicada hasta **072** (`canonical_072_owner_rule_validity`, con autorización y PAR-01, ver RV1). **073 NO está aplicada en alojado**: espera la decisión del propietario sobre el presupuesto de R1, un respaldo B1 compatible con 072 y su autorización. Base anterior: conciliación de ChatGPT sobre `main` `cb3dda6` (#135) con 071. Profile tiene carril real W6, dueño enrolado y políticas iniciales registradas; su primera admisión y aportación real con recibo verificable sigue siendo el último gate funcional sin evidencia de cierre en Git. EDL1.5 está en piloto natural.
 
 Este documento distingue el estado vigente de los checkpoints históricos. **No se borró su trazabilidad**: [HANDOFF íntegro inmediatamente anterior a esta conciliación](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md), [HISTORY](HISTORY.md), [DECISIONS](DECISIONS.md), [ROADMAP](ROADMAP.md) y evidencias enlazadas. Los recuentos operativos históricos no describen necesariamente la situación de hoy. Git es autoridad de diseño/código; el conector de Beta 4 es autoridad de contexto vivo.
 
 ## 1. Qué quedó hecho y verificado
+
+### RV1.1 — correcciones a 072 tras la revisión de #137 (073), 2026-12-13 01:45 CST, Claude
+
+- [VERIFIED — LOCAL PG16] `sql/073_owner_rule_validity_fixes.sql`, aditiva; 072 no se editó ni se reaplica. Cadena limpia 001..073 y suite canónica completa en PG16 local: RV1 PASS, RV1.1 PASS, RV1.1 OFFICE PASS, RV1.1 R1 PASS, X2 PASS, P5 PASS, SAFEUPDATE GUARD PASS, PRF REAL LANE PASS, B1 PASS, EDL4 PASS, THREE PROPERTIES ACCEPTANCE PASS. CI PG17/PG16 de la rama: NO VERIFICADO al escribir esto.
+- P1 vigencia: `set_owner_rule` agrega `p_permanent` (por omisión false). Editar sin fecha conserva la vigencia; renovar exige `p_valid_until`; promover exige `p_permanent => true`; editar una vencida sin decidir se rechaza; la repetición idéntica devuelve la versión vigente.
+- P1 presupuesto: `check_rule_budget` ya no limita el almacenamiento de temporales (solo permanentes: 1300, CORE 6/650). El límite pasa a la presentación de R1: 3 reglas y 600 caracteres, la más próxima a vencer primero; si se omiten, `temporary_more` da total, mostradas, ruta y "léelas antes de actuar".
+- P2 rutas: `foundation.owner_rule_list(status, scope)` (R3) con `ref` versionada y vigencia; textos de un dominio SENSITIVE solo si se pide ese scope; en `connector_extra`. `expired_rules` y `temporary_more` apuntan a ella.
+- P2 Office: `set_invoice_recipients` exige que la regla citada esté ACTIVE (uso presente); los destinatarios ya registrados conservan su versión.
+- `valid_until` es un instante. Si el propietario nombra un día, se envía el final de ese día en America/Chicago (23:59:59). `m_state_change_watch` conserva su instante 2027-01-12 00:55 (30 días, según se acordó).
 
 ### RV1 — reglas con vigencia (072), 2026-12-13 01:20 CST, Claude
 
@@ -40,8 +49,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
-- **RV1:** fusionar la PR de 072 tras CI y autorización; respaldo B1 posterior NO VERIFICADO. `office.set_invoice_recipients` sigue aceptando una regla con texto aunque esté vencida (referencia histórica); revisar si se quiere exigir ACTIVE. Fase 2 del contrato (estado en dominios/capacidades) no aprobada.
-- **RV1 / presupuesto X2:** la prueba X2 mide R1 sin reglas temporales (header 704, total 2924 a 14 dominios). Con 3 temporales al tope (600 caracteres más JSON) R1 llegaría a ~3600, sobre el total de 3000 de X2. Decidir con el propietario si se sube el total o se reduce el presupuesto temporal; la prueba aún no cubre ese caso.
+- **RV1 / RV1.1:** 072 en alojado; 073 solo en Git y probada en PG16 local. Para desplegar 073: CI verde, respaldo B1 compatible con 072 (NO VERIFICADO), PAR-01 antes/después y autorización del propietario. Fusionar #137 solo con su autorización. Fase 2 del contrato (estado en dominios/capacidades) no aprobada.
+- **RV1.1 / presupuesto de R1 — DECISIÓN DEL PROPIETARIO PENDIENTE:** peor caso medido (14 dominios, 6 CORE al tope, bloque temporal al tope con desborde y vencidas): header 704, temporales 705, **total 4076** caracteres; sin temporales X2 mide 2924. La prueba RV1.1 fija provisionalmente un total de 4100 para 3 reglas / 600 caracteres. Alternativas: mantener 3/600 (~4100); bajar a 2/400 (~3850); o 1 regla (~3600). No es decisión adoptada.
 
 - **Profile:** falta evidencia publicada del gate de admisión de una fuente real W6 y primera aportación real aprobada por el propietario, así como validación de recuperación C0/C1/C2, consumo con procedencia y recibos en sesiones reales. Verificar si ya ocurrió por contratos, no repetir ni volver a registrar políticas por rutina. PRF-05/importación histórica sigue sin autorización ni diseño concluido. No confundir datos de prueba con piloto real.
 - **EDL1.5:** seguimiento natural, sin cierre longitudinal verificado. Revisión multiagente, utilidad posterior literal, casos independientes y ventana autorizada de 30 días; no forzar descubrimientos, atribuir utilidad al silencio ni asumir que una aplicación operativa demuestra aprendizaje. El PR #116 sigue abierto al momento de esta revisión; su evidencia quedó recuperada, no se fusionó esa rama antigua.
@@ -56,6 +65,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 3. Siguiente paso exacto
 
+0. **RV1.1:** el propietario elige el presupuesto de presentación de temporales en R1 (ver pendientes); ajustar la prueba si cambia; CI verde; B1 compatible con 072; con autorización, aplicar `canonical_073_owner_rule_validity_fixes` con PAR-01 antes/después y verificar F4 (`bootstrap`, `owner_rule_list`); luego fusionar #137 con autorización.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
