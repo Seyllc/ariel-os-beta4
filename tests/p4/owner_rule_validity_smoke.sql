@@ -96,6 +96,14 @@ begin
  -- An expired rule does not count against the temporary budget.
  perform foundation.check_rule_budget();
  raise notice 'RV1 EXPIRY PASS: expired by the clock, out of R1, counted for the owner';
+
+ -- 9. Leave no synthetic rule active or expired behind (later suites measure R1).
+ perform foundation.retire_owner_rule(r.scope,r.rule_key,'SYNTHETIC: cleanup','owner',v_own)
+    from foundation.owner_rule_current r where r.rule_key like 'zz_rv1_%' and r.status<>'RETIRED';
+ if exists(select 1 from foundation.owner_rule_current where rule_key like 'zz_rv1_%' and status<>'RETIRED')
+    or (foundation.index() ? 'temporary_rules') or (foundation.index() ? 'expired_rules') then
+   raise exception 'RV1 FAIL: cleanup';
+ end if;
  raise notice 'RV1 PASS: owner rules with validity and the shared availability contract';
 end;
 $rv1e$;
