@@ -874,3 +874,13 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Responsabilidad canónica de Identity, Foundation y dominios productores preservada. Pendientes transversales de recuperación/precisión pasan a ROADMAP con prioridad alta después de cerrar Profile, sin implementación simultánea; causa todavía NO VERIFICADA. [PROFILE_RETRIEVAL_CONSUMPTION](PROFILE_RETRIEVAL_CONSUMPTION.md) documenta principios, candidatos de implementación y pruebas. Sin SQL, despliegue ni aprobación de mecánica física.
 
 - [DECIDED — OWNER, 2026-12-10 CST] Tres capas: reconocimiento binario genérico mediante política RECOGNIZE amplia y explícita para uso interno (respetar restricciones expresas; ningún contenido ni conteo), orientación pertinente, comprensión detallada según finalidad. Identity dispara capa 0; pasar a otras capas solo cuando necesario y autorizado. La economía de contexto es prioridad por ser propietario único, no aislamiento interno general. Mantener RECOGNIZE/ACCESS/LEARN/USE independientes, filtros por finalidad y revisión de borradores hacia terceros. No equivale a activar políticas reales ni autorización de fusión/despliegue.
+
+### RV1-01 — Contrato semántico de disponibilidad y reglas con vigencia (2026-12-13) [DECIDED — OWNER]
+
+- [DECIDED — OWNER, 2026-12-13 00:41–00:58 CST, chat con Claude revisado con ChatGPT, «🟢»] Vocabulario común de autodescripción, sin tabla genérica ni motor nuevo: toda proyección que describa un componente usa `scope`, `authority`, `valid_from`, `valid_until`, `status`, `ref`.
+- `status` es disponibilidad, con cuatro valores oficiales: `ACTIVE`, `EXPIRED` (vigencia terminada por el tiempo), `SUSPENDED` (interrumpida deliberadamente), `RETIRED` (retirada por decisión explícita). No todo componente implementa los cuatro; las reglas del propietario no implementan `SUSPENDED`.
+- `SCHEDULED` queda documentado como extensión futura; en esta fase `valid_from` no puede ser posterior al registro.
+- El vencimiento termina la vigencia automáticamente sin modificar el registro original.
+- La disponibilidad no concede permisos de ejecución. Autoridad (`OWNER`, `SYSTEM`, `NONE`) y procedencia son conceptos separados; una propuesta de agente tiene autoridad `NONE` y conserva al agente en su procedencia.
+- La máquina de estados interna de EDL1 (`learned_rule_*`) no se modifica; si se proyecta al tablero, su vencimiento se mostrará como `EXPIRED`.
+- Primera implementación: reglas del propietario, migración 072 (`valid_until`, máximo 30 días por versión; bloque propio de reglas temporales globales en R1 con presupuesto 3 reglas / 600 caracteres; vencidas contadas para decisión del propietario). Fase 2 (estado en dominios/capacidades), avisos y evaluaciones: no aprobados.

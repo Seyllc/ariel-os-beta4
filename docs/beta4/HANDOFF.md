@@ -6,6 +6,10 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### RV1 — reglas con vigencia (072), 2026-12-13 01:20 CST, Claude
+
+- [VERIFIED — ALOJADO] `canonical_072_owner_rule_validity` aplicada con autorización del propietario. PAR-01 antes y después coincidentes (F_code, C, V, T, K, I, CONTRACTS). Reglas temporales globales en `bootstrap.temporary_rules`; primera: `m_state_change_watch` hasta 2027-01-12. Contrato semántico RV1-01 en DECISIONS. [Evidencia](evidence/2026-12-13-rv1-072-hosted.md). Rama `claude/rv1-rule-validity`, PR pendiente de autorización para fusionar.
+
 ### Estado de desarrollo y conexión
 
 - [VERIFIED — GIT, 2026-12-13] Repositorio privado `Seyllc/ariel-os-beta4`, `main` en `cb3dda6`. #135 fusionado: migración de datos de Beta 3 anotada como pendiente, sin prioridad decidida. No implica que se haya iniciado ni autorizado una migración.
@@ -35,6 +39,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 - Foundation/Identity, Work funcional, Office v1, Finance, Therapy T1, Health H1/H2 y Personal P1 están implementados en las etapas previas; X1/X2 y pruebas de separación contextual. Evidencia histórica y pendientes detallados en el [HANDOFF anterior](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#1-qué-quedó-hecho-y-verificado). No se declara estable o completo un dominio solo por estar desplegado.
 
 ## 2. Qué quedó a medias
+
+- **RV1:** fusionar la PR de 072 tras CI y autorización; respaldo B1 posterior NO VERIFICADO. `office.set_invoice_recipients` sigue aceptando una regla con texto aunque esté vencida (referencia histórica); revisar si se quiere exigir ACTIVE. Fase 2 del contrato (estado en dominios/capacidades) no aprobada.
 
 - **Profile:** falta evidencia publicada del gate de admisión de una fuente real W6 y primera aportación real aprobada por el propietario, así como validación de recuperación C0/C1/C2, consumo con procedencia y recibos en sesiones reales. Verificar si ya ocurrió por contratos, no repetir ni volver a registrar políticas por rutina. PRF-05/importación histórica sigue sin autorización ni diseño concluido. No confundir datos de prueba con piloto real.
 - **EDL1.5:** seguimiento natural, sin cierre longitudinal verificado. Revisión multiagente, utilidad posterior literal, casos independientes y ventana autorizada de 30 días; no forzar descubrimientos, atribuir utilidad al silencio ni asumir que una aplicación operativa demuestra aprendizaje. El PR #116 sigue abierto al momento de esta revisión; su evidencia quedó recuperada, no se fusionó esa rama antigua.
