@@ -889,3 +889,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [DECIDED — OWNER, 2026-12-13 01:41 CST, chat con Claude] R1 muestra como máximo 3 reglas temporales globales activas y 600 caracteres de texto, la más próxima a vencer primero. El almacenamiento no tiene tope de temporales (corrección 073 tras la revisión de #137); si alguna no cabe, R1 indica total, mostradas y la ruta `foundation.owner_rule_list` para leerlas antes de actuar.
 - Se acepta que el peor caso de R1 (14 dominios, 6 CORE al tope, bloque temporal al tope con desborde y vencidas) llegue a ~4100 caracteres (medido 4076), frente a 3000 sin temporales. Alternativas consideradas: 2 reglas / 400 (~3850) y 1 regla (~3600); diferencia estimada ~150 tokens y latencia despreciable.
+
+
+### Office — integridad de factura y borrador (2026-12-14) [DECIDED / IMPLEMENTATION PROPOSED]
+
+- Propietario aprobó corregir el flujo documental sin reconstruir Office. PDF, HTML y texto deben provenir de un único snapshot; no se resumen las líneas ni se cambia el registro canónico para adaptar la presentación.
+- 074 propone conservar `office.invoice_email` y añadir `payload` y `bundle_sha256`; ambos renderers incluyen título, descripción, cantidad, tarifa, importe, pagos y notas. El agente verifica el borrador guardado y su vigencia antes de reportarlo completo. El envío sigue siendo del propietario; no es un bloqueo nuevo del Gmail manual.
+- Si falta el PDF o no hay evidencia de lectura posterior, comunicar que el borrador es incompleto/no verificado. Pruebas sintéticas de contenido, MIME y paridad; despliegue pendiente de autorización y PAR-01.

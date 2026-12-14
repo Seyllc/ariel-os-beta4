@@ -8,6 +8,13 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### Office — integridad documental (074, propuesta 2026-12-14)
+
+- [VERIFIED — LOCAL PYTHON] 16 pruebas pasaron; 2 omitidas porque requieren la base sintética de CI. Casos nuevos: detalle de labor/materiales/pagos/notas en HTML y texto, cero cargos, `verify_invoice_draft` rechaza cuerpos incompletos, PDF/recibo incorrectos, destinatario incorrecto y bundle obsoleto.
+- [IMPLEMENTED — BRANCH] 074 reemplaza ambas funciones de correo sin cambiar firmas; devuelve `payload` exacto y `bundle_sha256`. El contrato instruye verificar MIME guardado, adjuntos y vigencia antes de reportar completo; no envía automáticamente.
+- [NO VERIFICADO — SQL] Prueba sintética de contenido, snapshot y paridad incorporada a CI PG17/PG16 y regresión escalonada; no hay Postgres local disponible. Sin despliegue; no se cambian facturas reales.
+
+
 ### Office — incidente de detalle de factura ausente en borradores (2026-12-14)
 
 - [VERIFIED — GMAIL] Dos borradores existentes omitían el desglose y notas en ambos cuerpos MIME, aunque conservaban sus PDFs. Corregidos sobre los mismos borradores con el detalle íntegro del PDF y el renderer HTML del repo; lectura posterior de ambos cuerpos PASS; tres adjuntos byte-idénticos, destinatarios/asuntos intactos, estado DRAFT; ningún envío. [Evidencia](evidence/2026-12-14-office-draft-details-incident.md).
@@ -57,6 +64,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
+- 074: esperar evidencia de CI (SQL, paridad, regresiones); ningún cambio en alojado. El agente Gmail debe consumir el contrato 074 y ejecutar lectura posterior; no existe bloqueo del envío manual.
+
 - **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
 
 - **B1 / Profile real:** `tools/backup/load_rows.sql` exige que toda evidencia de Profile venga de un evento `profile_fixture` sintético; desde la primera aportación real W6 (2026-12-11 23:28 CST) la restauración falla con «invalid Profile provenance or ancestry» aunque los datos estén bien. Con la condición limitada a eventos sin `pilot`, RESTORE PASS (114 tablas, 8345 filas). Corregir la herramienta y su prueba en una tarea aparte antes de declarar bueno otro respaldo. Fase 2 del contrato RV1 (estado en dominios/capacidades) no aprobada.
@@ -74,6 +83,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 - **Otros pendientes/risgos históricos:** criterios de estabilidad de Work no adoptados, semántica de estados de factura vs pago, riesgos de gateway y tipos regprocedure, cobertura indirecta y otros puntos registrados en el [checkpoint histórico](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#2-qué-quedó-a-medias). Revalidarlos cuando sean pertinentes, no abrir otro tramo automáticamente.
 
 ## 3. Siguiente paso exacto
+
+- Revisar PR de 074, confirmar CI verde y autorización antes de merge/despliegue; respetar B1 y PAR-01. El segundo tramo (cantidad facturable como excepción expresa) es independiente.
 
 0. **B1:** corregir `tools/backup/load_rows.sql` para aceptar evidencia real de Profile (con prueba que lo cubra) antes del próximo respaldo.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
