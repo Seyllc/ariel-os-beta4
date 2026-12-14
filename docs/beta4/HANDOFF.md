@@ -12,6 +12,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 - [VERIFIED — LOCAL PYTHON] 16 pruebas pasaron; 2 omitidas porque requieren la base sintética de CI. Casos nuevos: detalle de labor/materiales/pagos/notas en HTML y texto, cero cargos, `verify_invoice_draft` rechaza cuerpos incompletos, PDF/recibo incorrectos, destinatario incorrecto y bundle obsoleto.
 - [IMPLEMENTED — BRANCH] 074 reemplaza ambas funciones de correo sin cambiar firmas; devuelve `payload` exacto y `bundle_sha256`. El contrato instruye verificar MIME guardado, adjuntos y vigencia antes de reportar completo; no envía automáticamente.
+- [CI 201] Huellas PG16 PASS; primera cadena PG17 detectó exceso de presupuesto R2 Office (2705 chars); contrato compactado, CI nuevo pendiente.
 - [NO VERIFICADO — SQL] Prueba sintética de contenido, snapshot y paridad incorporada a CI PG17/PG16 y regresión escalonada; no hay Postgres local disponible. Sin despliegue; no se cambian facturas reales.
 
 
