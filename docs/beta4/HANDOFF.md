@@ -1,10 +1,17 @@
 # HANDOFF — Ariel OS Beta 4
 
+**Checkpoint documental 2026-12-14 (CST), ChatGPT:** incidente de borradores Office corregido y verificado en Gmail; causa raíz no confirmada. Sin modificaciones de esquema, renderers ni datos de facturas; ver [evidencia](evidence/2026-12-14-office-draft-details-incident.md). El checkpoint anterior se conserva a continuación.
+
 **Actualizado 2026-12-13 01:45 CST por Claude en la rama `claude/rv1-rule-validity` (PR #137).** La última migración canónica en Git es **073**, aplicada en alojado como `canonical_073_owner_rule_validity_fixes` con autorización del propietario, B1 previo y PAR-01 coincidente antes/después ([evidencia](evidence/2026-12-13-rv1-1-073-hosted.md)). **B1:** `load_rows.sql` rechaza la evidencia real de Profile del carril W6; corregir antes del próximo respaldo. Base anterior: conciliación de ChatGPT sobre `main` `cb3dda6` (#135) con 071. Profile tiene carril real W6, dueño enrolado y políticas iniciales registradas; su primera admisión y aportación real con recibo verificable sigue siendo el último gate funcional sin evidencia de cierre en Git. EDL1.5 está en piloto natural.
 
 Este documento distingue el estado vigente de los checkpoints históricos. **No se borró su trazabilidad**: [HANDOFF íntegro inmediatamente anterior a esta conciliación](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md), [HISTORY](HISTORY.md), [DECISIONS](DECISIONS.md), [ROADMAP](ROADMAP.md) y evidencias enlazadas. Los recuentos operativos históricos no describen necesariamente la situación de hoy. Git es autoridad de diseño/código; el conector de Beta 4 es autoridad de contexto vivo.
 
 ## 1. Qué quedó hecho y verificado
+
+### Office — incidente de detalle de factura ausente en borradores (2026-12-14)
+
+- [VERIFIED — GMAIL] Dos borradores existentes omitían el desglose y notas en ambos cuerpos MIME, aunque conservaban sus PDFs. Corregidos sobre los mismos borradores con el detalle íntegro del PDF y el renderer HTML del repo; lectura posterior de ambos cuerpos PASS; tres adjuntos byte-idénticos, destinatarios/asuntos intactos, estado DRAFT; ningún envío. [Evidencia](evidence/2026-12-14-office-draft-details-incident.md).
+- [VERIFIED — GIT] El renderer HTML canónico sí incluye las líneas y notas; el fallback de texto Python no las incluye. No se verificó el camino original de generación ni se modificó código o Supabase. La causa raíz del HTML abreviado y la prevención siguen pendientes.
 
 ### RV1.1 — correcciones a 072 tras la revisión de #137 (073), 2026-12-13 01:45 CST, Claude
 
@@ -50,6 +57,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
+- **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
+
 - **B1 / Profile real:** `tools/backup/load_rows.sql` exige que toda evidencia de Profile venga de un evento `profile_fixture` sintético; desde la primera aportación real W6 (2026-12-11 23:28 CST) la restauración falla con «invalid Profile provenance or ancestry» aunque los datos estén bien. Con la condición limitada a eventos sin `pilot`, RESTORE PASS (114 tablas, 8345 filas). Corregir la herramienta y su prueba en una tarea aparte antes de declarar bueno otro respaldo. Fase 2 del contrato RV1 (estado en dominios/capacidades) no aprobada.
 - **RV1.1 / presupuesto de R1 — DECIDIDO (RV1-02):** el propietario eligió mantener 3 reglas / 600 caracteres de temporales en R1 (2026-12-13 01:41 CST). Peor caso medido: header 704, temporales 705, total 4076; la prueba RV1.1 fija el total en 4100.
 
@@ -71,5 +80,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
 4. Cuando el dueño decida prioridad, abordar el bloque de recuperación transversal, lista de compras, portabilidad/Development, backup, T2/P2 o migración histórica conforme a sus gates. No convertir el orden de esta lista en una decisión de prioridad.
+
+5. Cuando el propietario autorice la prevención de Office, reproducir con fixtures sintéticos la omisión de detalle, verificar la ruta de generación y comparar el HTML/texto canónico con el payload; proponer cambio de renderer y comprobación post-guardado con pruebas. No reemitir ni enviar los borradores corregidos sin instrucción.
 
 **Alcance de la conciliación:** solo documentación y preservación de evidencia histórica. Se verificaron Git (PR, commits, SQL listado y checks de #134) y acceso por bootstrap/índice en el conector; no se ejecutaron pruebas SQL nuevas, auditorías PAR-01, restauraciones ni mutaciones alojadas. Conservamos las fuentes históricas y no atribuimos a la sesión actual comprobaciones realizadas por otros agentes.
