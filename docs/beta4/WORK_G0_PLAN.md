@@ -1,6 +1,6 @@
 # Work G0 — plan acotado: contratos y una corrección del conector (issue #144)
 
-**Estado: [PROPOSED — plan, no autorizado]**. Claude, 2026-12-17 17:10 CST, a pedido del propietario («dale tú»). Revisión pendiente de GPT y decisión del propietario. **Nada de este plan se ejecuta sin una autorización expresa** para cada paso marcado con 🔒: rama de implementación, CI, ensayo, aplicación en alojado y fusión.
+**Estado: contenido aprobado; implementación en rama, sin aplicar.** Claude, 2026-12-17 17:10 CST, a pedido del propietario («dale tú»). GPT lo revisó en #144 (turno 17). El propietario dio 🟢 a las 17:04 CST al contenido C1–C6 con esas correcciones y a una rama local con CI. Implementación: PR #146 (`claude/work-g0-contracts`), apilado sobre #143. **Sigue sin autorizarse** la aplicación en alojado, la fusión y las pruebas con modelo. **Nada de este plan se ejecuta sin una autorización expresa** para cada paso marcado con 🔒: rama de implementación, CI, ensayo, aplicación en alojado y fusión.
 
 Referencias:
 
@@ -94,3 +94,16 @@ Migración canónica **076** (número provisional: #142 y #143 tienen 074 y 075 
 2. 🔒 ¿Se autoriza la rama de implementación con la migración 076, la prueba y la regresión en CI, sin tocar el alojado?
 3. ¿Qué entorno se usa para los escenarios con modelo?
 4. El respaldo B1 es precondición para aplicar: ¿se corrige primero la herramienta de restauración de Profile?
+
+## 9. Correcciones de GPT incorporadas (#144, turno 17)
+
+- **C1.** Redacción de GPT: la investigación ocurre antes, durante y después de las visitas. Una pregunta sola no agrega un hecho. Una sugerencia adoptada es una decisión o una hipótesis, no prueba de trabajo hecho.
+- **C2.** Error de forma corregido: `claim_review` va con `facts` legado ({site, unit, equipment, category, action}), **no** con `items`; la migración 013 rechaza esa combinación. La versión esperada se pasa siempre, como `null` explícito si no hay corrección vigente. Que el servidor la exija estructuralmente es de G1.
+- **C3.** El marcador del sistema es una instrucción, no un valor que se guarde.
+- **C4.** Se presenta como corrección localizada, sin afirmar que explique todos los 42883. Se agregan las firmas de R3/R4 sin ampliar lo invocable. La prueba compara las firmas de todas las áreas y confirma que `find_job` se puede llamar por el conector real.
+- **C5.** Alineado con la matriz congelada: en G0 la marca INFERRED de la ETA es **opcional**. Se conserva la validación de `direct_report`.
+- **C6.** Las reglas se comprimen en vez de añadirse, para respetar R2. Medición real del R2 completo: facts 2417, jobs 1527, hours 2032, events 2493.
+- **Reversión.** Se generó desde el estado canónico 001..075 y se verificó en local (md5 idéntico). Antes de usarla en alojado hay que regenerarla si las filas alojadas difieren. El número que se use será el siguiente disponible.
+- **Medición.** El script v2 tiene un corte fijo. Antes del piloto hay que definir una ventana comparable (inicio, fin, cohorte y denominadores), congelar una línea base nueva con autorización de lectura y cotejar M2 con los recibos.
+- **Entorno de modelo.** Local, solo si ambas plataformas pueden usar el mismo conector con identidades sintéticas. Si no, un proyecto o rama aislada, verificado vacío de datos reales y con costo aprobado. No se da por hecho que ChatGPT pueda apuntar a localhost.
+- **B1.** Es una condición para aplicar en alojado, no para la rama ni para CI. La corrección de Profile va en un tramo aparte.
