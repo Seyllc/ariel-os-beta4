@@ -15,7 +15,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
   - **Sin el arreglo:** B1 RESTORE FAIL «invalid Profile provenance or ancestry», con lo que se reproduce el defecto.
   - **Con el arreglo:** B1 RESTORE PASS (114 tablas, 4351 filas, evidencia sintética 3 y pilot:W6 1) y `restored_delivery` PASS.
   - **Fila real manipulada** (`tests/b1/tamper_profile_evidence.py`): la restauración se rechaza.
-- CI PG17: NO VERIFICADO al escribir esto.
+- [VERIFIED — CI] [Run 50186164579](https://github.com/Seyllc/ariel-os-beta4/actions/runs/50186164579), PR #147: los tres trabajos SUCCESS, incluidos B1R FIXTURE PASS, B1 RESTORE PASS con el carril real y el rechazo de la fila manipulada.
 
 ### RV1.1 — correcciones a 072 tras la revisión de #137 (073), 2026-12-13 01:45 CST, Claude
 
@@ -77,7 +77,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 3. Siguiente paso exacto
 
-0. **B1:** reparado en la rama B1-R (pendiente de CI, revisión y fusión con autorización). Después, tomar un respaldo alojado y comprobar RESTORE PASS con la revisión fusionada.
+0. **B1:** reparado en la rama B1-R (#147, CI verde; falta revisión y fusión con autorización). Después, tomar un respaldo alojado y comprobar RESTORE PASS con la revisión fusionada.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
