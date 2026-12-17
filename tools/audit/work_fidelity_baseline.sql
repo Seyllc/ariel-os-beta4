@@ -21,7 +21,12 @@
 --  * M7 reported for all real events and for work-declared events.
 --  * M2 also counts work.job_external_status as an effect.
 --  * M3, M4, M6, M8 filtered to pilot provenance.
---  * M5 is "Work and event functions", not a Work denominator.
+--  * M5 is "Work and event functions", not a Work denominator; connector
+--    calls cannot be tied to pilot events, so M5 stays outside pilot_event.
+--  * After GPT turn 11: M1b numerator limited to as-of DONE; M4 splits job
+--    references into absent / invalid / valid-not-found. M2 remains a proxy
+--    (absence of rows), to be checked against operational_receipts,
+--    distinguishing rejected or pending revisions and intentional no-effect.
 --
 -- Definitions:
 --  agent  = foundation.connector_key.label for event.verified_agent_id;
@@ -29,15 +34,20 @@
 --  M1  events declaring 'work' whose as-of state is DONE and that were closed
 --      CONTEXT_ONLY by the cutoff / events declaring 'work' with as-of DONE.
 --  M1b events by declaration class (work / other domains only / undeclared):
---      closed CONTEXT_ONLY / reached DONE.
+--      as-of DONE and closed CONTEXT_ONLY / as-of DONE (same population as
+--      M1). 'Closed CONTEXT_ONLY' = a CONTEXT_ONLY note recorded by the cutoff;
+--      a note is append-only, so it marks how the event was closed then, not
+--      whether a later revision reopened it (reopen leaves a REOPENED note).
 --  M2  Work interpretation revisions with no derived Work row recorded by the
 --      cutoff / Work interpretation revisions. Absence of rows, not the
 --      receipt's semantic status: cross-check against operational_receipts.
 --  M3  open pendings (opened and not closed by the cutoff) whose job's last
 --      state by the cutoff is DONE or CANCELLED / open pendings; median age.
 --      A signal to investigate, not a defect by itself.
---  M4  open pendings whose interpretation names no job / open pendings.
---      Ownership not derived, not a failure by itself.
+--  M4  open pendings by job reference in their interpretation: valid (object
+--      with non-empty system and ref), absent, invalid (present but null,
+--      empty or malformed), and valid but not found at the cutoff.
+--      Ownership not derived is a signal, not a failure by itself.
 --  M5  connector calls to Work and event functions: failed / total, by
 --      function and SQLSTATE.
 --  M6  hypotheses older than 7 days at the cutoff with >= 1 assessment by the
@@ -108,7 +118,11 @@ last_job as (
 ),
 open_p as (
   select p.id, p.opened_at, lj.state as job_state, j.id as job_id,
-         (i.interpretation ? 'job') as names_job
+         case when not (i.interpretation ? 'job') then 'absent'
+              when jsonb_typeof(i.interpretation->'job') = 'object'
+               and nullif(btrim(i.interpretation->'job'->>'system'), '') is not null
+               and nullif(btrim(i.interpretation->'job'->>'ref'), '') is not null then 'valid'
+              else 'invalid' end as job_ref
     from work.pending p
     join pilot_event pe on pe.id = p.source_event_id
     cross join params
@@ -148,7 +162,7 @@ select jsonb_build_object(
        select agent, count(*) filter (where context_only) as closed_context, count(*) as done
          from ev where declared = 'work' and state = 'DONE' group by agent) x),
   'M1b', (select jsonb_agg(x order by x.declared, x.agent) from (
-       select declared, agent, count(*) filter (where context_only) as closed_context,
+       select declared, agent, count(*) filter (where context_only and state = 'DONE') as closed_context,
               count(*) filter (where state = 'DONE') as done, count(*) as events
          from ev group by declared, agent) x),
   'M2', (select jsonb_agg(x order by x.agent) from (
@@ -157,8 +171,9 @@ select jsonb_build_object(
   'M3_M4', (select jsonb_build_object(
        'open_pendings', count(*),
        'on_done_or_cancelled_job', count(*) filter (where job_state in ('DONE','CANCELLED')),
-       'interpretation_names_no_job', count(*) filter (where not coalesce(names_job, false)),
-       'names_job_not_found', count(*) filter (where names_job and job_id is null),
+       'job_ref_absent', count(*) filter (where job_ref = 'absent' or job_ref is null),
+       'job_ref_invalid', count(*) filter (where job_ref = 'invalid'),
+       'job_ref_valid_not_found', count(*) filter (where job_ref = 'valid' and job_id is null),
        'median_age_days_on_closed_job', round((percentile_cont(0.5) within group (
             order by extract(epoch from ((select until from params) - opened_at)) / 86400)
             filter (where job_state in ('DONE','CANCELLED')))::numeric, 1))

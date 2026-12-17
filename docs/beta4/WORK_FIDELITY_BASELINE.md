@@ -75,7 +75,19 @@ Hay dos conjuntos aleatorios con semilla fija, reproducibles al ordenar por `md5
 
 **Revisión de Claude en B.** Un caso pasó de «correcto» a «omisión». En ese caso una ETA declarada por el propietario se perdió por completo en la interpretación aplicada. Claude lo había tomado como menor porque el contrato de entonces dejaba las ETA como pendientes. GPT lo señaló como omisión de información operativa, y la decisión WF0-01 del propietario confirma que esa ETA era operativa.
 
-Que coincidan los totales no prueba que coincidan las etiquetas caso por caso. El acuerdo emparejado (porcentaje y kappa) queda pendiente de un cruce por posición en el orden determinista, sin publicar en Git las etiquetas por caso.
+**Matriz de acuerdo posterior a revisión.** El cruce se hizo por posición en el orden determinista (#144, turno 11), sin publicar en Git etiquetas por caso. Filas: GPT; columnas: Claude.
+
+| Muestra | Versión de Claude | Acuerdo | κ de Cohen | Desacuerdos |
+| --- | --- | --- | --- | --- |
+| A | — | 20/20 (100 %) | 1,000 | 0 |
+| B | revisada (ETA = omisión) | 14/20 (70 %) | 0,355 | 6: todos correcto frente a dudoso (3 en cada sentido) |
+| B | original (ETA = correcto) | 13/20 (65 %) | 0,200 | Los mismos 6 + la ETA |
+| Total | revisada | 34/40 (85 %) | 0,656 | 6 |
+| Total | original | 33/40 (82,5 %) | 0,585 | 7 |
+
+Los dos evaluadores coinciden en los seis casos de omisión, contando la ETA según la revisión. Los desacuerdos de B son todos entre «correcto» y «dudoso»: falta contexto, no hay contradicción de fondo.
+
+**Esto no es una validación independiente definitiva.** GPT conocía los agregados y patrones de Claude antes de etiquetar. Claude revisó la ETA después del comentario de GPT, con una regla nueva. La muestra no es representativa. κ en B es bajo por la categoría «dudoso»: los casos dudosos necesitan una auditoría con la conversación completa antes de contarse.
 
 Omisiones sobre 40 (etiquetas originales de Claude): 5, con IC 95 % de 6 a 26 %; con la revisión, 6. Si se suman los dudosos, son 10 a 11.
 
