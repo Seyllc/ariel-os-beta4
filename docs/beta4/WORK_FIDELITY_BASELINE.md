@@ -1,0 +1,73 @@
+# Work — línea base de fidelidad (issue #144)
+
+**Estado: [EVIDENCE — solo lectura]** congelada el **2026-12-17 15:35 CST** (21:35 UTC) sobre el alojado `lgobfwjdtdnbwcarnlil`, con `main` en `e0e9c84` (migración canónica 073). Autor: Claude.
+**Autorización:** el propietario autorizó el 2026-12-17 a las 15:34 CST una auditoría de solo lectura **excepcional y acotada a esta investigación**. No convierte el SQL libre en vía normal: las lecturas y escrituras operativas siguen por el conector F4.
+**Cómo se obtuvo:** `tools/audit/work_fidelity_baseline.sql`, ejecutado dentro de `begin transaction read only`. Solo se cuentan datos reales del piloto (`raw_payload ? 'pilot'`). Aquí solo hay conteos agregados: ni texto, ni nombres, ni lugares, ni ids de casos.
+
+Propuesta relacionada: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
+
+## 1. Medidas
+
+El agente se atribuye por `connector_key.label` del `verified_agent_id` de la captura. «Otro» son capturas que no entraron por una llave del conector; en la práctica, las anteriores a F4. La ventana F4 empieza el 2026-12-05 a las 21:15:37 UTC, que es el inicio del registro del conector.
+
+| Id | Medida | ChatGPT | Claude | Otro | Nota |
+| --- | --- | --- | --- | --- | --- |
+| M1 | Eventos con dominio `work` en DONE cerrados como contexto | 17 / 31 (55 %) | 11 / 78 (14 %) | — | IC 95 % de Wilson: ChatGPT 38–71 %, Claude 8–24 % |
+| M1, semana 50 | idem | 7 / 10 | 9 / 50 | — | |
+| M1, semana 51 (hasta el corte) | idem | 10 / 21 | 2 / 28 | — | |
+| M1b | Todos los eventos reales cerrados como contexto | 82 / 192 | 42 / 314 | 12 / 272 | Sin denominador de Work; solo contexto |
+| M2 | Revisiones Work sin ninguna fila derivada | 1 / 18 | 3 / 142 | 33 / 135 | «Otro» incluye las 27 del 2026-12-05 (cierre AJ-01) |
+| M5 | `submit_interpretation` fallidas | 3 / 21 (22023) | 25 / 167 (24 × 22023, 1 × 42883) | — | El registro no guarda el mensaje de error |
+| M5 | `work.find_job` fallidas | 0 / 1 | 13 / 21 (42883) | — | El contrato `work.jobs` no publica firmas |
+| M5 | `work.decide_time_mark` fallidas | 1 / 1 | 4 / 9 | — | |
+
+| Id | Medida global | Valor |
+| --- | --- | --- |
+| — | Eventos reales hasta el corte | 778 |
+| M3 | Pendientes abiertos en trabajos con último estado DONE o CANCELLED | 27 de 54; edad mediana 11 días |
+| M4 | Pendientes abiertos sin trabajo derivable | 18 de 54 |
+| M6 | Hipótesis con más de 7 días y al menos una evaluación | 2 de 4 |
+| M7 | Eventos en WAITING_INTERPRETATION con más de 24 h | 27 (estado actual, no reconstruido al corte) |
+| M8 | Correcciones formales (`work.claim_review`) | 0 |
+
+**Lectura.** M1 es la medida que separa a los agentes: ChatGPT cierra como contexto más de la mitad de los eventos que él mismo declaró de Work. M2 muestra que, desde F4, las revisiones Work sin efecto son raras en ambos agentes. M3 y M4 indican que el estado se atrasa respecto a la conversación. M5 muestra fricción de contrato concentrada en `find_job` y en sobres rechazados. Ningún conteo prueba por sí solo una omisión; para eso está la muestra de §2.
+
+## 2. Muestra etiquetada (40 casos)
+
+Hay dos conjuntos aleatorios con semilla fija, reproducibles al ordenar por `md5(id::text || semilla)`:
+
+- **A.** 20 de los 28 eventos con dominio `work` cerrados como contexto. Semilla `issue144-ctx`; id = `foundation.event.id`.
+- **B.** 20 revisiones Work con al menos una fila derivada, de la ventana F4. Semilla `issue144-app`; id = `foundation.interpretation.id`. Son 17 de Claude y 3 de ChatGPT.
+
+**Criterio:**
+
+- **Correcto:** no había nada registrable en Work, o ya estaba registrado en otro evento.
+- **Omisión:** había algo registrable según el vocabulario actual de Work, o según la regla propuesta de que la investigación es registrable, y no se registró.
+- **Sobrerregistro:** se registró algo que no correspondía.
+- **Atribución errónea:** se registró en el sitio, la unidad o el trabajo equivocados.
+- **Dudoso:** depende de turnos vecinos que no se revisaron, o la vista estaba truncada.
+
+| Conjunto | Correcto | Omisión | Dudoso | Sobrerregistro | Atribución errónea |
+| --- | --- | --- | --- | --- | --- |
+| A. Cerrados como contexto | 15 | 3 | 2 | 0 | 0 |
+| B. APPLIED con efecto | 15 | 2 | 3 | 0 | 0 |
+
+Omisiones sobre 40: 5, con IC 95 % de 6 a 26 %. Si se suman los dudosos, son 10 (14 a 40 %).
+
+**Patrones (sin casos):**
+
+- En A, 2 de las 3 omisiones son pasos de investigación de una reparación en curso que el agente cerró como contexto: un recurso que no se consiguió y una necesidad de ayudante. Ambas son de ChatGPT. La tercera es una confirmación del propietario sobre la compañía de varios trabajos que no se pudo aplicar porque el trabajo no admite enmienda (Claude). Además, 3 de los 20 eventos de A eran conversación de diseño de Ariel OS declarada como `work` por error, sin daño.
+- En B, las 2 omisiones son del mismo tipo: una llegada o salida dicha de paso dentro de un mensaje con otro propósito, que no se convirtió en marca de tiempo (una de cada agente). Los 3 dudosos se deben a pendientes implícitos no abiertos (2) y a una vista truncada (1).
+- No hubo sobrerregistro ni atribución errónea en la muestra.
+
+**Limitaciones:**
+
+- Las etiquetas son de Claude y **no están verificadas por el propietario**. El propietario no pidió etiquetar ni elegir casos.
+- 17 de las 20 revisiones de B las hizo Claude, así que hay sesgo de autoevaluación.
+- La muestra es pequeña y los intervalos son anchos.
+
+Para medir el acuerdo, GPT puede etiquetar los mismos 40 casos (mismas semillas) sin ver estas etiquetas y comparar, si el propietario extiende a GPT esta autorización de lectura.
+
+## 3. Medición después de G0
+
+Volver a correr el mismo script con el nuevo corte después de dos semanas de uso con los contratos de G0, y tomar dos muestras nuevas con las mismas semillas sobre la ventana nueva. Comparar M1 por agente, M3, M4 y M5, y la tasa de omisiones etiquetadas. Los umbrales de éxito los fija el propietario antes de aplicar G0.
