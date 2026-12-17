@@ -919,4 +919,5 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
     - «voy el lunes», sin hora, es una visita tentativa de todo el día (W10);
     - una cita acordada con día y hora pone la visita en la agenda con esa hora (W4);
     - la hora agendada sigue siendo un plan tentativo, porque el propietario no suele llegar a la hora exacta, y nunca se usa como llegada.
+- [DECIDED — OWNER, 2026-12-17 16:53 CST, chat con Claude, «🟢»] Se congela como **v1** la matriz de expectativas de los 21 escenarios (25 ejecuciones): [WORK_FIDELITY_SCENARIOS](WORK_FIDELITY_SCENARIOS.md), revisión 3, aprobada técnicamente por GPT en #144 (turno 13). Los cambios posteriores van a una v2 con su motivo y siempre antes de una corrida. No autoriza ejecución, CI, migraciones ni cambios de contratos.
 

@@ -55,7 +55,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
-- **WF0 / Work #144:** faltan la revisión de GPT sobre la línea base y la muestra, la decisión del propietario sobre G0 (contratos) y sus umbrales de éxito, y una decisión sobre si se extiende la autorización de lectura para que GPT etiquete la misma muestra. No hay implementación autorizada.
+- **WF0 / Work #144:** matriz de escenarios congelada como v1 (WF0-01). Umbrales decididos y etiquetado cruzado hecho. Pendiente: el plan acotado de G0 (contratos, verificación local, rollback y separación de lo que pertenece a G1–G3), que requiere autorización expresa antes de ejecutarse; el cotejo de M2 con los recibos; y v2 del script, sin ejecutar. No hay implementación autorizada.
 
 - **B1 / Profile real:** `tools/backup/load_rows.sql` exige que toda evidencia de Profile venga de un evento `profile_fixture` sintético; desde la primera aportación real W6 (2026-12-11 23:28 CST) la restauración falla con «invalid Profile provenance or ancestry» aunque los datos estén bien. Con la condición limitada a eventos sin `pilot`, RESTORE PASS (114 tablas, 8345 filas). Corregir la herramienta y su prueba en una tarea aparte antes de declarar bueno otro respaldo. Fase 2 del contrato RV1 (estado en dominios/capacidades) no aprobada.
 - **RV1.1 / presupuesto de R1 — DECIDIDO (RV1-02):** el propietario eligió mantener 3 reglas / 600 caracteres de temporales en R1 (2026-12-13 01:41 CST). Peor caso medido: header 704, temporales 705, total 4076; la prueba RV1.1 fija el total en 4100.

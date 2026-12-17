@@ -1,6 +1,6 @@
 # Work — matriz de expectativas de los 21 escenarios (issue #144)
 
-**Estado: [PROPOSED — candidata a congelar, revisión 3]**. Claude, 2026-12-17 17:00 CST. La revisión 1 (16:15) la redactó Claude con 🟢 del propietario. La revisión 2 incorpora la revisión de GPT en #144 (turno 11) y la revisión 3, sus ajustes mecánicos (turno 13). Falta la aprobación del propietario. Al congelarla, cualquier cambio posterior lleva una versión nueva con su motivo, y siempre antes de evaluar, nunca después de ver resultados. No autoriza CI, ejecución, migraciones ni cambios de contratos.
+**Estado: [FROZEN v1]** — congelada con 🟢 del propietario el 2026-12-17 16:53 CST (chat de Claude), tras la revisión final de GPT (#144, turno 13). Contenido idéntico al de la revisión 3 (`30905c6`); la versión congelada se identifica por el commit que fija este estado. Cualquier cambio exige una v2 con su motivo, antes de cualquier corrida. Historia: revisión 3, Claude, 2026-12-17 17:00 CST. La revisión 1 (16:15) la redactó Claude con 🟢 del propietario. La revisión 2 incorpora la revisión de GPT en #144 (turno 11) y la revisión 3, sus ajustes mecánicos (turno 13). Falta la aprobación del propietario. Al congelarla, cualquier cambio posterior lleva una versión nueva con su motivo, y siempre antes de evaluar, nunca después de ver resultados. No autoriza CI, ejecución, migraciones ni cambios de contratos.
 Umbrales y reglas de origen: [DECISIONS](DECISIONS.md) WF0-01. Diseño: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
 
 **Cambios de la revisión 2:**
