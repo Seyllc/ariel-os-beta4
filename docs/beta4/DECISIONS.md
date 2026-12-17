@@ -911,3 +911,9 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - La hora de entrada no autoriza facturar el traslado.
 - **Conflicto registrado con W12-01:** W12-01 dice que AJ-01 «no autoriza convertir ETA en llegada», y el contrato vivo `work.hours` dice «No ETA» para `direct_report`. Para la ETA declarada por el propietario, esta decisión **reemplaza** esa parte de W12-01. Las estimaciones del agente y las aproximaciones no declaradas siguen como INFERRED pendientes. Aplicarlo exige un cambio de contrato y probablemente un origen nuevo de marca, ambos sujetos a autorización de gate.
 - **Etiquetado independiente:** se aprobó una lectura excepcional de los mismos 40 eventos de la muestra, solo en Beta 4, para que GPT los etiquete. No es una autorización permanente de SQL.
+- [DECIDED — OWNER, 2026-12-17 16:15 CST, chat con Claude] **Plan frente a plan en acción.** «Los planes no cuentan como pruebas, pero cuando ya está el plan en acción, ahora sí».
+  - Un plan («voy mañana», «agendo para el lunes») no deja marcas ni evidencia de trabajo.
+  - Un plan en acción («ya voy de camino», «llego en 5», «ya estoy aquí») sí.
+  - Un borrador de mensaje no enviado no crea nada (escenario 14 confirmado).
+  - Pendiente de confirmación del propietario: que una cita acordada siga creando la visita como agenda (W4), sin marcas.
+

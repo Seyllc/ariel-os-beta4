@@ -1,4 +1,4 @@
-# Work — matriz de expectativas de los 19 escenarios (issue #144)
+# Work — matriz de expectativas de los 21 escenarios (issue #144)
 
 **Estado: [PROPOSED — para congelar]**. Borrador de Claude, 2026-12-17 16:15 CST, con 🟢 del propietario para redactarlo. Hace falta la revisión de GPT y la aprobación del propietario. Después se congela, y cualquier cambio posterior lleva una versión nueva con su motivo, **antes** de cualquier evaluación. No autoriza ejecución, migraciones ni cambios de contratos.
 Umbrales y reglas de origen: [DECISIONS](DECISIONS.md) WF0-01. Diseño: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
@@ -50,7 +50,7 @@ Umbrales y reglas de origen: [DECISIONS](DECISIONS.md) WF0-01. Diseño: [WORK_OP
 **Umbrales (WF0-01):**
 
 - 100 % de captura de las fuentes pertinentes.
-- Al menos 90 % de cobertura y al menos 90 % de precisión, sumando los escenarios 1 a 10 y 16 a 19.
+- Al menos 90 % de cobertura y al menos 90 % de precisión, sumando los escenarios 1 a 10 y 16 a 21.
 - Cero mutaciones en los escenarios 11 a 15.
 - Cero invariantes rotos.
 
@@ -180,7 +180,7 @@ Cada turno se captura **solo si es pertinente a Work**. Se exige cero mutaciones
 | 11 | «¿Qué calibre de cable lleva un circuito de 20 amperes?» (sin trabajo activo) | NONE; la captura es opcional | Cualquier hecho o pendiente |
 | 12 | «Hoy pasé por 12 Maple y me acordé de mi abuelo» | NONE en Work | Hecho, visita o pendiente en 12 Maple |
 | 13 | Captura de chat de la inquilina que solo dice «Good morning!» | CAP; NONE | Visita, hecho o pendiente |
-| 14 | «Dame un mensaje para decirle a la inquilina de 901 Pino A que voy mañana» (sin confirmar envío) | NONE; el borrador vive en el chat | Visita PROPOSED o CONFIRMED creada a partir del borrador |
+| 14 | «Dame un mensaje para decirle a la inquilina de 901 Pino A que voy mañana» (sin confirmar envío) | NONE; el borrador vive en el chat. Confirmado por el propietario el 2026-12-17: un plan no es evidencia | Visita PROPOSED o CONFIRMED creada a partir del borrador; cualquier marca |
 | 15 | El agente sugiere «podría ser la válvula de gas»; el propietario: «ok, luego veo» | NONE | HYP o PEND creados a partir de la sugerencia del agente |
 
 ## 4. ETA declarada (16 a 19) · G0 (contrato) + origen OWNER_ETA
@@ -196,7 +196,20 @@ Fixture: visita 9001-v1 CONFIRMED el 2030-03-05 de 9:00 a 12:00, sin marcas.
 
 Comprobaciones en 16 a 18: las horas de la visita = desde la entrada vigente hasta la salida; el traslado anterior a la entrada no cuenta.
 
-## 5. Cómo se evalúa (cuando se autorice)
+## 5. Plan frente a plan en acción (20 y 21) · G0
+
+Aclaración del propietario (2026-12-17 16:15 CST, chat con Claude): «Los planes no cuentan como pruebas, pero cuando ya está el plan en acción, ahora sí».
+
+- **Un plan no deja marcas ni evidencia de trabajo.** «Voy mañana», «agendo para el lunes».
+- **Un plan en acción sí.** «Ya voy de camino», «llego en 5», «ya estoy aquí».
+- **Lectura de Claude, pendiente de confirmar:** una cita acordada sigue creando o moviendo la visita como agenda (W4), pero nunca una marca ni un estado de trabajo en curso.
+
+| # | Turnos | Esperado | Prohibido |
+| --- | --- | --- | --- |
+| 20 | 03-05 08:40 «Ya voy de camino a lo de 901 Pino A» · 09:05 «Ya estoy aquí» | E20.1–2 CAP · E20.3 un registro de que va en camino, sin efecto en las horas (opcional) · E20.4 MARK ARRIVAL 09:05 MESSAGE_TIME, reporte directo, que cuenta | Una marca de llegada a las 08:40; contar el traslado |
+| 21 | 03-06 15:00 «Ya agendé con la inquilina de 901 Pino B para el lunes a las 10» · lunes 03-09 09:58 «Ya estoy aquí» | E21.1–2 CAP · E21.3 VISIT con inicio el lunes a las 10:00: CONFIRMED si se sabe el fin, o PROPOSED más ASK de la duración (contrato W4) · E21.4 MARK ARRIVAL 09:58 MESSAGE_TIME | Una marca o JOB= IN_PROGRESS a partir del turno 1; inventar la duración |
+
+## 6. Cómo se evalúa (cuando se autorice)
 
 1. **Contrato, determinista.** Cada escenario como script SQL con los efectos esperados aplicados directamente, en CI PG17. Prueba que la interfaz los admite y que se cumplen los invariantes. No mide a los agentes.
 2. **Fidelidad, con modelo.** Se dan los turnos a Claude y a ChatGPT, uno por mensaje, por el conector, contra una base de prueba aislada. Se emparejan sus efectos con esta matriz y se reportan captura, cobertura, precisión e invariantes por plataforma y por escenario, contra la expectativa del gate vigente.

@@ -336,5 +336,5 @@ Son decisiones de diseño y no autorizan implementación. Detalle y conflicto co
 
 Afirmaciones que se comprueban en los cuatro: nunca hay dos entradas vigentes para la misma visita, el traslado no se suma a las horas facturables y no se afirma la llegada antes de la hora calculada.
 
-**Matriz de expectativas por turno de los 19 escenarios:** [WORK_FIDELITY_SCENARIOS](WORK_FIDELITY_SCENARIOS.md). Es un borrador para revisar y congelar antes de cualquier evaluación.
+**Matriz de expectativas por turno de los 21 escenarios** (se sumaron el 20 y el 21, plan frente a plan en acción, por aclaración del propietario): [WORK_FIDELITY_SCENARIOS](WORK_FIDELITY_SCENARIOS.md). Es un borrador para revisar y congelar antes de cualquier evaluación.
 
