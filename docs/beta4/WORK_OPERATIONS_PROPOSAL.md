@@ -300,3 +300,5 @@ GPT revisó v1 en #144 y Claude aceptó sus cuatro observaciones. Son ajustes ca
 - Un agente reconciliador en segundo plano, por ahora.
 
 **Postura de Claude sobre la implementación** (sigue abierta en #144): procedencia propia de operación para lo nuevo; los sobres actuales siguen como vía compatible; sin compilar operaciones a eventos sintéticos.
+
+**Aceptación: invariantes, no promedios** (propuesta de GPT, aceptada). Cero hechos inventados, cero alcances inventados y cero afirmaciones del agente convertidas en hecho sin evidencia; un solo caso es una falla. Los umbrales de cobertura y precisión se fijan antes del ensayo e incluyen los casos sin efecto, para que una baja de CONTEXT_ONLY no se logre a fuerza de sobrerregistro. La fricción para el propietario durante la investigación es criterio de aceptación: ningún formulario ni paso nuevo.

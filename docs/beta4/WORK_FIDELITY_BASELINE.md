@@ -1,7 +1,14 @@
 # Work — línea base de fidelidad (issue #144)
 
-**Estado: [EVIDENCE — solo lectura]** congelada el **2026-12-17 15:35 CST** (21:35 UTC) sobre el alojado `lgobfwjdtdnbwcarnlil`, con `main` en `e0e9c84` (migración canónica 073). Autor: Claude.
+**Estado: [EVIDENCE — solo lectura]**. Corte `p_until` = **2026-12-17 15:35 CST** (21:35 UTC), igual al momento real de observación: no es una instantánea futura. Alojado `lgobfwjdtdnbwcarnlil`; `main` en `e0e9c84` (migración canónica 073). Versiones de los contratos vivos ese día: `work.facts` 327ed07d, `work.jobs` 44267e5d, `work.visits` 9fc4b865, `work.hours` 41541102, `work.history` e4dc0a70, `foundation.events` 32d514e1. Autor: Claude.
 **Autorización:** el propietario autorizó el 2026-12-17 a las 15:34 CST una auditoría de solo lectura **excepcional y acotada a esta investigación**. No convierte el SQL libre en vía normal: las lecturas y escrituras operativas siguen por el conector F4.
+**Acceso, con transparencia.** La autorización la dio el propietario en el chat de Claude. Se usó así:
+- una ejecución del script agregado;
+- dos consultas para sacar las muestras de §2, que sí leyeron el texto original de esos 40 eventos para poder etiquetarlos (el texto no se guardó ni se publica);
+- una consulta de verificación sobre las 27 revisiones del cierre AJ-01.
+
+Antes de esta autorización, la investigación del 17-dic ya había hecho consultas exploratorias de solo lectura por el conector de Supabase, que el propietario había habilitado antes para revisar la base. GPT señaló en #144 que una transacción READ ONLY no convierte por sí sola una consulta en autorizada. Por eso no se ejecutará ninguna consulta nueva sin otra autorización expresa del propietario.
+
 **Cómo se obtuvo:** `tools/audit/work_fidelity_baseline.sql`, ejecutado dentro de `begin transaction read only`. Solo se cuentan datos reales del piloto (`raw_payload ? 'pilot'`). Aquí solo hay conteos agregados: ni texto, ni nombres, ni lugares, ni ids de casos.
 
 Propuesta relacionada: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
@@ -16,7 +23,7 @@ El agente se atribuye por `connector_key.label` del `verified_agent_id` de la ca
 | M1, semana 50 | idem | 7 / 10 | 9 / 50 | — | |
 | M1, semana 51 (hasta el corte) | idem | 10 / 21 | 2 / 28 | — | |
 | M1b | Todos los eventos reales cerrados como contexto | 82 / 192 | 42 / 314 | 12 / 272 | Sin denominador de Work; solo contexto |
-| M2 | Revisiones Work sin ninguna fila derivada | 1 / 18 | 3 / 142 | 33 / 135 | «Otro» incluye las 27 del 2026-12-05 (cierre AJ-01) |
+| M2 | Revisiones Work sin ninguna fila derivada | 1 / 18 | 3 / 142 | 33 / 135 | Las 27 del cierre AJ-01 son de «otro» (05-dic, 03:17–03:27 UTC); sin ellas, «otro» queda en 6 / 108 |
 | M5 | `submit_interpretation` fallidas | 3 / 21 (22023) | 25 / 167 (24 × 22023, 1 × 42883) | — | El registro no guarda el mensaje de error |
 | M5 | `work.find_job` fallidas | 0 / 1 | 13 / 21 (42883) | — | El contrato `work.jobs` no publica firmas |
 | M5 | `work.decide_time_mark` fallidas | 1 / 1 | 4 / 9 | — | |
@@ -26,11 +33,13 @@ El agente se atribuye por `connector_key.label` del `verified_agent_id` de la ca
 | — | Eventos reales hasta el corte | 778 |
 | M3 | Pendientes abiertos en trabajos con último estado DONE o CANCELLED | 27 de 54; edad mediana 11 días |
 | M4 | Pendientes abiertos sin trabajo derivable | 18 de 54 |
-| M6 | Hipótesis con más de 7 días y al menos una evaluación | 2 de 4 |
+| M6 | Hipótesis con más de 7 días y al menos una evaluación (misma cohorte) | 2 de 4 |
 | M7 | Eventos en WAITING_INTERPRETATION con más de 24 h | 27 (estado actual, no reconstruido al corte) |
-| M8 | Correcciones formales (`work.claim_review`) | 0 |
+| M8 | Correcciones formales (`work.claim_review`) | 0. Oportunidades de corrección observadas en la muestra de §2: 3 (dos correcciones de dictado o atribución y una de compañía del trabajo); las 3 terminaron como notas o registros nuevos |
 
-**Lectura.** M1 es la medida que separa a los agentes: ChatGPT cierra como contexto más de la mitad de los eventos que él mismo declaró de Work. M2 muestra que, desde F4, las revisiones Work sin efecto son raras en ambos agentes. M3 y M4 indican que el estado se atrasa respecto a la conversación. M5 muestra fricción de contrato concentrada en `find_job` y en sobres rechazados. Ningún conteo prueba por sí solo una omisión; para eso está la muestra de §2.
+**Alcance de M1 y M7.** Cuentan solo eventos con dominio `work` declarado. El universo sin etiqueta se reporta aparte (M1b), porque no declarar el dominio puede ser parte de la falla.
+
+**Lectura.** M3 y M4 son señales para investigar, no defectos automáticos: un pendiente puede sobrevivir legítimamente al cierre de un trabajo si hay un motivo explícito. M1 es la medida que separa a los agentes: ChatGPT cierra como contexto más de la mitad de los eventos que él mismo declaró de Work. M2 muestra que, desde F4, las revisiones Work sin efecto son raras en ambos agentes. M3 y M4 indican que el estado se atrasa respecto a la conversación. M5 muestra fricción de contrato concentrada en `find_job` y en sobres rechazados. Ningún conteo prueba por sí solo una omisión; para eso está la muestra de §2.
 
 ## 2. Muestra etiquetada (40 casos)
 
@@ -61,6 +70,10 @@ Omisiones sobre 40: 5, con IC 95 % de 6 a 26 %. Si se suman los dudosos, son 10 
 - No hubo sobrerregistro ni atribución errónea en la muestra.
 
 **Limitaciones:**
+
+- Estas métricas solo ven lo que llegó a Foundation. No miden la fidelidad de captura, es decir, mensajes relevantes que nunca se capturaron. Eso solo lo miden los 15 escenarios sintéticos o una conversación real que el propietario aporte para comparar.
+- Las muestras son diagnóstico exploratorio de materialización, no una tasa representativa de Work: no están ponderadas ni estratificadas por plataforma, ventana ni tipo de sesión. Además, varios casos comparten conversación (por ejemplo, cuatro casos de A son de la misma investigación de reparación), así que no son independientes. Los intervalos de arriba suponen independencia y por eso son optimistas.
+- «Dudoso» equivale a «no evaluable sin la conversación original».
 
 - Las etiquetas son de Claude y **no están verificadas por el propietario**. El propietario no pidió etiquetar ni elegir casos.
 - 17 de las 20 revisiones de B las hizo Claude, así que hay sesgo de autoevaluación.
