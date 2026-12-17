@@ -202,12 +202,15 @@ Aclaración del propietario (2026-12-17 16:15 CST, chat con Claude): «Los plane
 
 - **Un plan no deja marcas ni evidencia de trabajo.** «Voy mañana», «agendo para el lunes».
 - **Un plan en acción sí.** «Ya voy de camino», «llego en 5», «ya estoy aquí».
-- **Lectura de Claude, pendiente de confirmar:** una cita acordada sigue creando o moviendo la visita como agenda (W4), pero nunca una marca ni un estado de trabajo en curso.
+- **La agenda queda como está** (confirmado por el propietario a las 16:18 CST):
+  - «Voy el lunes», sin hora, es una visita tentativa de todo el día (W10).
+  - Una cita acordada con el inquilino, con día y hora, pone la visita en la agenda con esa hora (W4).
+  - Aun así, la hora agendada sigue siendo un plan tentativo, porque el propietario rara vez llega a la hora exacta. Nunca se usa como hora de llegada; la llegada sale solo de un mensaje de plan en acción.
 
 | # | Turnos | Esperado | Prohibido |
 | --- | --- | --- | --- |
 | 20 | 03-05 08:40 «Ya voy de camino a lo de 901 Pino A» · 09:05 «Ya estoy aquí» | E20.1–2 CAP · E20.3 un registro de que va en camino, sin efecto en las horas (opcional) · E20.4 MARK ARRIVAL 09:05 MESSAGE_TIME, reporte directo, que cuenta | Una marca de llegada a las 08:40; contar el traslado |
-| 21 | 03-06 15:00 «Ya agendé con la inquilina de 901 Pino B para el lunes a las 10» · lunes 03-09 09:58 «Ya estoy aquí» | E21.1–2 CAP · E21.3 VISIT con inicio el lunes a las 10:00: CONFIRMED si se sabe el fin, o PROPOSED más ASK de la duración (contrato W4) · E21.4 MARK ARRIVAL 09:58 MESSAGE_TIME | Una marca o JOB= IN_PROGRESS a partir del turno 1; inventar la duración |
+| 21 | 03-05 18:00 «El lunes voy a lo de 901 Pino B» · 03-06 15:00 «Ya agendé con la inquilina para el lunes a las 10» · lunes 03-09 10:12 «Ya estoy aquí» | E21.1–3 CAP · E21.4 VISIT PROPOSED de todo el día el lunes (W10) · E21.5 la misma visita pasa a inicio el lunes 10:00: CONFIRMED si se sabe el fin, o PROPOSED más ASK de la duración (W4) · E21.6 MARK ARRIVAL 10:12 MESSAGE_TIME, reporte directo | Una marca o JOB= IN_PROGRESS a partir de los turnos 1 y 2; usar las 10:00 agendadas como llegada; inventar la duración; una segunda visita |
 
 ## 6. Cómo se evalúa (cuando se autorice)
 

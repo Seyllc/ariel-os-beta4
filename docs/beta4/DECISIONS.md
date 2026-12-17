@@ -915,5 +915,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
   - Un plan («voy mañana», «agendo para el lunes») no deja marcas ni evidencia de trabajo.
   - Un plan en acción («ya voy de camino», «llego en 5», «ya estoy aquí») sí.
   - Un borrador de mensaje no enviado no crea nada (escenario 14 confirmado).
-  - Pendiente de confirmación del propietario: que una cita acordada siga creando la visita como agenda (W4), sin marcas.
+  - [DECIDED — OWNER, 16:18 CST] La agenda queda como está:
+    - «voy el lunes», sin hora, es una visita tentativa de todo el día (W10);
+    - una cita acordada con día y hora pone la visita en la agenda con esa hora (W4);
+    - la hora agendada sigue siendo un plan tentativo, porque el propietario no suele llegar a la hora exacta, y nunca se usa como llegada.
 
