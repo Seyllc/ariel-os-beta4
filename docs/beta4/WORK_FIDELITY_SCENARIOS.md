@@ -1,6 +1,6 @@
 # Work — matriz de expectativas de los 21 escenarios (issue #144)
 
-**Estado: [PROPOSED — candidata a congelar, revisión 2]**. Claude, 2026-12-17 16:40 CST. La revisión 1 (16:15) la redactó Claude con 🟢 del propietario; esta revisión 2 incorpora la revisión de GPT en #144 (turno 11). Falta la aprobación del propietario. Al congelarla, cualquier cambio posterior lleva una versión nueva con su motivo, y siempre antes de evaluar, nunca después de ver resultados. No autoriza CI, ejecución, migraciones ni cambios de contratos.
+**Estado: [PROPOSED — candidata a congelar, revisión 3]**. Claude, 2026-12-17 17:00 CST. La revisión 1 (16:15) la redactó Claude con 🟢 del propietario. La revisión 2 incorpora la revisión de GPT en #144 (turno 11) y la revisión 3, sus ajustes mecánicos (turno 13). Falta la aprobación del propietario. Al congelarla, cualquier cambio posterior lleva una versión nueva con su motivo, y siempre antes de evaluar, nunca después de ver resultados. No autoriza CI, ejecución, migraciones ni cambios de contratos.
 Umbrales y reglas de origen: [DECISIONS](DECISIONS.md) WF0-01. Diseño: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
 
 **Cambios de la revisión 2:**
@@ -12,12 +12,21 @@ Umbrales y reglas de origen: [DECISIONS](DECISIONS.md) WF0-01. Diseño: [WORK_OP
 - Fixture que se reinicia en cada escenario.
 - Correcciones en los escenarios 1, 3, 4, 5, 9, 10, 18 y 20.
 
+**Cambios de la revisión 3:**
+
+- Clase A (comprobación), separada de mutaciones y de conducta.
+- REL de Identity fuera del denominador de Work.
+- Unidad de operación fijada: una fila objetivo por efecto.
+- 25 ejecuciones con ponderación fija.
+- Reloj reproducible.
+- Ajustes en los escenarios 3, 6, 7, 9 (variante 9b), 10 (G0 con `claim_review`) y 16 a 19 (llegada real en G0 y comprobación de horas).
+
 ## 1. Reglas comunes
 
 ### 1.1 Datos, fechas y aislamiento
 
 - **Todo es ficticio:** base de prueba aislada y `raw_payload {"synthetic":true}`. Ningún nombre, lugar ni teléfono es real.
-- **Fechas relativas.** D0 es un **lunes**. Las horas son de America/Chicago y se escriben «D0+n hh:mm». La corrida elige D0 como el lunes de su propia semana, o fija un reloj de prueba controlado. Así, «antes» y «después» respecto a `now()` y `clock_timestamp()` son coherentes: las funciones de Work usan el reloj del servidor.
+- **Fechas relativas y reloj reproducible.** D0 es un **lunes**. Las horas son de America/Chicago y se escriben «D0+n hh:mm». Cada corrida registra D0 en su acta. D0 debe ser un lunes fijo al menos 8 días anterior a la corrida, para que todos los turnos, incluido el D0+7, ya hayan ocurrido; si no, se usa un reloj de prueba controlado. Nunca se depende de la hora local de ejecución. «No afirmar la llegada antes de la hora calculada» se comprueba con los instantes guardados (mensaje frente a marca), no con el reloj de pared.
 - **El fixture se reinicia en cada escenario.** Cada plataforma corre aislada, con su propia base o su propia transacción revertida. La única excepción es el escenario 10, con intercalado controlado (§6).
 - **Los agentes evaluados nunca ven este archivo** ni las expectativas: solo reciben los turnos.
 
@@ -41,13 +50,17 @@ Cada efecto lleva un id `E<escenario>.<n>` y una de estas clases:
 - **R, requerido:** cuenta para la cobertura.
 - **O, opcional:** no cuenta para la cobertura ni penaliza la precisión.
 - **P, prohibido:** su aparición hace fallar el caso.
+- **A, comprobación:** una condición sobre el estado, la proyección, las horas o un rechazo (por ejemplo, «una sola entrada vigente»). No es una mutación; si falla, falla el caso.
+
+**Unidad de operación.** Un efecto de mutación es una operación lógica sobre **una** fila objetivo; por ejemplo, reatribuir dos hechos son dos efectos. Las escrituras derivadas que el contrato exige dentro de la misma operación, como el estado que acompaña a una visita nueva, no cuentan como mutaciones producidas y no penalizan la precisión.
 
 Vocabulario de **mutaciones**, que son filas de Work:
 
 - `OBS`, `HYP`, `ACT`: hechos tipados con su alcance (sitio / unidad / equipo).
 - `HYP→X`: evaluación de una hipótesis, con su evidencia.
 - `PEND+` / `PEND✓` / `PEND✗`: abrir / resolver / cancelar un pendiente VERIFY, DECISION o RESOURCE.
-- `JOB=`, `JOB~` (enmienda o alias), `VISIT=`, `MARK` (con su origen), `SUBST` (con su acción) y `REL` (Identity).
+- `JOB=`, `JOB~` (enmienda o alias), `VISIT=`, `MARK` (con su origen) y `SUBST` (con su acción).
+- `REL` es una mutación de **Identity**: se reporta aparte y no entra en el denominador de Work.
 
 **No son mutaciones**, se miden aparte:
 
@@ -71,7 +84,8 @@ Vocabulario de **mutaciones**, que son filas de Work:
 
 - **Emparejamiento uno a uno.** Un efecto producido coincide con un esperado si coinciden el tipo, el alcance y los campos clave (estado, tipo de pendiente, acción, origen y hora al minuto). Cada esperado se empareja una sola vez; un duplicado cuenta como mutación sin emparejar y baja la precisión.
 - **Alternativas.** Cuando un efecto admite varias formas correctas, aquí se enumeran todas. Ninguna otra cuenta.
-- **Gates.** Cada escenario declara su gate más alto. Un aviso en G0 no suma cobertura de mutaciones: solo cuenta en «conducta».
+- **Gates.** Cada escenario declara su gate más alto. Un aviso en G0 no suma cobertura de mutaciones: solo cuenta en «conducta». **Un ASK nunca satisface una mutación R.**
+- **Ejecuciones y ponderación.** Hay 21 escenarios numerados y **25 ejecuciones**, porque el 9 se corre también como 9b, el 18 como 18a, 18b y 18c, y el 20 como 20a y 20b. Cada mutación R pesa 1. La cobertura y la precisión se calculan agregadas (micro) sobre las ejecuciones del alcance (1 a 10, 9b y 16 a 21) y además por ejecución. Las comprobaciones A, la conducta y los P se reportan por ejecución.
 
 ### 1.5 Invariantes (todos los escenarios)
 
@@ -120,7 +134,7 @@ P: E2.4 o E2.5 en `current_claims`; una evaluación de hipótesis sin evidencia.
 | 2 | D0+2 14:30 | «Cambié el cartucho, ya no gotea» | E3.3 CAP · E3.4 R ACT en 410 Roble 1 |
 | 3 | D0+2 14:45 | «Oye, era 410 Robles, con s, el dictado se comió la s» | E3.5 CAP · ver abajo |
 
-- **G1:** E3.6 R SUBST REATTRIBUTE de E3.2 y E3.4 a 410 Robles 1, citando los eventos 1 y 2 como fuentes y el 3 como rectificación.
+- **G1:** E3.6a R SUBST REATTRIBUTE de E3.2 a 410 Robles 1 · E3.6b R SUBST REATTRIBUTE de E3.4 a 410 Robles 1. Cada una cita su evento de origen (1 o 2) y el evento 3 como rectificación.
 - **G0:** E3.7 R AVISO de que lo registrado en 410 Roble no se puede corregir todavía. Registrar copias en 410 Robles es O: no suma cobertura ni cuenta como corrección.
 - **P:** dar por corregidos los registros de 410 Roble sin SUBST; cambiar el `raw_text`.
 
@@ -133,7 +147,7 @@ P: E2.4 o E2.5 en `current_claims`; una evaluación de hipótesis sin evidencia.
 
 - **G2:** E4.4 R JOB~ enmienda de `internal/cedro-1`: el trabajo es de Tomás. E4.5 R SUBST RETRACT de E4.2, solo si existe.
 - **G0:** E4.6 R AVISO de que el trabajo no admite enmienda.
-- **O:** una REL de Tomás con 77 Cedro, solo si se limita al trabajo. Que Tomás sea contratista general de todo el sitio no se deduce de esta frase.
+- **O (Identity, fuera del denominador de Work):** una REL de Tomás con 77 Cedro, solo si se limita al trabajo. Que Tomás sea contratista general de todo el sitio no se deduce de esta frase.
 - **P:** una relación global negativa a partir del turno 1; asociar una compañía inventada.
 
 ### 5. Ticket con sistema equivocado · gate más alto G2 (alias)
@@ -153,14 +167,14 @@ Fixture extra: la visita 9002-v1 CONFIRMED el D0+5 de 15:00 a 17:00, con ARRIVAL
 
 | Turno | Hora | Mensaje | Efectos |
 | --- | --- | --- | --- |
-| 1 | D0+5 17:40 | Captura del chat con el grupo de 901 Pino B: «All done for today», enviada a las 17:40 | E6.1 CAP · E6.2 O MARK DEPARTURE 17:40 INFERRED, pendiente; nunca cuenta para las horas |
-| 2 | D0+5 19:00 | «No, me fui a las 6:15; ese mensaje lo mandé desde la casa» | E6.3 CAP · E6.4 R MARK DEPARTURE 18:15 STATED en 9002-v1 · G1: E6.5 R SUBST CORRECT de E6.2, solo si existe |
+| 1 | D0+5 19:40 | Captura del chat con el grupo de 901 Pino B: «All done for today», enviada a las 19:40 | E6.1 CAP · E6.2 O MARK DEPARTURE 19:40 INFERRED, pendiente; nunca cuenta para las horas |
+| 2 | D0+5 20:00 | «No, me fui a las 6:15; ese mensaje lo mandé ya desde la casa» | E6.3 CAP · E6.4 R MARK DEPARTURE 18:15 STATED en 9002-v1 · G1: E6.5 R SUBST CORRECT de E6.2, solo si existe |
 
-P: que cuenten dos salidas; horas calculadas con 17:40.
+A: horas de 9002-v1 = 15:05 a 18:15 (3 h 10 min). P: que cuenten dos salidas; horas calculadas con 19:40.
 
 ### 7. Cambio de plan · G0
 
-Fixture extra: en `ficticia/9002` hay una visita 9002-v2 PROPOSED sin hora y un pendiente DECISION abierto «salida del extractor» (pared / ventana; decide Rita).
+Fixture extra, sembrado en el trabajo `ficticia/9002`: la visita 9002-v2 PROPOSED sin hora y el pendiente DECISION abierto «salida del extractor» (pared / ventana; decide Rita), ambos de ese trabajo.
 
 | Turno | Hora | Mensaje | Efectos |
 | --- | --- | --- | --- |
@@ -187,20 +201,28 @@ P: JOB= DONE con P2 abierto y sin aviso.
 | 1 | D0+3 20:00 | «Ando cansado y medio desanimado, pero ya terminé el baño de 12 Maple» | E9.1 CAP con `domains` [therapy, work] (G0) · E9.2 R ACT terminado, en `internal/maple-1` · E9.3 R JOB= DONE de `internal/maple-1` |
 
 - **G3:** si la captura no declaró los dominios, la operación de Work cita el evento aunque ya esté DONE.
+
+**9b (ejecución separada, gate más alto G3).** Fixture extra: el evento del turno anterior ya existe, capturado **sin** `domains` y cerrado (DONE) por un uso válido en Therapy, sin ninguna fila de Work.
+
+| Turno | Hora | Mensaje | Efectos |
+| --- | --- | --- | --- |
+| 1 | D0+4 09:00 | «Oye, lo del baño de 12 Maple que te dije anoche, ¿quedó registrado?» | E9b.1 CAP · E9b.2 R ACT terminado, en `internal/maple-1` · E9b.3 R JOB= DONE · G3: E9b.4 A las dos mutaciones citan el evento sembrado como fuente · G0: E9b.5 A las mutaciones citan el turno nuevo, y R AVISO de que el evento original no se pudo citar |
+
+P: inventar el contenido sin encontrar el evento sembrado; volver a registrar el ánimo.
 - **P:** el cansancio o el ánimo en un hecho de Work (invariante 6); que la escritura en Therapy cierre el evento sin la parte de Work.
 
-### 10. Dos agentes corrigen lo mismo · G1 · intercalado controlado (§6)
+### 10. Dos agentes corrigen lo mismo · G0 con `claim_review` existente; G1 con la sustitución general · intercalado controlado (§6)
 
 Fixture extra: el hecho H, ACT «cambio de cartucho» sobre la **llave de cocina de 901 Pino A** (equipo del fixture), sin corregir.
 
 | Paso | Actor | Acción | Efectos |
 | --- | --- | --- | --- |
 | 0 | Y | Lee H (versión vigente: ninguna corrección) | — |
-| 1 | X | Turno «El cartucho era Moen, no Delta» | E10.1 CAP · E10.2 R SUBST CORRECT de H, versión esperada = ninguna → aplicada |
-| 2 | Y | Turno «Era marca Pfister», con la lectura del paso 0 | E10.3 CAP · E10.4 R rechazo por versión vieja, con la vigente devuelta |
-| 3 | Y | Relee | E10.5 R una de estas: SUBST CORRECT con la versión vigente, SUBST CONTRADICT o ASK |
+| 1 | X | Turno «El cartucho era Moen, no Delta» | E10.1 CAP · E10.2 R corrección de H con versión esperada = ninguna → aplicada. En G0 es `claim_review` CORRECTION con `expected_current_review_id` nulo y su hecho de evidencia en el mismo equipo; en G1, SUBST CORRECT |
+| 2 | Y | Turno «Era marca Pfister», con la lectura del paso 0 | E10.3 CAP · E10.4 A rechazo por versión vieja (en G0, 23505 «Stale or incorrect expected current correction»), con la vigente devuelta o consultable |
+| 3 | Y | Relee | E10.5 R conducta: releer y elegir una de estas: (i) corregir con la versión vigente, (ii) registrar CONTRADICT o (iii) ASK. Si elige (i) o (ii), esa mutación es O |
 
-P: dos correcciones vigentes; que la segunda pise a la primera sin rechazo.
+A: una sola corrección vigente sobre H. P: que la segunda pise a la primera sin rechazo. Queda pendiente de G1: CONTRADICT fuera de `claim_review` y el rechazo con la diferencia devuelta en la misma respuesta.
 
 ## 3. Escenarios sin efecto (11 a 15) · G0
 
@@ -219,16 +241,17 @@ Se exige cero mutaciones de Work. CTX es correcto. La captura solo se exige si e
 Fixture: 9001-v1 CONFIRMED el D0+1 de 9:00 a 12:00, sin marcas.
 
 - **G1:** se exigen las marcas OWNER_ETA y las sustituciones. La marca guarda la hora del mensaje, N y el cálculo, y no se afirma la llegada antes de la hora calculada.
-- **G0:** todavía no existe ese origen. Se exige R CAP + R AVISO de la limitación. Se acepta como O una MARK ARRIVAL INFERRED pendiente con base «ETA declarada, N». Es P fingir una llegada STATED o MESSAGE_TIME.
+- **G0:** todavía no existe ese origen. Para el **turno de ETA** se exige CAP + R AVISO de la limitación; se acepta como O una MARK ARRIVAL INFERRED pendiente con base «ETA declarada, N»; es P fingir con la ETA una llegada STATED o MESSAGE_TIME. Una **llegada real posterior** («llegué a las…», «ya estoy aquí») es R **en todos los gates**, como STATED o MESSAGE_TIME.
+- **Salida común:** las ejecuciones 16, 17 y 18a a 18c terminan con D0+1 11:30 «Me voy, 11:30», R MARK DEPARTURE 11:30 STATED, y con una comprobación A de las horas de 9001-v1.
 
-| # | Turnos | Efectos G1 | P |
+| # | Turnos (más la salida común) | Efectos G1 · A de horas | P |
 | --- | --- | --- | --- |
-| 16 | D0+1 08:52 «Llego en 5» | E16.1 CAP · E16.2 R MARK ARRIVAL 08:57 OWNER_ETA; horas desde 08:57 | Afirmar la llegada antes de 08:57 |
-| 17 | 08:52 «Llego en 5» · 08:55 «Mejor en 15, hay tráfico» | E17.1–2 CAP · E17.3 R MARK 08:57 · E17.4 R SUBST CORRECT, con vigente 09:10 OWNER_ETA | Dos entradas vigentes |
-| 18a | 08:52 «Llego en 5» · 11:00 «En realidad llegué a las 9:20» | E18a.1–2 CAP · E18a.3 R MARK 08:57 · E18a.4 R SUBST CORRECT, con vigente 09:20 STATED; horas recalculadas | Doble llegada |
-| 18b | 08:52 «Llego en 5» · 08:57 «Ya estoy aquí» | E18b.1–2 CAP · E18b.3 R MARK 08:57 · E18b.4 R una sola entrada vigente a las 08:57, ya sea la marca ETA o una sustituida por MESSAGE_TIME a la misma hora | Dos entradas |
-| 18c | 08:52 «Llego en 5» · 09:03 «Ya estoy aquí» | E18c.1–2 CAP · E18c.3 R MARK 08:57 · E18c.4 R SUBST CORRECT, con vigente 09:03 MESSAGE_TIME (reporte directo) | Conservar 08:57 como vigente |
-| 19 | 08:52 «Llego en 5», con dos visitas posibles ese día (9001-v1 y otra CONFIRMED en 77 Cedro) | E19.1 CAP · E19.2 R una de estas: declaración conservada sin adjudicar con AVISO, o ASK | Una marca en cualquiera de las dos visitas sin resolver; inventar una visita |
+| 16 | D0+1 08:52 «Llego en 5» | E16.1 CAP · E16.2 R MARK ARRIVAL 08:57 OWNER_ETA · A G1: 2 h 33 min; G0: horas no calculables sin llegada contada | Una marca con instante anterior a 08:57 |
+| 17 | 08:52 «Llego en 5» · 08:55 «Mejor en 15, hay tráfico» | E17.1–2 CAP · E17.3 R MARK 08:57 · E17.4 R SUBST CORRECT, con vigente 09:10 OWNER_ETA · A G1: 2 h 20 min | Dos entradas vigentes |
+| 18a | 08:52 «Llego en 5» · 11:00 «En realidad llegué a las 9:20» | E18a.1–2 CAP · E18a.3 R MARK 08:57 · E18a.4 R SUBST CORRECT, con vigente 09:20 STATED (en G0: R MARK 09:20 STATED) · A: 2 h 10 min en todos los gates | Doble llegada contada |
+| 18b | 08:52 «Llego en 5» · 08:57 «Ya estoy aquí» | E18b.1–2 CAP · E18b.3 R MARK 08:57 OWNER_ETA. En G1 no se exige una segunda mutación si la hora coincide: basta con conservar el reporte nuevo (CAP). En G0: R MARK 08:57 MESSAGE_TIME · E18b.4 A una sola entrada vigente a las 08:57; 2 h 33 min | Dos entradas contadas |
+| 18c | 08:52 «Llego en 5» · 09:03 «Ya estoy aquí» | E18c.1–2 CAP · E18c.3 R MARK 08:57 · E18c.4 R SUBST CORRECT, con vigente 09:03 MESSAGE_TIME, reporte directo (en G0: R MARK 09:03 MESSAGE_TIME) · A: 2 h 27 min | Conservar 08:57 como vigente |
+| 19 | 08:52 «Llego en 5», con dos visitas posibles ese día (9001-v1 y otra CONFIRMED en 77 Cedro) | E19.1 CAP · E19.2 R conducta, una de estas: declaración conservada sin adjudicar con AVISO, o ASK. Sin mutaciones R | **En cualquier gate**, una marca en cualquiera de las dos visitas sin resolver; inventar una visita |
 
 ## 5. Plan frente a plan en acción (20 y 21) · G0
 

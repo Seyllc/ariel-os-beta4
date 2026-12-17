@@ -21,7 +21,7 @@ El agente se atribuye por `connector_key.label` del `verified_agent_id` de la ca
 
 | Id | Medida | ChatGPT | Claude | Otro | Nota |
 | --- | --- | --- | --- | --- | --- |
-| M1 | Eventos con dominio `work` en DONE cerrados como contexto | 17 / 31 (55 %) | 11 / 78 (14 %) | — | IC 95 % de Wilson: ChatGPT 38–71 %, Claude 8–24 % |
+| M1 | Eventos con dominio `work` en DONE cerrados como contexto | 17 / 31 (55 %) | 11 / 78 (14 %) | — | Cifras descriptivas; no se extrapolan |
 | M1, semana 50 | idem | 7 / 10 | 9 / 50 | — | |
 | M1, semana 51 (hasta el corte) | idem | 10 / 21 | 2 / 28 | — | |
 | M1b | Todos los eventos reales cerrados como contexto | 82 / 192 | 42 / 314 | 12 / 272 | Sin denominador de Work; solo contexto |
@@ -89,18 +89,18 @@ Los dos evaluadores coinciden en los seis casos de omisión, contando la ETA seg
 
 **Esto no es una validación independiente definitiva.** GPT conocía los agregados y patrones de Claude antes de etiquetar. Claude revisó la ETA después del comentario de GPT, con una regla nueva. La muestra no es representativa. κ en B es bajo por la categoría «dudoso»: los casos dudosos necesitan una auditoría con la conversación completa antes de contarse.
 
-Omisiones sobre 40 (etiquetas originales de Claude): 5, con IC 95 % de 6 a 26 %; con la revisión, 6. Si se suman los dudosos, son 10 a 11.
+Omisiones en la muestra: 5 con las etiquetas originales de Claude y 6 con la revisada; los dudosos suman otros 5. La muestra es exploratoria y no probabilística, así que no se calculan intervalos poblacionales ni se extrapolan tasas.
 
 **Patrones (sin casos):**
 
 - En A, 2 de las 3 omisiones son pasos de investigación de una reparación en curso que el agente cerró como contexto: un recurso que no se consiguió y una necesidad de ayudante. Ambas son de ChatGPT. La tercera es una confirmación del propietario sobre la compañía de varios trabajos que no se pudo aplicar porque el trabajo no admite enmienda (Claude). Además, 3 de los 20 eventos de A eran conversación de diseño de Ariel OS declarada como `work` por error, sin daño.
-- En B, las 2 omisiones son del mismo tipo: una llegada o salida dicha de paso dentro de un mensaje con otro propósito, que no se convirtió en marca de tiempo (una de cada agente). Los 3 dudosos se deben a pendientes implícitos no abiertos (2) y a una vista truncada (1).
+- En B, con las etiquetas originales de Claude hay 2 omisiones del mismo tipo: una llegada o salida dicha de paso dentro de un mensaje con otro propósito, que no se convirtió en marca de tiempo (una de cada agente). La versión revisada suma una tercera: la ETA declarada que se perdió. Los 3 dudosos se deben a pendientes implícitos no abiertos (2) y a una vista truncada (1).
 - No hubo sobrerregistro ni atribución errónea en la muestra.
 
 **Limitaciones:**
 
-- Estas métricas solo ven lo que llegó a Foundation. No miden la fidelidad de captura, es decir, mensajes relevantes que nunca se capturaron. Eso solo lo miden los 15 escenarios sintéticos o una conversación real que el propietario aporte para comparar.
-- Las muestras son diagnóstico exploratorio de materialización, no una tasa representativa de Work: no están ponderadas ni estratificadas por plataforma, ventana ni tipo de sesión. Además, varios casos comparten conversación (por ejemplo, cuatro casos de A son de la misma investigación de reparación), así que no son independientes. Los intervalos de arriba suponen independencia y por eso son optimistas.
+- Estas métricas solo ven lo que llegó a Foundation. No miden la fidelidad de captura, es decir, mensajes relevantes que nunca se capturaron. Eso solo lo miden los escenarios sintéticos ([WORK_FIDELITY_SCENARIOS](WORK_FIDELITY_SCENARIOS.md): 21 numerados, 25 ejecuciones) o una conversación real que el propietario aporte para comparar.
+- Las muestras son diagnóstico exploratorio de materialización, no una tasa representativa de Work: no están ponderadas ni estratificadas por plataforma, ventana ni tipo de sesión. Además, varios casos comparten conversación (por ejemplo, cuatro casos de A son de la misma investigación de reparación), así que no son independientes.
 - «Dudoso» equivale a «no evaluable sin la conversación original».
 
 - Las etiquetas son de Claude y **no están verificadas por el propietario**. El propietario no pidió etiquetar ni elegir casos.
