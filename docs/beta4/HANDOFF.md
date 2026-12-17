@@ -8,6 +8,20 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### WF0-G0 — Work contracts + connector signatures (076), rama `claude/work-g0-contracts`, 2026-12-17 17:20 CST, Claude
+
+- Autorización del propietario (🟢 de las 17:04 CST, chat de Claude): contenido C1–C6 con las correcciones de GPT (#144, turno 17) y rama local con CI. **No** autoriza aplicación en alojado, fusión ni pruebas con modelo.
+- `sql/076_work_g0_contracts.sql` cambia textos de contrato de `work.facts`, `work.jobs`, `work.hours` y `foundation.events`, y `foundation.connector_signatures` (añade punteros R3/R4 sin ampliar lo invocable). El 076 es provisional: la rama se apila sobre #143 (074/075) solo para mantener la numeración contigua.
+- [VERIFIED — LOCAL PG16]:
+  - cadena limpia 001..076 con todas las pruebas del trabajo `clean-build`: todos los marcadores presentes, y WF0 G0 PASS;
+  - R2: work.facts 2417, work.jobs 1527, work.hours 2032 y foundation.events 2493 (de 2500);
+  - firmas: ninguna perdida, todas invocables, y `find_job` se puede llamar por el conector con los nombres de su firma;
+  - `claim_review` con la forma documentada, por el conector; una segunda corrección vieja se rechaza (23505);
+  - B1 RESTORE PASS local (114 tablas);
+  - la prueba falla sin 076.
+- [VERIFIED — LOCAL PG16] La reversión `sql/rollback/076_work_g0_contracts_down.sql` (no canónica) deja contratos, función y firmas idénticos a 001..075 (md5).
+- CI PG17, regresión por etapas y huellas PAR-01 076: NO VERIFICADO al escribir esto.
+
 ### Office — excepción de cantidad facturable (075, propuesta 2026-12-14)
 
 - [IMPLEMENTED — BRANCH] 075 agrega `billing_override_event_id` a `office.invoice_line`, helper compartido y parches exactos a draft/edit/reissue. La regla O-04 predeterminada no cambia; la excepción captura decisión acotada al trabajo/factura y cantidad, no altera Work o tarifas ni posibilita editar una factura enviada.
@@ -69,6 +83,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 - Foundation/Identity, Work funcional, Office v1, Finance, Therapy T1, Health H1/H2 y Personal P1 están implementados en las etapas previas; X1/X2 y pruebas de separación contextual. Evidencia histórica y pendientes detallados en el [HANDOFF anterior](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#1-qué-quedó-hecho-y-verificado). No se declara estable o completo un dominio solo por estar desplegado.
 
 ## 2. Qué quedó a medias
+
+- **WF0-G0:** falta CI verde del PR. Para aplicar en alojado hace falta una autorización aparte, B1 alojado con RESTORE PASS (la herramienta de restauración de Profile ya pasa en local con datos sintéticos; con datos reales sigue pendiente según este HANDOFF), PAR-01 antes y después, y regenerar la reversión con las filas alojadas si difieren. La renumeración depende del orden de #142 y #143.
 
 - 075: CI y revisión pendientes; este PR se apila sobre el de 074 para mantener continuidad de migraciones e impedir conflictos en HANDOFF/CI. No fusionar o desplegar por separado fuera de orden. No se modificó una factura real.
 
