@@ -1,77 +1,104 @@
--- Ariel OS Beta 4 — Work fidelity baseline (issue #144).
+-- Ariel OS Beta 4 — Work fidelity baseline (issue #144). Definitions v2.
 -- READ ONLY. Aggregate counts only: no raw text, names, places or case ids.
--- Authorized by the owner on 2026-12-17 15:34 CST as an EXCEPTIONAL read-only
--- audit, scoped to this investigation. It does not make free SQL a normal path:
--- operational reads and writes keep going through the F4 connector.
 --
--- How to run: in a read-only transaction against the hosted project, after
--- setting the cutoff in params.until (the instant the baseline is frozen):
---   begin transaction read only;  <this query>;  commit;
--- Only real pilot data is counted (raw_payload ? 'pilot'); synthetic is excluded.
+-- Authorization: the owner authorized an EXCEPTIONAL read-only audit scoped to
+-- this investigation (2026-12-17). It does not make free SQL a normal path.
+-- Running THIS v2 needs a new explicit owner authorization; until then its
+-- results are NOT MEASURED. The frozen v1 results (cutoff 2026-12-17 15:35 CST,
+-- reproduced by GPT) come from work_fidelity_baseline_v1.sql and are kept in
+-- docs/beta4/WORK_FIDELITY_BASELINE.md.
 --
--- Definitions (also in docs/beta4/WORK_FIDELITY_BASELINE.md):
---  agent      = foundation.connector_key.label for event.verified_agent_id;
---               'other' when the capture did not come through a connector key.
---  M1  Work-declared events (raw_payload.domains ? 'work') in DONE that were
---      closed CONTEXT_ONLY / Work-declared events in DONE.
---  M1b All real events closed CONTEXT_ONLY, by agent (context, no denominator).
---  M2  Work interpretation revisions with no derived Work row (claim, job,
---      job_state, visit, visit_state, time_mark, pending, pending_closure,
---      hypothesis_assessment, claim_review) / Work interpretation revisions.
---  M3  Open pendings whose job's last state at the cutoff is DONE or CANCELLED
---      / open pendings; plus median age in days.
---  M4  Open pendings with no derivable job / open pendings.
---  M5  Connector calls to Work and event functions: failed / total by fn.
---  M6  Hypotheses older than 7 days with >= 1 assessment / hypotheses older
---      than 7 days.
---  M7  Events currently in WAITING_INTERPRETATION for more than 24 h
---      (current state, not reconstructed as of the cutoff).
---  M8  Formal corrections recorded (work.claim_review).
--- Windows: 'all' = from the first real event; 'f4' = from the start of the
--- connector log (2026-12-05 21:15:37Z). Weeks are ISO weeks in America/Chicago.
+-- How to run: begin transaction read only; <this query>; commit;
+-- Population: real pilot data only (event raw_payload ? 'pilot'), on every
+-- metric, including rows reached through a source event.
+--
+-- v2 changes after GPT review (#144, turn 4):
+--  * As-of states: technical state = last foundation.event_transition at or
+--    before the cutoff (journal written by trigger on event_processing).
+--  * Every derived row is limited to the cutoff by its own timestamp.
+--  * M1b splits events into declared work / declared other domains only /
+--    undeclared.
+--  * M7 reported for all real events and for work-declared events.
+--  * M2 also counts work.job_external_status as an effect.
+--  * M3, M4, M6, M8 filtered to pilot provenance.
+--  * M5 is "Work and event functions", not a Work denominator.
+--
+-- Definitions:
+--  agent  = foundation.connector_key.label for event.verified_agent_id;
+--           'other' when the capture did not come through a connector key.
+--  M1  events declaring 'work' whose as-of state is DONE and that were closed
+--      CONTEXT_ONLY by the cutoff / events declaring 'work' with as-of DONE.
+--  M1b events by declaration class (work / other domains only / undeclared):
+--      closed CONTEXT_ONLY / reached DONE.
+--  M2  Work interpretation revisions with no derived Work row recorded by the
+--      cutoff / Work interpretation revisions. Absence of rows, not the
+--      receipt's semantic status: cross-check against operational_receipts.
+--  M3  open pendings (opened and not closed by the cutoff) whose job's last
+--      state by the cutoff is DONE or CANCELLED / open pendings; median age.
+--      A signal to investigate, not a defect by itself.
+--  M4  open pendings whose interpretation names no job / open pendings.
+--      Ownership not derived, not a failure by itself.
+--  M5  connector calls to Work and event functions: failed / total, by
+--      function and SQLSTATE.
+--  M6  hypotheses older than 7 days at the cutoff with >= 1 assessment by the
+--      cutoff / hypotheses older than 7 days (same cohort).
+--  M7  events whose as-of state is WAITING_INTERPRETATION for more than 24 h
+--      at the cutoff: all real events, and work-declared events.
+--  M8  formal corrections (work.claim_review) recorded by the cutoff.
 
 with params as (
-  select timestamptz '2026-12-17 15:35:00-06' as until,
-         timestamptz '2026-12-05 21:15:37+00' as f4_from
+  select timestamptz '2026-12-17 15:35:00-06' as until
 ),
 agent as (
   select k.agent_id, min(k.label) as label from foundation.connector_key k group by k.agent_id
 ),
+pilot_event as (
+  select e.id from foundation.event e cross join params
+   where e.raw_payload ? 'pilot' and e.recorded_at <= params.until
+),
+asof as (
+  select distinct on (t.event_id) t.event_id, t.next_state as state, t.observed_at
+    from foundation.event_transition t cross join params
+   where t.observed_at <= params.until
+   order by t.event_id, t.observed_at desc, t.id desc
+),
 ev as (
   select e.id, e.recorded_at,
          coalesce(a.label, 'other') as agent,
-         to_char(e.recorded_at at time zone 'America/Chicago', 'IYYY-"W"IW') as week,
-         coalesce(e.raw_payload->'domains' ? 'work', false) as declared_work,
-         p.technical_state,
-         exists(select 1 from foundation.event_note n where n.event_id = e.id
-                  and n.kind = 'CONTEXT_ONLY' and n.recorded_at <= params.until) as context_only
+         case when e.raw_payload->'domains' ? 'work' then 'work'
+              when jsonb_typeof(e.raw_payload->'domains') = 'array'
+                   and jsonb_array_length(e.raw_payload->'domains') > 0 then 'other_domains'
+              else 'undeclared' end as declared,
+         s.state, s.observed_at as state_since,
+         exists(select 1 from foundation.event_note n, params
+                 where n.event_id = e.id and n.kind = 'CONTEXT_ONLY'
+                   and n.recorded_at <= params.until) as context_only
     from foundation.event e
-    join foundation.event_processing p on p.event_id = e.id
-    cross join params
+    join pilot_event pe on pe.id = e.id
+    left join asof s on s.event_id = e.id
     left join agent a on a.agent_id = e.verified_agent_id
-   where e.raw_payload ? 'pilot' and e.recorded_at <= params.until
 ),
 wi as (
-  select i.id, i.event_id, i.recorded_at, coalesce(a.label, 'other') as agent,
-         to_char(i.recorded_at at time zone 'America/Chicago', 'IYYY-"W"IW') as week,
+  select i.id, coalesce(a.label, 'other') as agent,
          not (
-              exists(select 1 from work.claim x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.job x where x.opened_by_interpretation_id = i.id)
-           or exists(select 1 from work.job_state x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.visit x where x.opened_by_interpretation_id = i.id)
-           or exists(select 1 from work.visit_state x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.time_mark x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.pending x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.pending_closure x where x.resolution_interpretation_id = i.id)
-           or exists(select 1 from work.hypothesis_assessment x where x.source_interpretation_id = i.id)
-           or exists(select 1 from work.claim_review x where x.review_interpretation_id = i.id)
+              exists(select 1 from work.claim x where x.source_interpretation_id = i.id and x.interpreted_at <= p.until)
+           or exists(select 1 from work.job x where x.opened_by_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.job_state x where x.source_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.job_external_status x where x.source_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.visit x where x.opened_by_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.visit_state x where x.source_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.time_mark x where x.source_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.pending x where x.source_interpretation_id = i.id and x.opened_at <= p.until)
+           or exists(select 1 from work.pending_closure x where x.resolution_interpretation_id = i.id and x.closed_at <= p.until)
+           or exists(select 1 from work.hypothesis_assessment x where x.source_interpretation_id = i.id and x.recorded_at <= p.until)
+           or exists(select 1 from work.claim_review x where x.review_interpretation_id = i.id and x.recorded_at <= p.until)
          ) as no_effect
     from foundation.interpretation i
     join foundation.event e on e.id = i.event_id
-    cross join params
+    join pilot_event pe on pe.id = e.id
+    cross join params p
     left join agent a on a.agent_id = e.verified_agent_id
-   where i.interpretation->>'domain' = 'work' and e.raw_payload ? 'pilot'
-     and i.recorded_at <= params.until
+   where i.interpretation->>'domain' = 'work' and i.recorded_at <= p.until
 ),
 last_job as (
   select distinct on (s.job_id) s.job_id, s.state
@@ -80,12 +107,15 @@ last_job as (
    order by s.job_id, s.recorded_at desc, s.id desc
 ),
 open_p as (
-  select p.id, p.opened_at, lj.state as job_state, j.id as job_id
+  select p.id, p.opened_at, lj.state as job_state, j.id as job_id,
+         (i.interpretation ? 'job') as names_job
     from work.pending p
+    join pilot_event pe on pe.id = p.source_event_id
     cross join params
     left join foundation.interpretation i on i.id = p.source_interpretation_id
     left join work.job j on j.system = i.interpretation->'job'->>'system'
                         and j.ref = btrim(i.interpretation->'job'->>'ref')
+                        and j.recorded_at <= params.until
     left join last_job lj on lj.job_id = j.id
    where p.opened_at <= params.until
      and not exists(select 1 from work.pending_closure c
@@ -104,33 +134,31 @@ hyp as (
   select c.id,
          exists(select 1 from work.hypothesis_assessment h, params
                  where h.hypothesis_claim_id = c.id and h.recorded_at <= params.until) as assessed
-    from work.claim c cross join params
+    from work.claim c
+    join pilot_event pe on pe.id = c.source_event_id
+    cross join params
    where c.fact_kind = 'HYPOTHESIS' and c.interpreted_at <= params.until - interval '7 days'
 )
 select jsonb_build_object(
+  'definitions', 'v2',
   'cutoff', (select until from params),
   'events_real', (select count(*) from ev),
-  'M1_all', (select jsonb_agg(x order by x.agent) from (
-       select agent, count(*) filter (where context_only) as closed_context,
-              count(*) as declared_work_done
-         from ev where declared_work and technical_state = 'DONE' group by agent) x),
-  'M1_by_week', (select jsonb_agg(x order by x.week, x.agent) from (
-       select week, agent, count(*) filter (where context_only) as closed_context,
-              count(*) as declared_work_done
-         from ev where declared_work and technical_state = 'DONE' group by week, agent) x),
-  'M1b_context_only_all_events', (select jsonb_agg(x order by x.agent) from (
-       select agent, count(*) filter (where context_only) as closed_context, count(*) as events
-         from ev group by agent) x),
-  'M2_all', (select jsonb_agg(x order by x.agent) from (
+  'events_without_asof_state', (select count(*) from ev where state is null),
+  'M1', (select jsonb_agg(x order by x.agent) from (
+       select agent, count(*) filter (where context_only) as closed_context, count(*) as done
+         from ev where declared = 'work' and state = 'DONE' group by agent) x),
+  'M1b', (select jsonb_agg(x order by x.declared, x.agent) from (
+       select declared, agent, count(*) filter (where context_only) as closed_context,
+              count(*) filter (where state = 'DONE') as done, count(*) as events
+         from ev group by declared, agent) x),
+  'M2', (select jsonb_agg(x order by x.agent) from (
        select agent, count(*) filter (where no_effect) as no_effect, count(*) as revisions
          from wi group by agent) x),
-  'M2_by_week', (select jsonb_agg(x order by x.week, x.agent) from (
-       select week, agent, count(*) filter (where no_effect) as no_effect, count(*) as revisions
-         from wi group by week, agent) x),
   'M3_M4', (select jsonb_build_object(
        'open_pendings', count(*),
        'on_done_or_cancelled_job', count(*) filter (where job_state in ('DONE','CANCELLED')),
-       'without_job', count(*) filter (where job_id is null),
+       'interpretation_names_no_job', count(*) filter (where not coalesce(names_job, false)),
+       'names_job_not_found', count(*) filter (where names_job and job_id is null),
        'median_age_days_on_closed_job', round((percentile_cont(0.5) within group (
             order by extract(epoch from ((select until from params) - opened_at)) / 86400)
             filter (where job_state in ('DONE','CANCELLED')))::numeric, 1))
@@ -143,9 +171,13 @@ select jsonb_build_object(
         group by agent, fn) x),
   'M6', (select jsonb_build_object('hypotheses_older_7d', count(*),
                                    'with_assessment', count(*) filter (where assessed)) from hyp),
-  'M7_waiting_over_24h', (select count(*) from ev
-       where technical_state = 'WAITING_INTERPRETATION'
-         and recorded_at < (select until from params) - interval '24 hours'),
-  'M8_claim_reviews', (select count(*) from work.claim_review r, params
-       where r.recorded_at <= params.until)
+  'M7', (select jsonb_build_object(
+       'all_real', count(*),
+       'work_declared', count(*) filter (where declared = 'work'))
+       from ev where state = 'WAITING_INTERPRETATION'
+         and state_since < (select until from params) - interval '24 hours'),
+  'M8_claim_reviews', (select count(*) from work.claim_review r
+       join work.claim c on c.id = r.target_claim_id
+       join pilot_event pe on pe.id = c.source_event_id
+       cross join params where r.recorded_at <= params.until)
 ) as baseline;

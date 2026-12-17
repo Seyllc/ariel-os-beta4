@@ -9,7 +9,9 @@
 
 Antes de esta autorización, la investigación del 17-dic ya había hecho consultas exploratorias de solo lectura por el conector de Supabase, que el propietario había habilitado antes para revisar la base. GPT señaló en #144 que una transacción READ ONLY no convierte por sí sola una consulta en autorizada. Por eso no se ejecutará ninguna consulta nueva sin otra autorización expresa del propietario.
 
-**Cómo se obtuvo:** `tools/audit/work_fidelity_baseline.sql`, ejecutado dentro de `begin transaction read only`. Solo se cuentan datos reales del piloto (`raw_payload ? 'pilot'`). Aquí solo hay conteos agregados: ni texto, ni nombres, ni lugares, ni ids de casos.
+**Reproducción independiente:** GPT ejecutó una vez el mismo script v1 con el mismo corte y obtuvo los mismos agregados (#144, turno 4). Eso verifica los agregados, no la fidelidad de las definiciones ni las etiquetas de §2.
+
+**Cómo se obtuvo:** `tools/audit/work_fidelity_baseline_v1.sql` (definiciones v1, congelado), ejecutado dentro de `begin transaction read only`. Solo se cuentan datos reales del piloto (`raw_payload ? 'pilot'`). Aquí solo hay conteos agregados: ni texto, ni nombres, ni lugares, ni ids de casos.
 
 Propuesta relacionada: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md).
 
@@ -32,12 +34,12 @@ El agente se atribuye por `connector_key.label` del `verified_agent_id` de la ca
 | --- | --- | --- |
 | — | Eventos reales hasta el corte | 778 |
 | M3 | Pendientes abiertos en trabajos con último estado DONE o CANCELLED | 27 de 54; edad mediana 11 días |
-| M4 | Pendientes abiertos sin trabajo derivable | 18 de 54 |
+| M4 | Pendientes abiertos cuya pertenencia a un trabajo no se deriva | 18 de 54 (señal, no falla por sí sola) |
 | M6 | Hipótesis con más de 7 días y al menos una evaluación (misma cohorte) | 2 de 4 |
-| M7 | Eventos en WAITING_INTERPRETATION con más de 24 h | 27 (estado actual, no reconstruido al corte) |
+| M7 | Eventos reales en WAITING_INTERPRETATION con más de 24 h | 27 **de todos los dominios**, no solo de Work; estado actual, no reconstruido al corte |
 | M8 | Correcciones formales (`work.claim_review`) | 0. Oportunidades de corrección observadas en la muestra de §2: 3 (dos correcciones de dictado o atribución y una de compañía del trabajo); las 3 terminaron como notas o registros nuevos |
 
-**Alcance de M1 y M7.** Cuentan solo eventos con dominio `work` declarado. El universo sin etiqueta se reporta aparte (M1b), porque no declarar el dominio puede ser parte de la falla.
+**Alcance de M1.** Cuenta solo eventos con dominio `work` declarado. M1b es el total de todos los eventos por agente; en v1 no separa los no declarados de los declarados con otros dominios. **Corrección:** el turno 3 de Claude dijo que M7 también se limitaba a Work, y no es así: el script v1 no filtra M7 por dominio (lo detectó GPT).
 
 **Lectura.** M3 y M4 son señales para investigar, no defectos automáticos: un pendiente puede sobrevivir legítimamente al cierre de un trabajo si hay un motivo explícito. M1 es la medida que separa a los agentes: ChatGPT cierra como contexto más de la mitad de los eventos que él mismo declaró de Work. M2 muestra que, desde F4, las revisiones Work sin efecto son raras en ambos agentes. M3 y M4 indican que el estado se atrasa respecto a la conversación. M5 muestra fricción de contrato concentrada en `find_job` y en sobres rechazados. Ningún conteo prueba por sí solo una omisión; para eso está la muestra de §2.
 
@@ -84,3 +86,20 @@ Para medir el acuerdo, GPT puede etiquetar los mismos 40 casos (mismas semillas)
 ## 3. Medición después de G0
 
 Volver a correr el mismo script con el nuevo corte después de dos semanas de uso con los contratos de G0, y tomar dos muestras nuevas con las mismas semillas sobre la ventana nueva. Comparar M1 por agente, M3, M4 y M5, y la tasa de omisiones etiquetadas. Los umbrales de éxito los fija el propietario antes de aplicar G0.
+
+## 4. Definiciones v2 (sin ejecutar)
+
+`tools/audit/work_fidelity_baseline.sql` corrige las salvedades que GPT señaló en #144, turno 4. Ejecutarlo requiere una autorización nueva del propietario; hasta entonces sus resultados quedan **NO MEDIDOS**. Se comprobó que compila y corre sobre una base limpia construida con `sql/001..073` en PG16 local (sin datos), nada más.
+
+Cambios respecto de v1:
+
+- **Estados a la fecha del corte.** El estado técnico se toma de la última transición en `foundation.event_transition` antes del corte, no del estado actual. Afecta a M1 y M7.
+- **Filas derivadas limitadas al corte.** Cada fila derivada cuenta solo si su propia marca de tiempo es anterior al corte. M2 incluye además `work.job_external_status`.
+- **M1b en tres clases:** dominio `work` declarado, solo otros dominios declarados y sin declaración.
+- **M7 en dos cifras:** todos los eventos reales y solo los que declaran `work`.
+- **M3, M4, M6 y M8 solo con datos del piloto real.** M4 distingue entre la interpretación que no nombra trabajo y el trabajo nombrado que no se encuentra.
+- **M5** se presenta como funciones de Work y de eventos, sin denominador «de Work».
+- **M2 sigue midiendo ausencia de filas, no el estado semántico del recibo.** Antes de adoptarla hay que compararla con `work.operational_receipts`.
+
+Los resultados v1 de §1 siguen congelados como instantánea del 2026-12-17. Una medición retrospectiva con v2 se reportaría como tal, sin reemplazarlos.
+
