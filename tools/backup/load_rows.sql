@@ -43,9 +43,18 @@ begin
                   fk.conrelid::regclass,present,fk.confrelid::regclass,predicates) into broken;
    if broken then raise exception 'B1 RESTORE FAIL: invalid Profile FK %',fk.conname; end if;
  end loop;
+ -- Evidence provenance mirrors profile.record_source (070): the synthetic lane
+ -- cites profile_fixture events; a real lane 'pilot:<P>' cites events whose
+ -- raw_payload carries that pilot and no synthetic marker. Hash, origin and
+ -- time must still be the cited event's own (same coalesce as record_source).
  if exists(select from profile.evidence e join foundation.event f on f.id=e.fixture_event_id
-           where f.source_kind<>'profile_fixture' or f.raw_payload<>'{"synthetic":true,"domain":"profile"}'::jsonb
-              or e.source_hash<>f.content_sha256 or e.source_origin_key<>f.source_ref or e.occurrence_at is distinct from f.occurred_at)
+           where not ((e.lane='synthetic' and f.source_kind='profile_fixture'
+                       and f.raw_payload='{"synthetic":true,"domain":"profile"}'::jsonb)
+                   or (e.lane<>'synthetic' and e.lane='pilot:'||(f.raw_payload->>'pilot')
+                       and not f.raw_payload ? 'synthetic'))
+              or e.source_hash<>coalesce(f.content_sha256,f.id::text)
+              or e.source_origin_key<>coalesce(f.source_ref,f.id::text)
+              or e.occurrence_at is distinct from f.occurred_at)
  or exists(select from profile.contribution c where
    not exists(select from profile.evidence e where e.contribution_id=c.id and e.role='SUPPORT' and e.submission_ref is null)
    or (c.kind='SYNTHESIS' and not exists(select from profile.contribution_dependency d where d.contribution_id=c.id)))
