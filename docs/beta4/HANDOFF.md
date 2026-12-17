@@ -6,6 +6,17 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### B1-R — restauración de Profile real, rama `claude/b1-profile-real-restore`, 2026-12-17 18:00 CST, Claude
+
+- 🟢 del propietario (17:39 CST, chat de Claude) para reparar B1. Es un tramo aparte de Work: no hay migraciones, solo la herramienta, las pruebas y CI.
+- `tools/backup/load_rows.sql`: la validación de procedencia de `profile.evidence` refleja `profile.record_source` (070): el carril sintético cita `profile_fixture` y el carril `pilot:<P>` cita eventos con ese piloto sin marca sintética. El hash, el origen y la hora se siguen comparando. Las tablas `profile_runtime` no están en el respaldo y se vacían al cargar, así que su comprobación de tablas vacías no cambia.
+- [VERIFIED — LOCAL PG16]:
+  - Se construyó la cadena limpia 001..073 con las pruebas de `clean-build`, el fixture de `contributions` conservado y el fixture nuevo `tests/b1/profile_real_fixture.sql`: una contribución ficticia `pilot:W6`, conservada.
+  - **Sin el arreglo:** B1 RESTORE FAIL «invalid Profile provenance or ancestry», con lo que se reproduce el defecto.
+  - **Con el arreglo:** B1 RESTORE PASS (114 tablas, 4351 filas, evidencia sintética 3 y pilot:W6 1) y `restored_delivery` PASS.
+  - **Fila real manipulada** (`tests/b1/tamper_profile_evidence.py`): la restauración se rechaza.
+- [VERIFIED — CI] [Run 50186164579](https://github.com/Seyllc/ariel-os-beta4/actions/runs/50186164579), PR #147: los tres trabajos SUCCESS, incluidos B1R FIXTURE PASS, B1 RESTORE PASS con el carril real y el rechazo de la fila manipulada.
+
 ### RV1.1 — correcciones a 072 tras la revisión de #137 (073), 2026-12-13 01:45 CST, Claude
 
 - [VERIFIED — ALOJADO, 2026-12-13 02:31 CST] `canonical_073_owner_rule_validity_fixes` aplicada con autorización; PAR-01 antes/después coincidente; F4 `owner_rule_list` y `index` comprobados. [Evidencia](evidence/2026-12-13-rv1-1-073-hosted.md).
@@ -66,7 +77,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 3. Siguiente paso exacto
 
-0. **B1:** corregir `tools/backup/load_rows.sql` para aceptar evidencia real de Profile (con prueba que lo cubra) antes del próximo respaldo.
+0. **B1:** reparado en la rama B1-R (#147, CI verde; falta revisión y fusión con autorización). Después, tomar un respaldo alojado y comprobar RESTORE PASS con la revisión fusionada.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.

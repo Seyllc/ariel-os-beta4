@@ -193,11 +193,20 @@ jobs:
           set -euo pipefail
           psql_d=(docker run --rm --network host -e PGPASSWORD=fictional_only postgres:17 psql -X -h 127.0.0.1 -U postgres -d ariel_clean_from_zero -tA -v ON_ERROR_STOP=1)
           docker run --rm --network host -e PGPASSWORD=fictional_only -v "$PWD:/workspace:ro" -w /workspace postgres:17 psql -X -h 127.0.0.1 -U postgres -d ariel_clean_from_zero -v ON_ERROR_STOP=1 -v prf_keep_fixture=1 -f tests/profile/contributions.sql
+          docker run --rm --network host -e PGPASSWORD=fictional_only -v "$PWD:/workspace:ro" -w /workspace postgres:17 psql -X -h 127.0.0.1 -U postgres -d ariel_clean_from_zero -v ON_ERROR_STOP=1 -f tests/b1/profile_real_fixture.sql 2>&1 | tee test-artifacts/b1-real-fixture.log
+          grep -F "B1R FIXTURE PASS" test-artifacts/b1-real-fixture.log
           key=$("${psql_d[@]}" -c "select foundation.backup_issue_key(5)")
           "${psql_d[@]}" -c "select public.ariel_os_backup('$key')" > test-artifacts/fixture-backup.json
           tools/backup/restore_check.sh test-artifacts/fixture-backup.json ariel_restore_check 2>&1 | tee test-artifacts/backup-restore.log
           grep -F "B1 RESTORE PASS" test-artifacts/backup-restore.log
           psql -X -v ON_ERROR_STOP=1 -d ariel_restore_check -f tests/profile/restored_delivery.sql
+          # Negative check: a corrupted real-lane evidence row must be refused.
+          python3 tests/b1/tamper_profile_evidence.py test-artifacts/fixture-backup.json test-artifacts/fixture-backup-tampered.json
+          if tools/backup/restore_check.sh test-artifacts/fixture-backup-tampered.json ariel_restore_tampered > test-artifacts/backup-restore-tampered.log 2>&1; then
+            echo "B1 FAIL: a tampered real-lane Profile evidence row was restored"; exit 1
+          fi
+          grep -F "invalid Profile provenance or ancestry" test-artifacts/backup-restore-tampered.log
+          echo "B1 REAL LANE PASS: real-lane Profile evidence restores; a tampered row is refused"
       - name: Archive complete proof log
         if: always()
         uses: actions/upload-artifact@v4
