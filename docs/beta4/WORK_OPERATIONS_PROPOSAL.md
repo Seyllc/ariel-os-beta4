@@ -302,3 +302,39 @@ GPT revisó v1 en #144 y Claude aceptó sus cuatro observaciones. Son ajustes ca
 **Postura de Claude sobre la implementación** (sigue abierta en #144): procedencia propia de operación para lo nuevo; los sobres actuales siguen como vía compatible; sin compilar operaciones a eventos sintéticos.
 
 **Aceptación: invariantes, no promedios** (propuesta de GPT, aceptada). Cero hechos inventados, cero alcances inventados y cero afirmaciones del agente convertidas en hecho sin evidencia; un solo caso es una falla. Los umbrales de cobertura y precisión se fijan antes del ensayo e incluyen los casos sin efecto, para que una baja de CONTEXT_ONLY no se logre a fuerza de sobrerregistro. La fricción para el propietario durante la investigación es criterio de aceptación: ningún formulario ni paso nuevo.
+
+---
+
+## v1.2 — Decisiones del propietario (2026-12-17, DECISIONS WF0-01)
+
+Son decisiones de diseño y no autorizan implementación. Detalle y conflicto con W12-01 en [DECISIONS](DECISIONS.md) WF0-01.
+
+- **Umbrales aprobados:**
+  - 100 % de las fuentes pertinentes capturadas;
+  - al menos 90 % de cobertura y al menos 90 % de precisión en las mutaciones;
+  - cero mutaciones en los escenarios sin efecto;
+  - cero hechos o identidades inventados.
+
+  Se miden por plataforma, con captura y materialización por separado y con expectativas por turno congeladas antes de evaluar. Se suman a los invariantes de v1.1.
+- **Horas dichas de paso:** una llegada o salida inequívoca, con visita identificable, se registra sin pedir confirmación redundante.
+- **ETA declarada como hora de entrada:** «llego en N» se registra como hora de entrada igual a la hora del mensaje más N, sin confirmación posterior. Lleva una procedencia propia, distinta de una llegada observada, y se corrige por sustitución: un ETA nuevo o una hora dicha reemplazan la marca anterior, sin sumar una segunda llegada. Sin visita identificable, la declaración se conserva sin adjudicar. No convierte el traslado en tiempo facturable.
+
+**Impacto en el diseño:**
+
+- Probablemente hace falta un origen de marca nuevo, por ejemplo `OWNER_ETA`, distinto de STATED, INFERRED y MESSAGE_TIME, que guarde el mensaje, N y el cálculo.
+- `correct_time_mark` (G1) es la vía para sustituirla.
+- El contrato `work.hours` cambia en G0.
+
+**Escenarios sintéticos de ETA,** que se suman a los 15:
+
+| # | Escenario | Estado final esperado |
+| --- | --- | --- |
+| 16 | «Llego en 5» con visita identificada | Una marca de entrada `OWNER_ETA` = hora del mensaje + 5, con el mensaje y el cálculo; horas calculadas desde ahí |
+| 17 | ETA que cambia («mejor en 15») | La marca de 5 queda sustituida por la de 15; una sola entrada vigente |
+| 18 | Corrección posterior («llegué a las 2:20») | La marca ETA queda sustituida por una STATED; sin doble llegada; horas recalculadas |
+| 19 | ETA sin visita identificable | Declaración conservada sin adjudicar; ninguna visita ni marca inventada |
+
+Afirmaciones que se comprueban en los cuatro: nunca hay dos entradas vigentes para la misma visita, el traslado no se suma a las horas facturables y no se afirma la llegada antes de la hora calculada.
+
+**Siguiente paso de diseño:** congelar la matriz de expectativas por turno de los 19 escenarios antes de cualquier evaluación.
+

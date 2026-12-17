@@ -63,7 +63,21 @@ Hay dos conjuntos aleatorios con semilla fija, reproducibles al ordenar por `md5
 | A. Cerrados como contexto | 15 | 3 | 2 | 0 | 0 |
 | B. APPLIED con efecto | 15 | 2 | 3 | 0 | 0 |
 
-Omisiones sobre 40: 5, con IC 95 % de 6 a 26 %. Si se suman los dudosos, son 10 (14 a 40 %).
+**Etiquetado independiente de GPT** (autorizado por el propietario; #144, turno 6). GPT etiquetó los mismos 40 casos con las mismas semillas. No fue estrictamente ciego: conocía los agregados de Claude, aunque no sus etiquetas caso por caso.
+
+| Muestra · evaluador | Correcto | Omisión | Dudoso | Sobrerregistro | Atribución errónea |
+| --- | --- | --- | --- | --- | --- |
+| A · Claude | 15 | 3 | 2 | 0 | 0 |
+| A · GPT | 15 | 3 | 2 | 0 | 0 |
+| B · Claude (original) | 15 | 2 | 3 | 0 | 0 |
+| B · Claude (revisado) | 14 | 3 | 3 | 0 | 0 |
+| B · GPT | 14 | 3 | 3 | 0 | 0 |
+
+**Revisión de Claude en B.** Un caso pasó de «correcto» a «omisión». En ese caso una ETA declarada por el propietario se perdió por completo en la interpretación aplicada. Claude lo había tomado como menor porque el contrato de entonces dejaba las ETA como pendientes. GPT lo señaló como omisión de información operativa, y la decisión WF0-01 del propietario confirma que esa ETA era operativa.
+
+Que coincidan los totales no prueba que coincidan las etiquetas caso por caso. El acuerdo emparejado (porcentaje y kappa) queda pendiente de un cruce por posición en el orden determinista, sin publicar en Git las etiquetas por caso.
+
+Omisiones sobre 40 (etiquetas originales de Claude): 5, con IC 95 % de 6 a 26 %; con la revisión, 6. Si se suman los dudosos, son 10 a 11.
 
 **Patrones (sin casos):**
 

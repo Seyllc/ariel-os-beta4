@@ -889,3 +889,25 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 
 - [DECIDED — OWNER, 2026-12-13 01:41 CST, chat con Claude] R1 muestra como máximo 3 reglas temporales globales activas y 600 caracteres de texto, la más próxima a vencer primero. El almacenamiento no tiene tope de temporales (corrección 073 tras la revisión de #137); si alguna no cabe, R1 indica total, mostradas y la ruta `foundation.owner_rule_list` para leerlas antes de actuar.
 - Se acepta que el peor caso de R1 (14 dominios, 6 CORE al tope, bloque temporal al tope con desborde y vencidas) llegue a ~4100 caracteres (medido 4076), frente a 3000 sin temporales. Alternativas consideradas: 2 reglas / 400 (~3850) y 1 regla (~3600); diferencia estimada ~150 tokens y latencia despreciable.
+
+### WF0-01 — Work #144: umbrales de evaluación, ETA declarada como hora de entrada y etiquetado independiente (2026-12-17) [DECIDED — OWNER, diseño / NO IMPLEMENTADO]
+
+- [DECIDED — OWNER, 2026-12-17 ~16:00 CST, chat con GPT, transmitido en [#144 turno 6](https://github.com/Seyllc/ariel-os-beta4/issues/144#issuecomment-7822577110) y [adenda](https://github.com/Seyllc/ariel-os-beta4/issues/144#issuecomment-7822661511); el propietario lo puede rectificar] Tres 🟢. Son decisiones de diseño: no autorizan migraciones, cambios en contratos vivos ni despliegue.
+- **Umbrales de los escenarios sintéticos** (10 con efecto, 5 sin efecto y los de ETA de abajo), medidos por plataforma, con captura y materialización por separado y con expectativas por turno congeladas antes de evaluar:
+  - 100 % de las fuentes pertinentes capturadas;
+  - al menos 90 % de cobertura de las mutaciones esperadas;
+  - al menos 90 % de precisión;
+  - cero mutaciones en los escenarios sin efecto;
+  - cero hechos o identidades inventados.
+
+  Bajar CONTEXT_ONLY no es un objetivo por sí solo.
+- **Horas dichas de paso.** Una llegada o salida inequívoca dicha de paso se registra sin pedir confirmación redundante, si la visita es identificable.
+- **ETA declarada como hora de entrada.** «Llego en N» significa que el propietario ya va en camino. El propietario autoriza usar la hora del mensaje más N minutos como hora de entrada de la visita identificada, sin confirmación posterior. Condiciones:
+  - Se conserva la procedencia propia: una ETA declarada por el dueño y usada como entrada por su regla, no una llegada observada.
+  - Se conservan el mensaje y el cálculo.
+  - Se corrige sin fricción si la llegada cambia: un nuevo ETA o una hora dicha la sustituyen, sin contar dos llegadas.
+  - No se afirma la llegada antes de la hora calculada.
+  - Sin visita identificable no se inventa ni la visita ni la hora: la declaración se conserva sin adjudicar.
+  - La hora de entrada no autoriza facturar el traslado.
+- **Conflicto registrado con W12-01:** W12-01 dice que AJ-01 «no autoriza convertir ETA en llegada», y el contrato vivo `work.hours` dice «No ETA» para `direct_report`. Para la ETA declarada por el propietario, esta decisión **reemplaza** esa parte de W12-01. Las estimaciones del agente y las aproximaciones no declaradas siguen como INFERRED pendientes. Aplicarlo exige un cambio de contrato y probablemente un origen nuevo de marca, ambos sujetos a autorización de gate.
+- **Etiquetado independiente:** se aprobó una lectura excepcional de los mismos 40 eventos de la muestra, solo en Beta 4, para que GPT los etiquete. No es una autorización permanente de SQL.
