@@ -6,6 +6,11 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### WF0 — Work: fidelidad y operaciones semánticas, solo diseño (issue #144), 2026-12-17 15:50 CST, Claude
+
+- [VERIFIED — LECTURA ALOJADA] Línea base congelada a las 2026-12-17 15:35 CST con `tools/audit/work_fidelity_baseline.sql`, en transacción de solo lectura. Autorización del propietario: auditoría excepcional y acotada a esta investigación, no una vía normal de lectura. Resultados agregados y muestra de 40 casos etiquetada por Claude (no verificada por el propietario): [WORK_FIDELITY_BASELINE](WORK_FIDELITY_BASELINE.md).
+- Propuesta v1 y v1.1, tras la revisión cruzada con GPT: [WORK_OPERATIONS_PROPOSAL](WORK_OPERATIONS_PROPOSAL.md). Estado [PROPOSED]; sin decisión del propietario, sin cambios en `DECISIONS.md`, sin SQL de dominio ni migraciones. Rama documental `claude/work-fidelity-design`, autorizada por el propietario; no se fusiona sin su autorización.
+
 ### RV1.1 — correcciones a 072 tras la revisión de #137 (073), 2026-12-13 01:45 CST, Claude
 
 - [VERIFIED — ALOJADO, 2026-12-13 02:31 CST] `canonical_073_owner_rule_validity_fixes` aplicada con autorización; PAR-01 antes/después coincidente; F4 `owner_rule_list` y `index` comprobados. [Evidencia](evidence/2026-12-13-rv1-1-073-hosted.md).
@@ -50,6 +55,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
+- **WF0 / Work #144:** matriz de escenarios congelada como v1 (WF0-01). Umbrales decididos y etiquetado cruzado hecho. Pendiente: el plan acotado de G0 (contratos, verificación local, rollback y separación de lo que pertenece a G1–G3), que requiere autorización expresa antes de ejecutarse; el cotejo de M2 con los recibos; y v2 del script, sin ejecutar. No hay implementación autorizada.
+
 - **B1 / Profile real:** `tools/backup/load_rows.sql` exige que toda evidencia de Profile venga de un evento `profile_fixture` sintético; desde la primera aportación real W6 (2026-12-11 23:28 CST) la restauración falla con «invalid Profile provenance or ancestry» aunque los datos estén bien. Con la condición limitada a eventos sin `pilot`, RESTORE PASS (114 tablas, 8345 filas). Corregir la herramienta y su prueba en una tarea aparte antes de declarar bueno otro respaldo. Fase 2 del contrato RV1 (estado en dominios/capacidades) no aprobada.
 - **RV1.1 / presupuesto de R1 — DECIDIDO (RV1-02):** el propietario eligió mantener 3 reglas / 600 caracteres de temporales en R1 (2026-12-13 01:41 CST). Peor caso medido: header 704, temporales 705, total 4076; la prueba RV1.1 fija el total en 4100.
 
@@ -65,6 +72,8 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 - **Otros pendientes/risgos históricos:** criterios de estabilidad de Work no adoptados, semántica de estados de factura vs pago, riesgos de gateway y tipos regprocedure, cobertura indirecta y otros puntos registrados en el [checkpoint histórico](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#2-qué-quedó-a-medias). Revalidarlos cuando sean pertinentes, no abrir otro tramo automáticamente.
 
 ## 3. Siguiente paso exacto
+
+- **Work #144:** seguir los turnos que asigne el propietario en el issue. No abrir G0 ni ninguna migración sin su decisión expresa.
 
 0. **B1:** corregir `tools/backup/load_rows.sql` para aceptar evidencia real de Profile (con prueba que lo cubra) antes del próximo respaldo.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
