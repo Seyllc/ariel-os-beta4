@@ -20,7 +20,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
   - B1 RESTORE PASS local (114 tablas);
   - la prueba falla sin 076.
 - [VERIFIED — LOCAL PG16] La reversión `sql/rollback/076_work_g0_contracts_down.sql` (no canónica) deja contratos, función y firmas idénticos a 001..075 (md5).
-- CI PG17, regresión por etapas y huellas PAR-01 076: NO VERIFICADO al escribir esto.
+- [VERIFIED — CI] [Run 50181302762](https://github.com/Seyllc/ariel-os-beta4/actions/runs/50181302762), PR #146: los tres trabajos SUCCESS. Son la cadena limpia PG17 001..076 con WF0 G0 PASS y B1, la regresión histórica por etapas PG17 y las huellas PAR-01 en PG16, hasta 076.
 
 ### Office — excepción de cantidad facturable (075, propuesta 2026-12-14)
 
@@ -84,7 +84,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
-- **WF0-G0:** falta CI verde del PR. Para aplicar en alojado hace falta una autorización aparte, B1 alojado con RESTORE PASS (la herramienta de restauración de Profile ya pasa en local con datos sintéticos; con datos reales sigue pendiente según este HANDOFF), PAR-01 antes y después, y regenerar la reversión con las filas alojadas si difieren. La renumeración depende del orden de #142 y #143.
+- **WF0-G0:** CI verde. Para aplicar en alojado hace falta una autorización aparte, B1 alojado con RESTORE PASS (la herramienta de restauración de Profile ya pasa en local con datos sintéticos; con datos reales sigue pendiente según este HANDOFF), PAR-01 antes y después, y regenerar la reversión con las filas alojadas si difieren. La renumeración depende del orden de #142 y #143.
 
 - 075: CI y revisión pendientes; este PR se apila sobre el de 074 para mantener continuidad de migraciones e impedir conflictos en HANDOFF/CI. No fusionar o desplegar por separado fuera de orden. No se modificó una factura real.
 
