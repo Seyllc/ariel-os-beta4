@@ -127,6 +127,22 @@ def build(p):
 </td></tr>
 </table></td></tr></table></body></html>"""
 
+    # The text alternative must expose the same line details as the HTML and PDF.
+    text_details = ['Invoice Details']
+    for it in p.get('items') or []:
+        amount = Decimal(str(it['rate'])) * Decimal(str(it['qty']))
+        text_details.append('{} | {} × {} | {}'.format(
+            it['title'], qty(it['qty']), money(it['rate']), money(amount)))
+        if it.get('description'):
+            text_details.append(it['description'])
+    for pay in p.get('payments') or []:
+        what = 'Payment {}'.format(pay.get('date', ''))
+        if pay.get('check_number'):
+            what += ' (check #{})'.format(pay['check_number'])
+        text_details.append('{} | -{}'.format(what, money(pay['amount'])))
+    text_details.append('Balance Due: {}'.format(money(balance)))
+    text_details.extend(p.get('notes') or [])
+
     text = '\n'.join([
         subject, '', p.get('title', ''), issuer, '',
         'Status: {}'.format(label),
@@ -138,6 +154,7 @@ def build(p):
         'Total: {}'.format(money(total)),
         'Balance: {}'.format(money(balance)), '',
         'The invoice is attached as a PDF.', '',
+        *text_details, '',
         issuer, phone, address, '',
         'Please email {} if you have any questions.'.format(email),
         'Thanks for your business!'])

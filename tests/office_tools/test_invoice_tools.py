@@ -25,6 +25,8 @@ sys.path.insert(0, TOOLS)
 
 import invoice_email  # noqa: E402
 import invoice_pdf  # noqa: E402
+import verify_invoice_draft  # noqa: E402
+from email.message import EmailMessage  # noqa: E402
 
 from pypdf import PdfReader  # noqa: E402
 
@@ -165,6 +167,51 @@ class Email(unittest.TestCase):
         self.assertIn('Payment December 5, 2026 (check #1042)', html_body)
         self.assertIn('2.00 × $45.00', html_body)
         self.assertNotIn('Pay Now', html_body)
+
+    def test_both_bodies_contain_every_detail(self):
+        p = payload(items=[
+            {'title': 'Labor', 'description': 'Repair <fixture> & test', 'rate': 45, 'qty': 3},
+            {'title': 'Materials', 'description': 'Fictional gasket', 'rate': 12.34, 'qty': 1}],
+            payments=[{'date': 'December 5, 2026', 'amount': 50, 'check_number': '1042'}],
+            notes=['Fictional warranty.'], total=147.34, balance_due=97.34)
+        _, body, text = invoice_email.build(p)
+        for marker in ('Labor', 'Materials', '3.00 × $45.00', '$135.00', '1.00 × $12.34',
+                       'Fictional gasket', 'Payment December 5, 2026 (check #1042)',
+                       '-$50.00', 'Fictional warranty.', '$97.34'):
+            self.assertIn(marker, body)
+            self.assertIn(marker, text)
+        self.assertIn('Repair &lt;fixture&gt; &amp; test', body)
+        self.assertIn('Repair <fixture> & test', text)
+
+    def test_text_waived_no_lines(self):
+        _, body, text = invoice_email.build(payload(items=[], total=0, balance_due=0))
+        for s in ('Invoice Details', 'NO CHARGE', '$0.00', 'Fictional note.'):
+            self.assertIn(s, body)
+            self.assertIn(s, text)
+
+    def test_saved_mime_must_match_current_bundle(self):
+        subject, body, text = invoice_email.build(payload())
+        bundle = {'ready': True, 'bundle_sha256': 'fictional-snapshot', 'subject': subject,
+                  'to': ['fictional@example.test'], 'cc': ['copy@example.test'],
+                  'html': body, 'text': text, 'pdf_filename': 'invoice.pdf'}
+        attachments = {'invoice.pdf': b'%PDF-fictional', 'receipt.jpg': b'fictional receipt'}
+        def raw(html_body=body, plain=text, files=attachments, to='fictional@example.test'):
+            msg = EmailMessage()
+            msg['Subject'], msg['To'], msg['Cc'] = subject, to, 'copy@example.test'
+            msg.set_content(plain)
+            msg.add_alternative(html_body, subtype='html')
+            for name, content in files.items():
+                msg.add_attachment(content, maintype='application', subtype='octet-stream', filename=name)
+            return msg.as_bytes()
+        verify = verify_invoice_draft.verify
+        self.assertEqual(verify(bundle, bundle, raw(), attachments), [])
+        self.assertIn('text body mismatch', verify(bundle, bundle, raw(plain='Total only'), attachments))
+        self.assertIn('html body mismatch', verify(bundle, bundle, raw(html_body='<p>Total only</p>'), attachments))
+        self.assertIn('attachment names or bytes mismatch',
+                      verify(bundle, bundle, raw(files={'invoice.pdf': b'%PDF-older'}), attachments))
+        self.assertIn('invoice bundle changed or missing',
+                      verify(bundle, dict(bundle, bundle_sha256='later'), raw(), attachments))
+        self.assertIn('to mismatch', verify(bundle, bundle, raw(to='other@example.test'), attachments))
 
     def test_escapes_html(self):
         _, html_body, _ = invoice_email.build(payload(title='<b>Fictional & Co</b>'))

@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   clean-build:
-    name: Fresh PG17 | apply 001..073 then P4 + RV1 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + F42 + W12 + EU1 + B1 + RV1.1 + P5 + invoice tools + backup restore
+    name: Fresh PG17 | apply 001..076 then P4 + RV1 + O5 + O4 + O3 + W6b + O1 + W6a + PR3 + PR2 + PR + W5 + W4 + W3b + W3 + W2 + W1 + confirmation inbox + three locations + FN1 + O6 + O7 + O8 + O9 + W7 + W8 + O10 + T1 + T1P + W9 + FN2 + W10 + H1 + H1P + P1 + P1P + X1 + X2 + H2 + E1 + F4C + F41 + F42 + W12 + EU1 + B1 + RV1.1 + P5 + invoice tools + backup restore
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -34,13 +34,13 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - name: Canonical migration chain 001..073, no gaps, from a blank database
+      - name: Canonical migration chain 001..076, no gaps, from a blank database
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t migrations < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#migrations[@]}" == "73" ]] || { echo "Expected 73 canonical migrations"; exit 1; }
+          [[ "${#migrations[@]}" == "76" ]] || { echo "Expected 76 canonical migrations"; exit 1; }
           args=()
           expected=1
           for file in "${migrations[@]}"; do
@@ -48,7 +48,9 @@ jobs:
             [[ "$((10#$num))" -eq "$expected" ]] || {
               echo "Noncontiguous migration: expected $expected, found $num"; exit 1;
             }
+            if [[ "$num" == "076" ]]; then args+=(-f tests/wf0/g0_preflight.sql); fi
             args+=(-f "$file")
+            if [[ "$num" == "076" ]]; then args+=(-f tests/wf0/g0_postflight.sql); fi
             ((expected+=1))
           done
           docker run --rm --network host \
@@ -111,6 +113,9 @@ jobs:
               -f tests/p4/owner_rule_validity_fixes_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
               -f tests/p5/safeupdate_guard.sql \
+              -f tests/o9/draft_document_integrity_smoke.sql \
+              -f tests/o8/owner_billing_override_smoke.sql \
+              -f tests/wf0/g0_contracts_smoke.sql \
             2>&1 | tee test-artifacts/canonical-clean-build.log
           grep -F "PRF REAL LANE PASS" test-artifacts/canonical-clean-build.log
           grep -F "SAFEUPDATE GUARD PASS" test-artifacts/canonical-clean-build.log
@@ -139,6 +144,10 @@ jobs:
           grep -F "O7 PASS" test-artifacts/*.log
           grep -F "O8 PASS" test-artifacts/*.log
           grep -F "O9 PASS" test-artifacts/*.log
+          grep -F "OFFICE DOCUMENT INTEGRITY PASS" test-artifacts/*.log
+          grep -F "OFFICE BILLING OVERRIDE PASS" test-artifacts/*.log
+          grep -F "WF0 PREPOST PASS" test-artifacts/*.log
+          grep -F "WF0 G0 PASS" test-artifacts/*.log
           grep -F "W7 PASS" test-artifacts/*.log
           grep -F "W8 PASS" test-artifacts/*.log
           grep -F "O10 PASS" test-artifacts/*.log
@@ -206,6 +215,14 @@ jobs:
             echo "B1 FAIL: a tampered real-lane Profile evidence row was restored"; exit 1
           fi
           grep -F "invalid Profile provenance or ancestry" test-artifacts/backup-restore-tampered.log
+          for mode in missing-pilot null-pilot; do
+            python3 tests/b1/tamper_profile_evidence.py test-artifacts/fixture-backup.json "test-artifacts/fixture-backup-${mode}.json" "$mode"
+            if tools/backup/restore_check.sh "test-artifacts/fixture-backup-${mode}.json" ariel_restore_missing_pilot > "test-artifacts/backup-restore-${mode}.log" 2>&1; then
+              echo "B1 FAIL: a source with invalid pilot was restored"; exit 1
+            fi
+            grep -F "invalid Profile provenance or ancestry" "test-artifacts/backup-restore-${mode}.log"
+          done
+          echo "B1 FAIL-CLOSED PASS: missing/null pilot refused"
           echo "B1 REAL LANE PASS: real-lane Profile evidence restores; a tampered row is refused"
       - name: Archive complete proof log
         if: always()
@@ -216,7 +233,7 @@ jobs:
           if-no-files-found: warn
 
   staged-regression:
-    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..073 at its stage
+    name: Fresh PG17 | full historical F0-F5 regression, every migration 001..076 at its stage
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     services:
@@ -387,6 +404,14 @@ jobs:
               -f tests/p4/owner_rule_validity_fixes_smoke.sql \
               -f tests/p5/rls_all_tables_smoke.sql \
               -f tests/p5/safeupdate_guard.sql \
+              -f sql/074_office_draft_document_integrity.sql \
+              -f tests/o9/draft_document_integrity_smoke.sql \
+              -f sql/075_office_owner_billing_override.sql \
+              -f tests/o8/owner_billing_override_smoke.sql \
+              -f tests/wf0/g0_preflight.sql \
+              -f sql/076_work_g0_contracts.sql \
+              -f tests/wf0/g0_postflight.sql \
+              -f tests/wf0/g0_contracts_smoke.sql \
             2>&1 | tee test-artifacts/canonical-staged-regression.log
           grep -F "CONFIRMATION INBOX PASS" test-artifacts/*.log
           grep -F "W1 PASS" test-artifacts/*.log
@@ -412,6 +437,10 @@ jobs:
           grep -F "O7 PASS" test-artifacts/*.log
           grep -F "O8 PASS" test-artifacts/*.log
           grep -F "O9 PASS" test-artifacts/*.log
+          grep -F "OFFICE DOCUMENT INTEGRITY PASS" test-artifacts/*.log
+          grep -F "OFFICE BILLING OVERRIDE PASS" test-artifacts/*.log
+          grep -F "WF0 PREPOST PASS" test-artifacts/*.log
+          grep -F "WF0 G0 PASS" test-artifacts/*.log
           grep -F "W7 PASS" test-artifacts/*.log
           grep -F "W8 PASS" test-artifacts/*.log
           grep -F "O10 PASS" test-artifacts/*.log
@@ -451,7 +480,7 @@ jobs:
           if-no-files-found: warn
 
   parity-fingerprint:
-    name: PAR-01 | clean PG16 fingerprints at 066, 067, 069, 070, 071, 072 and 073
+    name: PAR-01 | clean PG16 fingerprints at 066, 067, 069, 070, 071, 072, 073, 074, 075 and 076
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:
@@ -474,7 +503,7 @@ jobs:
           set -euo pipefail
           mkdir -p test-artifacts
           mapfile -t files < <(find sql -maxdepth 1 -type f -name '[0-9][0-9][0-9]_*.sql' | LC_ALL=C sort)
-          [[ "${#files[@]}" == 73 ]]
+          [[ "${#files[@]}" == 76 ]]
           psql_cmd=(docker run --rm --network host -e PGPASSWORD=fictional_only -v "$PWD:/workspace:ro" -w /workspace postgres:16 psql -X -h 127.0.0.1 -U postgres -d ariel_parity -v ON_ERROR_STOP=1)
           args=()
           for file in "${files[@]:0:66}"; do args+=(-f "$file"); done
@@ -492,6 +521,12 @@ jobs:
           "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-072.txt
           "${psql_cmd[@]}" -f "${files[72]}" >> test-artifacts/parity-install.log 2>&1
           "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-073.txt
+          "${psql_cmd[@]}" -f "${files[73]}" >> test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-074.txt
+          "${psql_cmd[@]}" -f "${files[74]}" >> test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-075.txt
+          "${psql_cmd[@]}" -f "${files[75]}" >> test-artifacts/parity-install.log 2>&1
+          "${psql_cmd[@]}" -At -F '|' -f tools/parity/schema_fingerprint.sql | tee test-artifacts/parity-after-076.txt
       - name: Archive PAR-01 evidence
         if: always()
         uses: actions/upload-artifact@v4

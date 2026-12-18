@@ -21,6 +21,23 @@ The script holds no personal data: the issuer, the billed-to block and the lines
 - Enviar es decisión del propietario.
 - El correo que usa el flujo real lo arma la base (`office.invoice_email_body`, 035 y 040); este script es su referencia y debe dar el mismo resultado byte a byte. Una factura de $0 dice «NO CHARGE» (O10).
 
+## Integridad del borrador (074)
+
+Obtener una sola respuesta de `office.invoice_email(invoice)` con `ready:true`.
+Guardar `subject`, `to`, `cc`, `html`, `text`, `payload` y `bundle_sha256`.
+Renderizar el PDF con **ese** `payload`, no con una segunda consulta. Crear o
+actualizar el borrador con las dos alternativas MIME completas, el PDF y los
+recibos que correspondan. Recuperar el MIME completo del borrador guardado (no
+la vista previa), volver a consultar el bundle y comparar:
+
+    python3 tools/office/verify_invoice_draft.py original.json current.json draft.eml invoice.pdf receipt.jpg
+
+Los nombres de archivo deben coincidir con los adjuntos enviados, incluido
+`pdf_filename`. El verificador exige cuerpo HTML/texto, destinatarios, asunto,
+archivos byte a byte y snapshot vigente. Si no se puede crear el PDF o leer
+el borrador, informar **incompleto / no verificado**, no sustituir el detalle
+con un resumen. No envía ni impide que el propietario envíe desde Gmail.
+
 ## Pruebas
 
     python3 -m unittest discover -s tests/office_tools -v
