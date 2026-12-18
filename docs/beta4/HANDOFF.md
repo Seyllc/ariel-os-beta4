@@ -6,6 +6,11 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 1. Qué quedó hecho y verificado
 
+### B1 — respaldo alojado restaurado completo, 2026-12-17 18:05 CST, Claude
+
+- 🟢 del propietario (17:53 CST): #147 fusionado en main (`0379dbc`); respaldo alojado por la edge function (114 tablas, 10 493 filas) guardado en Drive `Ariel OS / Backups`.
+- [VERIFIED — LOCAL PG16] `restore_check.sh` desde `0379dbc`: B1 RESTORE PASS, todos los conteos y MD5 iguales. Evidencia agregada en `evidence/2026-12-17-b1-hosted-restore.md`.
+
 ### B1-R — restauración de Profile real, rama `claude/b1-profile-real-restore`, 2026-12-17 18:00 CST, Claude
 
 - 🟢 del propietario (17:39 CST, chat de Claude) para reparar B1. Es un tramo aparte de Work: no hay migraciones, solo la herramienta, las pruebas y CI.
@@ -77,7 +82,7 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 3. Siguiente paso exacto
 
-0. **B1:** reparado en la rama B1-R (#147, CI verde; falta revisión y fusión con autorización). Después, tomar un respaldo alojado y comprobar RESTORE PASS con la revisión fusionada.
+0. **B1:** cerrado. B1-R fusionado (#147) y un respaldo alojado real restaura completo (2026-12-17). Repetir respaldo según BACKUP.md antes de cualquier migración alojada.
 1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
