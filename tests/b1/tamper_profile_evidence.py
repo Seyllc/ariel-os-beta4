@@ -2,8 +2,11 @@
 """B1 negative check: copy a fixture backup and corrupt the source_hash of one
 real-lane (pilot:*) profile.evidence row. The restore must then FAIL with
 'invalid Profile provenance or ancestry'. Fictional fixture data only.
-Usage: tamper_profile_evidence.py <backup.json> <tampered.json>"""
+Usage: tamper_profile_evidence.py <backup.json> <tampered.json> [hash|missing-pilot|null-pilot]"""
 import json, sys
+if len(sys.argv) not in (3, 4):
+    sys.exit("expected input, output and optional tamper mode")
+mode = sys.argv[3] if len(sys.argv) == 4 else "hash"
 src, out = sys.argv[1], sys.argv[2]
 doc = json.load(open(src, encoding='utf-8'))
 body = doc.get('backup', doc)
@@ -25,4 +28,4 @@ elif mode in ("missing-pilot", "null-pilot"):
 else:
     sys.exit('unknown tamper mode')
 json.dump(doc, open(out, 'w', encoding='utf-8'))
-print('tampered one real-lane profile.evidence row')
+print('tamper mode:', mode)
