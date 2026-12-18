@@ -48,10 +48,10 @@ begin
  -- raw_payload carries that pilot and no synthetic marker. Hash, origin and
  -- time must still be the cited event's own (same coalesce as record_source).
  if exists(select from profile.evidence e join foundation.event f on f.id=e.fixture_event_id
-           where not ((e.lane='synthetic' and f.source_kind='profile_fixture'
+           where ((e.lane='synthetic' and f.source_kind='profile_fixture'
                        and f.raw_payload='{"synthetic":true,"domain":"profile"}'::jsonb)
                    or (e.lane<>'synthetic' and e.lane='pilot:'||(f.raw_payload->>'pilot')
-                       and not f.raw_payload ? 'synthetic'))
+                       and not f.raw_payload ? 'synthetic')) IS NOT TRUE
               or e.source_hash<>coalesce(f.content_sha256,f.id::text)
               or e.source_origin_key<>coalesce(f.source_ref,f.id::text)
               or e.occurrence_at is distinct from f.occurred_at)

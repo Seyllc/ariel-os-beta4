@@ -11,6 +11,18 @@ rows = body['tables']['profile.evidence']['rows']
 target = next((r for r in rows if str(r.get('lane', '')).startswith('pilot:')), None)
 if target is None:
     sys.exit('no real-lane profile.evidence row in the fixture backup')
-target['source_hash'] = 'tampered-by-b1-negative-check'
+if mode == "hash":
+    target['source_hash'] = 'tampered-by-b1-negative-check'
+elif mode in ("missing-pilot", "null-pilot"):
+    source = next((r for r in body['tables']['foundation.event']['rows']
+                   if r['id'] == target['fixture_event_id']), None)
+    if source is None:
+        sys.exit('no cited event in fixture backup')
+    if mode == "missing-pilot":
+        source['raw_payload'].pop('pilot', None)
+    else:
+        source['raw_payload']['pilot'] = None
+else:
+    sys.exit('unknown tamper mode')
 json.dump(doc, open(out, 'w', encoding='utf-8'))
 print('tampered one real-lane profile.evidence row')
