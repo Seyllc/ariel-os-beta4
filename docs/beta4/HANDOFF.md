@@ -1,5 +1,6 @@
 # HANDOFF — Ariel OS Beta 4
 
+**SupaBridge · propuesta en revisión.** [Contrato de dispositivos 0.1](DEVICE_INGEST_V0_1.md). Revisado el envío Android 49bad16. Pendientes Identity, firma, cuotas y pruebas aisladas. Sin despliegue ni cambios de esquema.
 **Checkpoint documental 2026-12-14 (CST), ChatGPT:** incidente de borradores Office corregido y verificado en Gmail; causa raíz no confirmada. Sin modificaciones de esquema, renderers ni datos de facturas; ver [evidencia](evidence/2026-12-14-office-draft-details-incident.md). El checkpoint anterior se conserva a continuación.
 
 **Actualizado 2026-12-13 01:45 CST por Claude en la rama `claude/rv1-rule-validity` (PR #137).** La última migración canónica en Git es **073**, aplicada en alojado como `canonical_073_owner_rule_validity_fixes` con autorización del propietario, B1 previo y PAR-01 coincidente antes/después ([evidencia](evidence/2026-12-13-rv1-1-073-hosted.md)). **B1:** `load_rows.sql` rechaza la evidencia real de Profile del carril W6; corregir antes del próximo respaldo. Base anterior: conciliación de ChatGPT sobre `main` `cb3dda6` (#135) con 071. Profile tiene carril real W6, dueño enrolado y políticas iniciales registradas; su primera admisión y aportación real con recibo verificable sigue siendo el último gate funcional sin evidencia de cierre en Git. EDL1.5 está en piloto natural.
