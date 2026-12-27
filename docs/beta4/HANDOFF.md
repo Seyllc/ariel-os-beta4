@@ -4,10 +4,17 @@
 
 ## 1. Qué quedó hecho y verificado
 
+### #150 · B — observación diferida · 26 de diciembre, 20:34 CST
+
+- [Evidencia de B y alcance operativo](evidence/2026-12-26-observer-b-pilot.md): Dot obtuvo identidad F4 propia y verificó bootstrap HTTP 200 tanto interactivo como en despertar autónomo, sin depender de Windows ni Codex. Credencial revocable, cifrada al emitir, no publicada. La base aislada PostgreSQL 17.5/PGlite con 001–076 pasó dos despertares funcionales: rechazo inelegible, tres aportaciones/facetas ficticias recuperables, reintento del mismo agente ante confirmación perdida y EDL1 con una evidencia, cero aplicaciones.
+- Caso negativo aislado: Profile admite dos contribuciones de actores distintos sobre la misma oportunidad; EDL1 deduplica la evidencia del mismo evento. No se modificó el esquema ni los datos de dominio reales. No confundir el estado ficticio ni la detección de una anomalía con utilidad natural.
+- **B activo en solo lectura**, por decisión del propietario: 28 revisiones cada seis horas, primera prevista 27 dic. 02:34 CST, última 2 ene. 20:34 CST. Descubre, evalúa y comunica exclusivamente propuestas relevantes; autorización posterior individual para cualquier cambio. Cursor, registros mínimos sin texto original y deduplicación de avisos; conservar límites de visibilidad. No activar escrituras, promover reglas ni prolongar el piloto sin instrucción.
+- El ensayo B usó commit 206b49a/076. A3+A2 (077) se integra separadamente en [#153](https://github.com/Seyllc/ariel-os-beta4/pull/153); la aplicación de 077 en alojado **no se verifica en este checkpoint**. Mantener #150 abierto hasta medición de cobertura y uso material.
+
 ### #150 · A3 + A2 · rama de desarrollo, 26 de diciembre
 
 - 077 propuesta, sin aplicar en alojado. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
-- PG17 local desechable: cadena 001–077, pruebas de recepción, reintentos, conflicto, cierre, confirmación y caducidad. Datos ficticios. El agente debe evaluar la oportunidad tras procesar el evento. El aviso no ejecuta aprendizaje ni acredita consumo. Sin tarea B.
+- PG17 local desechable: cadena 001–077, pruebas de recepción, reintentos, conflicto, cierre, confirmación y caducidad. Datos ficticios. El agente debe evaluar la oportunidad tras procesar el evento. El aviso no ejecuta aprendizaje ni acredita consumo. En ese checkpoint aún no había tarea B; ver arriba para el corte B posterior.
 - Pendiente: CI, revisión, autorización, B1 y PAR-01 antes de desplegar. Luego verificar una traza por ruta y comprobar el uso en otro turno. Mantener abierto #150.
 
 ### Despliegue 074–076 y restauración
@@ -118,7 +125,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 - **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
 - **Office 074–075:** falta evidencia de aceptación con casos reales. Verificar MIME guardado y correspondencia con el documento antes de declarar completo un borrador.
-- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. Falta demostrar activación, recuperación y uso posterior. A (en turno) y B (observación diferida) sin ejecución automática acreditada. EDL1 sigue limitado al agrupamiento de confirmaciones de tiempo de Work.
+- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. Falta demostrar activación, recuperación y uso posterior. A (en turno) requiere verificación de despliegue/uso por separado. B (observación diferida) activo en solo lectura; todavía sin evidencia longitudinal de aportación o utilidad material. La idempotencia compartida entre actores de Profile es una limitación reproducida en copia aislada, no autorización de conciliaciones automáticas. EDL1 sigue limitado al agrupamiento de confirmaciones de tiempo de Work.
 
 - **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
 
@@ -136,7 +143,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 ## 3. Siguiente paso exacto
 
-1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
+1. Retomar #150: comprobar el disparador de A tras su despliegue autorizado y dejar operar B observacional hasta su corte del 2 de enero. Medir ejecuciones reales, cola, omisiones, oportunidades y avisos; distinguir trazabilidad de detección, aporte y uso material. La conectividad y continuidad sintéticas de B están verificadas, no su utilidad real ni la unicidad entre agentes de Profile. Requerir autorización expresa antes de materializar propuestas; no activar automatismos de escritura. Mantener abierto #150. Esta conciliación no autoriza despliegues.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
 4. Cuando el dueño decida prioridad, abordar el bloque de recuperación transversal, lista de compras, portabilidad/Development, backup, T2/P2 o migración histórica conforme a sus gates. No convertir el orden de esta lista en una decisión de prioridad.
