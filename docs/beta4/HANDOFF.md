@@ -1,14 +1,15 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Estado al 26 de diciembre de 2026 (CST) · main 206b49a · alojado hasta 076.** El [relevo anterior](https://github.com/Seyllc/ariel-os-beta4/blob/206b49a/docs/beta4/HANDOFF.md) se redactó antes del despliegue. El cierre quedó en [#144, turno 26](https://github.com/Seyllc/ariel-os-beta4/issues/144#issuecomment-7826317826). No reaplicar 074–076.
+**26 de diciembre de 2026 CST · main 4dc4148 · alojado hasta 077.** No reaplicar 074–077.
 
 ## 1. Qué quedó hecho y verificado
 
-### #150 · A3 + A2 · rama de desarrollo, 26 de diciembre
+### #150 · A3 + A2 · piloto desplegado, 26 de diciembre
 
-- 077 propuesta, sin aplicar en alojado. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
+- 077 aplicada como canonical_077_learning_activation desde main 4dc4148. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
 - PG17 local desechable: cadena 001–077, pruebas de recepción, reintentos, conflicto, cierre, confirmación y caducidad. Datos ficticios. El agente debe evaluar la oportunidad tras procesar el evento. El aviso no ejecuta aprendizaje ni acredita consumo. Sin tarea B.
-- Pendiente: CI, revisión, autorización, B1 y PAR-01 antes de desplegar. Luego verificar una traza por ruta y comprobar el uso en otro turno. Mantener abierto #150.
+- [CI aprobada](https://github.com/Seyllc/ariel-os-beta4/actions/runs/52042267188). B1 sobre 076 restaurado en PG17 aislado con 206b49a, conteos y hashes coincidentes. PAR-01 antes y después contra PG17 limpio: F_code, C, V, T, K, I y CONTRACTS coinciden. Solo difiere F con comentarios.
+- Lectura alojada por conector: foundation.learning_activation v5d044c9d, active=true, vencimiento 2027-01-03T02:31:54.377821Z (2 de enero, 20:31:54 CST). Sin prueba de consumo real todavía. Mantener abierto #150.
 
 ### Despliegue 074–076 y restauración
 
@@ -118,7 +119,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 - **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
 - **Office 074–075:** falta evidencia de aceptación con casos reales. Verificar MIME guardado y correspondencia con el documento antes de declarar completo un borrador.
-- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. Falta demostrar activación, recuperación y uso posterior. A (en turno) y B (observación diferida) sin ejecución automática acreditada. EDL1 sigue limitado al agrupamiento de confirmaciones de tiempo de Work.
+- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. A instalado. Pendientes la traza de una captura real, la recuperación y el uso posterior. B se verifica por separado. EDL1 limitado a agrupación de confirmaciones de tiempo de Work.
 
 - **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
 
