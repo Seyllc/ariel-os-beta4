@@ -4,6 +4,12 @@
 
 ## 1. Qué quedó hecho y verificado
 
+### #150 · A3 + A2 · rama de desarrollo, 26 de diciembre
+
+- 077 propuesta, sin aplicar en alojado. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
+- PG17 local desechable: cadena 001–077, pruebas de recepción, reintentos, conflicto, cierre, confirmación y caducidad. Datos ficticios. El agente debe evaluar la oportunidad tras procesar el evento. El aviso no ejecuta aprendizaje ni acredita consumo. Sin tarea B.
+- Pendiente: CI, revisión, autorización, B1 y PAR-01 antes de desplegar. Luego verificar una traza por ruta y comprobar el uso en otro turno. Mantener abierto #150.
+
 ### Despliegue 074–076 y restauración
 
 - [#149](https://github.com/Seyllc/ariel-os-beta4/pull/149) integrado. Supabase registró 074 (20261218005648, integridad del correo), 075 (20261218005652, excepción de facturación) y 076 (20261218005654, contratos Work G0 y firmas del conector).
