@@ -1,0 +1,54 @@
+# #150 · Observer B — evidencia y piloto observacional (Dot)
+
+**Corte: 26 de diciembre de 2026, 20:34 CST (27 de diciembre, 02:34 UTC).**
+
+**Estado:** [VERIFICADO — ACCESO AUTÓNOMO Y ENSAYO SINTÉTICO] · [ACTIVO — PILOTO OBSERVACIONAL DE SOLO LECTURA]. No se cierra #150. La activación A3+A2 de 077 es un tramo separado: las pruebas de B aquí descritas se hicieron sobre `206b49a1ef325a1adc571b75e9927fa328113380`, 001–076, no sobre 077. La fusión de #153 no demuestra su aplicación en alojado.
+
+## Decisión del propietario y alcance
+
+B es un observador que razona sobre los eventos de Beta 4, detecta oportunidades, irregularidades, contradicciones y posibles cambios de patrón, y presenta al propietario propuestas suficientemente sustentadas. No es un ejecutor de Profile, EDL1 ni de los dominios. La libertad de investigación no amplía permisos de escritura ni sustituye la autoridad del propietario. Puede profundizar más allá del progressive retrieval cuando exista una razón concreta y pertinente, siempre por F4 y respetando el alcance de datos / permisos vigentes. A/B identifica la **ruta de activación**; la identidad de agente verificada por el conector permanece independiente.
+
+El piloto autorizado el 26 de diciembre tiene carácter observacional. No hay aportaciones automáticas de Profile, observaciones persistidas de EDL1, reservas de presentación, cambios de reglas, confirmaciones ni graduación. Una propuesta se comunica al propietario y la modificación concreta requiere una autorización posterior. El silencio no significa aprobación ni rechazo, ni justifica reiterar una propuesta sin nueva evidencia material.
+
+- Acceso exclusivamente por la puerta MCP F4 de Beta 4 y la identidad propia de Dot; sin acceso SQL administrativo al flujo operativo, sin Beta 3, sin Codex y sin depender del ordenador personal.
+- Revisión acotada a eventos nuevos y pendientes del piloto. No importar diálogos de otras plataformas. Salud, terapia y material sensible están fuera de esta prueba; si el dominio o la admisibilidad son indeterminados, conservar la limitación en lugar de inferir permiso.
+- No exportar textos originales, datos de eventos, identificadores de fuentes, credenciales ni datos personales a Git. El seguimiento conserva localmente metadatos mínimos de cursor, resultados y recibos de avisos.
+- Cuatro revisiones previstas al día (cada 6 h), 28 durante siete días. Primera programada el 27 de diciembre a las 02:34 CST, última el 2 de enero de 2027 a las 20:34 CST. Horario nominal; las ejecuciones y su cobertura se verifican por resultado, no por el mero hecho de existir la tarea. No renovación automática.
+
+## Evidencia de acceso y continuidad
+
+1. La conexión HTTPS a la puerta F4 desde la nube propia de Dot respondió HTTP 401 sin credencial. Con autorización del propietario se emitió la llave F4 de etiqueta **dot**, mediante el emisor documentado en [CONNECTOR.md](../CONNECTOR.md) (`foundation.connector_issue_key`). La respuesta de emisión fue cifrada con una clave pública local; el secreto no se imprimió ni se guardó en Git o chat. Se comprobó la compatibilidad del cifrado con un mensaje ficticio antes de emitir. La credencial de GPT no se reutilizó.
+2. Un despertar programado recuperó y descifró un sobre sintético existente, con huella idéntica y permisos de archivo privados. Esto demuestra persistencia observada entre turnos, **no** certifica una bóveda de secretos ni garantiza disponibilidad indefinida. La llave real permanece cifrada en el entorno de ejecución; se descifra exclusivamente en memoria para la llamada autorizada. Es revocable separadamente por el procedimiento canónico.
+3. Bootstrap interactivo y bootstrap en un despertar autónomo: HTTP 200, estado `ok`, etiqueta `dot` e identidad verificada coincidente. El segundo acceso no necesitó intervención del propietario, el ordenador personal ni Codex. No hubo mutaciones de dominio; la emisión y el registro normal de acceso son distintos de una escritura de aprendizaje.
+4. Lectura diagnóstica real por F4 aprobada: se consultaron los contratos `foundation.events`, `profile.learning`, `profile.retrieval` y `foundation.learning`. En una muestra acotada de tres registros, los tres tenían W6 y estado DONE, sin dominio declarado en el payload. Esto es una **limitación de visibilidad** de la muestra, no prueba de ausencia de aprendizaje, de error de captura, ni de omisión de Profile. No se copió contenido original y no se modificó ningún evento. Se verificó también un escaneo inicial prospectivo sin eventos nuevos.
+
+## Prueba funcional aislada de dos despertares
+
+Entorno desechable con datos enteramente ficticios: PGlite 0.3.10 (motor PostgreSQL 17.5, WASM), cadena canónica limpia 001–076 del commit indicado arriba, aplicada sin huecos. Se invocó `public.ariel_os_connector(key, action, args)` en esa copia local con credenciales de prueba, sin utilizar las de producción. No es una afirmación de CI nativo PG17, HTTP de la instancia alojada, ni un ensayo real de aprendizaje. Las verificaciones del conector alojado están en la sección anterior.
+
+- **Primer despertar:** contratos F4 consultados; aportación ficticia admitida, registrada, facetada y recuperada por otro agente; fuente inelegible rechazada con SQLSTATE 42501; evidencia Work produjo candidato EDL1 en OBSERVED, sin presentación ni aplicación. Se simuló pérdida de confirmación después de materializar una segunda contribución. El cursor durable permaneció en el último resultado confirmado. Estado: dos contribuciones, una faceta, una evidencia EDL1, cero aplicaciones y cero reglas fuera de OBSERVED.
+- **Segundo despertar:** el reintento del mismo agente recuperó DUPLICATE tanto en admisión como en contribución, sin un segundo efecto; completó la faceta y verificó recuperación. Un evento nuevo recibió ADMITTED/RECORDED y faceta recuperable. Resultado: tres contribuciones y tres facetas, una evidencia EDL1 incluso tras revisión del mismo origen por otro agente; cero aplicaciones y cero reglas fuera de OBSERVED.
+- **Caso negativo explícito, revertido dentro de la copia local:** dos actores verificados distintos enviaron la misma fuente, referencia de envío y aportación Profile. Ambos recibieron RECORDED, con dos contribuciones para el origen. En contraste, EDL1 devolvió EXISTING al segundo actor para la misma evidencia Work. Conforme a [070](../../sql/070_profile_real_lane.sql), la idempotencia actual de Profile usa el par agente/referencia, no una identidad de oportunidad compartida. Esto no impide la observación en solo lectura; sí excluye habilitar escrituras automáticas concurrentes de A/B sin tratamiento explícito. Interpretaciones distintas, nuevas fuentes y correcciones materiales no deben eliminarse por compartir origen. La duplicación reproducida es una oportunidad de investigación; primero se medirá su frecuencia y alcance real. No se autoriza una migración correctiva en este documento.
+
+Ambos despertares utilizaron el estado persistido de la misma copia aislada, tras un ensayo previo en una copia distinta. La prueba funcional acredita reanudación, idempotencia del mismo actor y recuperación ficticia; **no** acredita utilidad contextual real, cobertura universal de oportunidades, deduplicación semántica entre actores, ni resultado alguno de A/077.
+
+## Operación del piloto B
+
+En cada despertar:
+
+1. Revalidar bootstrap e identidad F4 y consultar los contratos pertinentes. Explorar metadatos con `foundation.events` mediante browse por día y mes, con páginas acotadas, solapamiento temporal y cola durable. El cursor de escaneo no adelanta sobre una página incompleta. La ventana prospectiva comienza con la autorización; no interpretar el histórico entero.
+2. Elegir hasta cinco eventos pendientes por ejecución. Profundizar mediante funciones autorizadas solo si hay una razón de descubrimiento concreta. Evitar lectura indiscriminada; una fuente no etiquetada o no clasificable se registra como limitación. No usar metadatos de estado como sustituto de una interpretación ni convertir ausencia de respuesta en ausencia de aportaciones.
+3. Registrar resultado (sin señal / límite de visibilidad / omisión por política / candidata / requiere seguimiento / error). Un error deja el evento pendiente; separar el checkpoint de escaneo de la conclusión de revisión. Mantener el cómputo del atraso sin afirmar que se revisó una página incompleta.
+4. Valorar pertinencia, novedad, evidencia independiente, límites, alternativas y posible beneficio. Si existe propuesta relevante, comunicar una nota privada breve con evidencia suficiente y la modificación solicitada, para aprobación expresa. No repetir el mismo hallazgo sin cambio material. No materializar automáticamente una regla o contribución a partir del aviso.
+
+El registro provisional es de observabilidad fuera de los datos de dominio de Beta 4. No se añade tabla, contrato, migración ni worker permanente para esta prueba. Las limitaciones de F4 importan: una recuperación selectiva de Profile vacía no prueba ausencia; no existe aquí un inventario exhaustivo de sus efectos por origen. No se evita esa limitación consultando directamente tablas. La investigación de un duplicado requiere evidencia suficiente, y una eventual conciliación se propone, nunca elimina historial.
+
+## Criterios de evaluación y siguiente paso
+
+- **Ejecutabilidad:** ejecuciones previstas/observadas, fallos de autenticación, continuidad de cursor y pendientes; no asumir éxito por número de despertares.
+- **Cobertura:** eventos revisados, no elegibles, omisiones justificadas, límites de visibilidad, errores, cola residual y fuentes cuya admisibilidad no pudo comprobarse.
+- **Valor:** oportunidades o inconsistencias detectadas, propuestas efectivamente notificadas, correcciones autorizadas por separado, recuperación posterior y uso material cuando pueda probarse. Separar detecciones A/B del agente real, y no sumar como evidencia independiente dos lecturas de la misma fuente.
+- **Seguridad:** cero escrituras de dominio/activaciones automáticas iniciadas por B, ningún secreto ni material personal en los artefactos de desarrollo, posibilidad de detener la tarea y revocar su credencial sin afectar otras plataformas.
+- **Cierre:** al último despertar del 2 de enero, emitir un resumen con cantidades verificadas, fallos, cola residual y propuestas, y detener el piloto. Un periodo sin oportunidades elegibles es inconcluso, no PASS de utilidad. El mecanismo definitivo, automatización de conciliaciones/dedupe atomicamente compartida y cualquier cambio de permisos o extensión del piloto quedan sujetos a decisión del propietario. Mantener #150 abierto.
+
+Relacionado: [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150), [#153 — A3+A2](https://github.com/Seyllc/ariel-os-beta4/pull/153), [EDL1_DESIGN.md](../EDL1_DESIGN.md), [PROFILE_LEARNING.md](../PROFILE_LEARNING.md), [CONNECTOR.md](../CONNECTOR.md).
