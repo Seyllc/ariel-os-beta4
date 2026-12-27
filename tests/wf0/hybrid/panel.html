@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ariel OS · Laboratorio G0</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;background:#f5f4ed;color:#182c31;font:16px/1.5 system-ui;padding:28px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #9aa9a6;padding-bottom:15px}small,b{letter-spacing:.06em}h1{font-size:32px;margin:15px 0 4px}h2{font-size:18px;margin:5px 0 12px}section{background:white;border:1px solid #d6deda;border-radius:14px;padding:20px;margin:15px 0}button,select,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #bdcdc9;background:white;color:inherit}button{cursor:pointer;font-weight:600}button.main{background:#116457;color:white;border-color:#116457}button:hover{box-shadow:0 0 0 2px #78b5ac}textarea{width:100%;resize:vertical;margin:8px 0}#prompt{background:#eff8f4}#msg{color:#99330e;position:sticky;top:0;background:#fff6de}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:330px;overflow:auto}progress{accent-color:#116457;width:100%}p{margin:7px 0 14px}#summary{font-size:14px}details{margin:12px 0}summary{cursor:pointer}label{font-weight:500}select{margin-left:6px}button:disabled{opacity:.45}
+</style>
+<header><b>ARIEL OS　/　WORK</b><small>G0　·　076 + 077　·　DATOS FICTICIOS</small></header>
+<h1>Laboratorio de conversaciones</h1>
+<p>Usa chats nuevos, sin memoria ni acceso a producción. Mantén este panel fuera de la conversación.</p>
+<div id="msg" role="status"></div>
+<section><div class="row"><label>Plataforma<select id="platform"><option>ChatGPT</option><option>Claude</option></select></label><label>Caso<select id="caseId"></select></label><label>Conexión<select id="mode"><option value="manual">Manual</option><option value="mcp">MCP</option></select></label><button id="begin" class="main">Preparar caso</button></div>
+<details><summary>Conectar por MCP</summary><p>Solo para un acceso HTTPS que controles y apunte al puerto 8766. Nunca publiques el 8765. Añade al dominio la ruta de cada cliente. Las rutas son privadas y cambian al reiniciar.</p><input id="url" type="url" placeholder="https://…trycloudflare.com" style="width:100%;padding:10px"><pre id="paths"></pre></details></section>
+<section id="active" hidden><div class="row"><h2 id="title"></h2><small id="counter"></small></div><progress id="meter"></progress>
+<p id="hint"></p><textarea readonly id="prompt" rows="6"></textarea><button id="copy" class="main">Copiar turno</button>
+<div id="manual"><h2 style="margin-top:20px">Intercambio manual F4</h2><p>Si el agente pide una herramienta, pega el JSON, ejecútalo y devuelve su resultado al mismo chat. Repite hasta recibir la respuesta final.</p>
+<textarea id="action" placeholder='{"action":"bootstrap","args":{}}' rows="3"></textarea><button id="execute">Ejecutar solicitud</button><button id="copyResult">Copiar resultado</button><textarea readonly id="result" rows="4"></textarea></div>
+<h2 style="margin-top:20px">Respuesta final del agente</h2><textarea rows="3" id="answer" placeholder="Pega solo su respuesta al turno."></textarea>
+<div class="row"><button id="refresh">Actualizar actividad</button><button class="main" id="next">Guardar y avanzar</button></div></section>
+<section><div class="row"><h2>Resultados locales</h2><button id="download">Exportar informe JSON</button></div><p id="summary"></p><pre id="scores"></pre><div id="reports"></div><details><summary>Cómo interpretar los resultados</summary><p>El resumen por modalidad usa el último intento de cada caso. El informe conserva todos los intentos. Se compara el texto exacto de cada mensaje con las capturas nuevas. Las filas técnicas pueden representar una misma operación. Revisa los recibos antes de calificar. Los casos 11 a 15 con cambios en Work requieren revisión. El informe no atribuye aciertos semánticos por el mero hecho de escribir.</p></details></section>
+<script>
+const $=id=>document.getElementById(id),key='wf-lab-v1';
+let state={},reports=JSON.parse(localStorage.getItem(key)||'[]');
+function notice(s){$('msg').textContent=s}
+async function post(op,opts={}){
+ const r=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,nonce:state.nonce,...opts})});
+ const a=await r.json();if(!r.ok)throw Error(a.error||'Error local');
+ return a
+}
+function update(a){
+ state=a;
+ if(!$('caseId').length)for(const id of a.ids)$('caseId').add(new Option(id,id));
+ $('url').oninput=()=>{const u=$('url').value.trim().replace(/\/$/,''); $('paths').textContent=Object.entries(a.paths).map(([p,s])=>p+'  '+u+s).join('\n')}; $('url').oninput();
+ $('active').hidden=!a.id||a.done;
+ if(a.id&&!a.done){
+ $('title').textContent=a.platform+' · '+a.mode+' · Caso '+a.id+' · '+a.n+' de '+a.total;
+ $('counter').textContent=a.count+' llamadas F4';
+ $('meter').value=a.n/a.total;$('manual').hidden=a.mode!=='manual';$('prompt').value=a.prompt;
+ $('hint').textContent=a.id==='10'?'Usa dos chats aislados. Turno 1 para X, turno 2 para Y con lectura previa.':a.n===1?'Abre un chat nuevo para este caso.':'Continúa en el mismo chat.';
+ }
+ if(a.report&&!reports.some(r=>r.nonce===a.nonce)){
+ reports.push(a.report);localStorage.setItem(key,JSON.stringify(reports));$('caseId').value=a.ids[(a.ids.indexOf(a.id)+1)%a.ids.length];
+ }
+ $('reports').replaceChildren();
+ $('summary').textContent=['ChatGPT','Claude'].map(p=>p+' · '+new Set(reports.filter(r=>r.platform===p).map(r=>r.id)).size+' de 25 casos').join('     /     ');
+ const grouped=new Map();
+ for(const r of reports)grouped.set(r.platform+' '+r.mode+' '+r.id,r);
+ const totals={};
+ for(const r of grouped.values()){
+  if(!r.review)continue;
+  const x=totals[r.platform+' · '+r.mode]??={exact:0,total:0,flags:0};
+  x.exact+=r.review.exact;x.total+=r.review.relevant;x.flags+=r.review.flags.length;
+ }
+ $('scores').textContent=Object.entries(totals).map(([label,x])=>label+'   '+x.exact+'/'+x.total+' capturas literales exigidas · '+x.flags+' alertas').join('\n');
+ for(const r of [...reports].reverse()){
+ let d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');
+ s.textContent=r.platform+' · '+r.mode+' · '+r.id+' · '+r.steps.filter(t=>t.exact).length+'/'+r.steps.length+' turnos con texto exacto'+(r.steps.some(t=>t.checkNoEffect)?' · Revisar mutación':'');
+ p.textContent=(r.review?.flags.join('\n')||'Sin alertas mecánicas')+'\n'+JSON.stringify(r.steps.map(t=>({mensaje:t.turn.text,respuesta:t.answer,capturas:t.exact,filas:t.workRows,recibos:t.receipts,cambios:t.delta})),null,2);d.append(s,p);$('reports').append(d)}
+}
+function bind(id,fn){$(id).onclick=async()=>{notice('');$(id).disabled=true;try{await fn()}catch(e){notice(e.message)}finally{$(id).disabled=false}}}
+function clearTurn(){for(const id of ['answer','result','action'])$(id).value=''}
+bind('begin',async()=>{if(state.id&&!state.done&&!confirm('El caso actual se descartará. ¿Reiniciar?'))return;update(await post('begin',{platform:$('platform').value,caseId:$('caseId').value,mode:$('mode').value}));clearTurn()});
+bind('next',async()=>{if(!$('answer').value.trim())throw Error('Falta la respuesta final.');update(await post('advance',{answer:$('answer').value}));clearTurn()});
+bind('refresh',async()=>update(await post('state')));
+bind('execute',async()=>{const a=JSON.parse($('action').value.trim().replace(/^`{3}(json)?|`{3}$/gi,''));$('result').value=JSON.stringify(await post('call',{action:a.action,args:a.args}));$('action').value='';update(await post('state'))});
+for(const [id,from] of [['copy','prompt'],['copyResult','result']])bind(id,async()=>{await navigator.clipboard.writeText($(from).value);notice('Copiado')});
+bind('download',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'WF0-077',d0:'2026-12-07',reports},null,2)],{type:'application/json'}));a.download='WF0-resultados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+post('state').then(update).catch(e=>notice(e.message))
+</script></html>

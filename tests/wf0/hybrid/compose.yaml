@@ -1,0 +1,43 @@
+name: wf0-hybrid-077
+services:
+  wfdb:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: wf_lab
+      POSTGRES_PASSWORD: ${WF_PASS:?Falta iniciar desde el lanzador}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d wf_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 35
+    networks: [private]
+  tunnel:
+    profiles: ["remote"]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://panel:8766"]
+    networks: [panel]
+  panel:
+    build:
+      context: ../../..
+      dockerfile: tests/wf0/hybrid/Dockerfile
+    environment:
+      WF_CONTAINER: "yes"
+      WF_PASS: ${WF_PASS:?Falta iniciar desde el lanzador}
+    depends_on:
+      wfdb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:8766:8766"
+    networks: [private, panel]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8765/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 35
+networks:
+  private:
+    internal: true
+  panel: {}

@@ -1,0 +1,16 @@
+{
+  "name": "hybrid",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "private": true
+}

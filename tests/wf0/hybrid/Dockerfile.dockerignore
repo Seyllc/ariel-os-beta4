@@ -1,0 +1,13 @@
+*
+!sql/
+sql/*
+!sql/0[0-7][0-9]_*.sql
+!tests/
+tests/*
+!tests/wf0/
+tests/wf0/*
+!tests/wf0/hybrid/
+tests/wf0/hybrid/*
+!tests/wf0/hybrid/*.cjs
+!tests/wf0/hybrid/*.json
+!tests/wf0/hybrid/panel.html

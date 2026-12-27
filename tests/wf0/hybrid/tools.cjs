@@ -1,0 +1,12 @@
+const none = { type: "object", properties: {}, additionalProperties: false };
+const TOOLS = [
+  { name: "bootstrap", description: "Start here, once per conversation. Returns the probe, the entry index (owner rules, domains and when to open each) and this connector's agent id. Stop once the question is answered.", inputSchema: none },
+  { name: "index", description: "Open one domain the conversation touches (Progressive Retrieval). Without domain: the entry index again.", inputSchema: { type: "object", properties: { domain: { type: "string", description: "foundation, identity, work, office, finance, health, personal, therapy or profile" } }, additionalProperties: false } },
+  { name: "rules", description: "Normal-level owner rules, for technical or operational work.", inputSchema: none },
+  { name: "contract", description: "Read an area's contract before writing there (e.g. work.jobs, foundation.events, identity). It names the functions you may call.", inputSchema: { type: "object", properties: { area: { type: "string" } }, required: ["area"], additionalProperties: false } },
+  { name: "browse", description: "List records of an area with filters (R3).", inputSchema: { type: "object", properties: { area: { type: "string" }, filters: { type: "object" }, cursor: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 } }, required: ["area"], additionalProperties: false } },
+  { name: "about", description: "Everything known about one entity (person, place, unit, equipment, job) by id.", inputSchema: { type: "object", properties: { entity_id: { type: "string" } }, required: ["entity_id"], additionalProperties: false } },
+  { name: "read", description: "Read rows of a view or table that a contract names (e.g. health.sleep_current). Read only. where = equality filters by column.", inputSchema: { type: "object", properties: { rel: { type: "string" }, where: { type: "object" }, limit: { type: "integer", minimum: 1, maximum: 200 } }, required: ["rel"], additionalProperties: false } },
+  { name: "call", description: "Run a function a contract names, with named arguments (with or without the p_ prefix): captures (foundation.capture_event_internal), interpretations, domain writes and reads. Never free SQL. Errors come back with sqlstate and hint; follow the hint.", inputSchema: { type: "object", properties: { fn: { type: "string", description: "schema.function, as written in the contract" }, args: { type: "object" } }, required: ["fn"], additionalProperties: false } },
+];
+module.exports=TOOLS;
