@@ -53,6 +53,8 @@ jobs:
             if [[ "$num" == "076" ]]; then args+=(-f tests/wf0/g0_postflight.sql); fi
             ((expected+=1))
           done
+          python3 tests/wf0/transport.py > wf0_transport.sql
+          args+=(-f wf0_transport.sql)
           docker run --rm --network host \
             -e PGPASSWORD=fictional_only \
             -v "$PWD:/workspace:ro" -w /workspace \
