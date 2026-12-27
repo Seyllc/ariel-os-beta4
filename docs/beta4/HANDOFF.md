@@ -131,7 +131,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 - **#138.** La restauración 076 pasó. La CI de B1 altera hash y prueba piloto ausente o nulo. Verificar por separado rechazo de referencia y fecha alteradas, carril incorrecto, vínculos y ascendencia inválidos. Usar datos ficticios, aislar cada cambio y comprobar el motivo del rechazo.
 
-- **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
+- **Work G0, #144, 27 dic.** Ver [protocolo](../../tests/wf0/README.md). En PG17 aislado se probaron 55 entradas forzadas, 55 reintentos y el rechazo de una corrección obsoleta entre dos identidades F4. Falta ejecutar la matriz con agentes ciegos, sus fixtures completos y calificación semántica por plataforma. No hay puntuación de modelos ni auditoría nueva de datos reales.
 - **Office 074–075:** falta evidencia de aceptación con casos reales. Verificar MIME guardado y correspondencia con el documento antes de declarar completo un borrador.
 - **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. A instalado. Pendientes la traza de una captura real, la recuperación y el uso posterior. B se verifica por separado. EDL1 limitado a agrupación de confirmaciones de tiempo de Work.
 

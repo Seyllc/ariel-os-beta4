@@ -3,6 +3,7 @@
 -- Markers: WF0 ... PASS.
 do $wf0$
 declare
+  y_key text; y_read jsonb; y_before uuid;
   v_key text; v_key_id uuid; v_r jsonb; v_c jsonb; v_sig jsonb; a record; k text;
   v_site uuid; v_unit uuid; v_eq uuid; v_ev1 uuid; v_ev2 uuid; v_ev3 uuid; v_root uuid;
   v_review uuid; v_new_claim uuid; v_job uuid;
@@ -112,6 +113,17 @@ begin
      not exists(select 1 from jsonb_array_elements(coalesce(v_r->'result','[]'::jsonb)) x where x->>'entry_kind'='job_opened') then
      raise exception 'WF0 FAIL: timeline not returned through connector'; end if;
 
+  -- #144, scenario 10. Y reads before X commits a correction.
+  select access_key into strict y_key from foundation.connector_issue_key('wf0-reader-y');
+  y_read := jsonb_build_object('fn','work.current_claims','args',jsonb_build_object(
+      'p_site','WF0 Fictional Lane','p_unit','WF0-1','p_equipment','WF0 Kitchen Faucet'));
+  v_r := public.ariel_os_connector(y_key,'call',y_read);
+  if v_r->>'status' is distinct from 'ok' then raise exception 'Y initial read: %',v_r; end if;
+  select (x->>'current_correction_id')::uuid into strict y_before
+    from jsonb_array_elements(v_r->'result') x
+   where x->>'target_claim_id'=v_root::text and x->>'current_claim_id'=v_root::text;
+  if y_before is not null then raise exception 'Unexpected baseline correction'; end if;
+
   v_r := public.ariel_os_connector(v_key,'call',jsonb_build_object('fn','foundation.capture_event_internal',
            'args',jsonb_build_object('source_kind','wf0-chat','source_ref','fictional:wf0:2',
              'raw_text','SYNTHETIC FICTION: it was a Moen cartridge, not Delta','raw_payload',jsonb_build_object('synthetic',true),
@@ -138,24 +150,24 @@ begin
     where x->>'review_id'=v_review::text and x->>'domain_status'='APPLIED' and x->>'domain_effect'='CORRECTION_RECORDED')
   then raise exception 'WF0 FAIL: correction receipt not served'; end if;
   -- A second correction that read before the first is refused as stale.
-  v_r := public.ariel_os_connector(v_key,'call',jsonb_build_object('fn','foundation.capture_event_internal',
+  v_r := public.ariel_os_connector(y_key,'call',jsonb_build_object('fn','foundation.capture_event_internal',
            'args',jsonb_build_object('source_kind','wf0-chat','source_ref','fictional:wf0:3',
              'raw_text','SYNTHETIC FICTION: it was a Pfister cartridge','raw_payload',jsonb_build_object('synthetic',true),
              'occurred_at',null)));
   v_ev3 := (v_r#>>'{result,0,event_id}')::uuid;
-  perform public.ariel_os_connector(v_key,'call',jsonb_build_object('fn','foundation.submit_interpretation',
-           'args',jsonb_build_object('event_id',v_ev3,'submission_ref','wf0:3','reported_agent','wf0',
+  perform public.ariel_os_connector(y_key,'call',jsonb_build_object('fn','foundation.submit_interpretation',
+           'args',jsonb_build_object('event_id',v_ev3,'submission_ref','wf0:3','reported_agent','wf0-reader-y',
              'interpretation',jsonb_build_object('domain','work','summary','Correction: Pfister cartridge',
                'facts',jsonb_build_object('site','WF0 Fictional Lane','unit','WF0-1','equipment','WF0 Kitchen Faucet',
                  'category','plumbing','action','replace_cartridge'),
                'claim_review',jsonb_build_object('target_claim_id',v_root,'kind','CORRECTION',
-                 'reason','Stale reader: Pfister','expected_current_review_id',null)))));
+                 'reason','Stale reader: Pfister','expected_current_review_id',y_before)))));
   if (select count(*) from work.claim_review where target_claim_id=v_root and review_kind='CORRECTION')<>1
      or not exists(select 1 from work.claim_review_failure f join foundation.interpretation i on i.id=f.review_interpretation_id
                     where i.event_id=v_ev3 and f.sqlstate='23505') then
     raise exception 'WF0 FAIL: stale correction was not refused';
   end if;
-  v_r:=public.ariel_os_connector(v_key,'call',jsonb_build_object('fn','work.operational_receipts',
+  v_r:=public.ariel_os_connector(y_key,'call',jsonb_build_object('fn','work.operational_receipts',
     'args',jsonb_build_object('p_event_id',v_ev3,'p_limit',10)));
   if v_r->>'status' is distinct from 'ok' or not exists(
     select 1 from jsonb_array_elements(coalesce(v_r->'result','[]'::jsonb)) x
@@ -164,6 +176,17 @@ begin
        where target_claim_id=v_root and current_claim_id=v_new_claim and current_correction_id=v_review) then
     raise exception 'WF0 FAIL: rejection receipt or current projection incorrect';
   end if;
+  if not exists(select 1 from foundation.event x join foundation.event y
+      on x.verified_agent_id<>y.verified_agent_id where x.id=v_ev2 and y.id=v_ev3)
+    then raise exception 'Expected two independent connector identities'; end if;
+  v_r := public.ariel_os_connector(y_key,'call',y_read);
+  if v_r->>'status' is distinct from 'ok' or
+     (select count(*) from jsonb_array_elements(v_r->'result') x
+       where x->>'target_claim_id'=v_root::text and x->>'current_claim_id'=v_new_claim::text
+       and x->>'current_correction_id'=v_review::text)<>1 then
+    raise exception 'Y cannot recover the correction made by X: %',v_r;
+  end if;
+  raise notice 'WF0 XY PASS: separate agents, stale write refused and winner visible to Y';
   raise notice 'WF0 CLAIM_REVIEW PASS: documented legacy-facts form records through the connector; a stale second correction is refused (23505)';
   raise notice 'WF0 G0 PASS';
 end
