@@ -21,6 +21,12 @@
 
 Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints corresponden a cada corte. Para retomar, usar las secciones 2 y 3.
 
+### #138 · pruebas negativas B1, 26 de diciembre
+
+- PG17 local aislado con 001–077, datos ficticios y el cargador canónico. Control válido de 114 tablas y 247 filas con conteos y MD5 coincidentes. Las 15 variantes alteradas se rechazaron antes de comparar los hashes de tabla.
+- En ambos carriles se alteraron por separado hash, referencia, fecha, origen, FK de evidencia y ascendencia. En W6 se añadieron piloto ausente, nulo y mezclado con marca sintética. El ciclo de ascendencia conserva una FK válida. Se exige el error de procedencia o el nombre de la FK según el caso.
+- Esta prueba de laboratorio complementa la restauración de 073 en #148. Para cerrar #138 comprobar CI y fusión de estas pruebas. Sin cambios al cargador, migraciones o producción.
+
 ### B1-R — restauración de Profile real, rama `claude/b1-profile-real-restore`, 2026-12-17 18:00 CST, Claude
 
 - 🟢 del propietario (17:39 CST, chat de Claude) para reparar B1. Es un tramo aparte de Work: no hay migraciones, solo la herramienta, las pruebas y CI.
