@@ -210,18 +210,21 @@ jobs:
           tools/backup/restore_check.sh test-artifacts/fixture-backup.json ariel_restore_check 2>&1 | tee test-artifacts/backup-restore.log
           grep -F "B1 RESTORE PASS" test-artifacts/backup-restore.log
           psql -X -v ON_ERROR_STOP=1 -d ariel_restore_check -f tests/profile/restored_delivery.sql
-          # Negative check: a corrupted real-lane evidence row must be refused.
-          python3 tests/b1/tamper_profile_evidence.py test-artifacts/fixture-backup.json test-artifacts/fixture-backup-tampered.json
-          if tools/backup/restore_check.sh test-artifacts/fixture-backup-tampered.json ariel_restore_tampered > test-artifacts/backup-restore-tampered.log 2>&1; then
-            echo "B1 FAIL: a tampered real-lane Profile evidence row was restored"; exit 1
-          fi
-          grep -F "invalid Profile provenance or ancestry" test-artifacts/backup-restore-tampered.log
-          for mode in missing-pilot null-pilot; do
-            python3 tests/b1/tamper_profile_evidence.py test-artifacts/fixture-backup.json "test-artifacts/fixture-backup-${mode}.json" "$mode"
-            if tools/backup/restore_check.sh "test-artifacts/fixture-backup-${mode}.json" ariel_restore_missing_pilot > "test-artifacts/backup-restore-${mode}.log" 2>&1; then
-              echo "B1 FAIL: a source with invalid pilot was restored"; exit 1
+          # One fresh fixture per fault. A generic restore or checksum failure is not a pass.
+          for mode in hash reference date wrong-lane missing-pilot null-pilot mixed fk ancestry \
+                      synthetic-hash synthetic-reference synthetic-date synthetic-wrong-lane synthetic-fk synthetic-ancestry; do
+            bad="test-artifacts/fixture-backup-${mode}.json"
+            log="test-artifacts/backup-restore-${mode}.log"
+            python3 tests/b1/tamper_profile_evidence.py test-artifacts/fixture-backup.json "$bad" "$mode"
+            expected='B1 RESTORE FAIL: invalid Profile provenance or ancestry'
+            case "$mode" in
+              fk|synthetic-fk) expected='B1 RESTORE FAIL: invalid Profile FK evidence_fixture_event_id_owner_id_lane_fkey' ;;
+            esac
+            if tools/backup/restore_check.sh "$bad" ariel_restore_tampered > "$log" 2>&1; then
+              echo "B1 FAIL: accepted $mode"; exit 1
             fi
-            grep -F "invalid Profile provenance or ancestry" "test-artifacts/backup-restore-${mode}.log"
+            grep -F "$expected" "$log"
+            echo "B1 NEGATIVE PASS: $mode"
           done
           echo "B1 FAIL-CLOSED PASS: missing/null pilot refused"
           echo "B1 REAL LANE PASS: real-lane Profile evidence restores; a tampered row is refused"

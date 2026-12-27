@@ -27,6 +27,13 @@ begin
    'sources',jsonb_build_array(jsonb_build_object('event_id',e_id,'role','SUPPORT')),'dependencies','[]'::jsonb));
  assert r#>>'{result,status}'='RECORDED', 'B1R contribute '||r::text;
  assert exists(select from profile.evidence where lane='pilot:W6'), 'B1R real-lane evidence';
+ -- A valid parent edge lets the negative test change only parent_id.
+ r:=pg_temp.b1r_call(k,'profile.contribute',jsonb_build_object(
+   'submission_ref','b1r-2','claim_id',r#>>'{result,claim_id}','topic_key',null,
+   'item',jsonb_build_object('kind','OBSERVATION','relation','REFINE','aspect','CONDUCT',
+      'statement','Fictional refinement','parent_id',r#>>'{result,contribution_id}'),
+   'sources',jsonb_build_array(jsonb_build_object('event_id',e_id,'role','SUPPORT')),'dependencies','[]'::jsonb));
+ assert r#>>'{result,status}' is not distinct from 'RECORDED', 'B1R refinement '||r::text;
  raise notice 'B1R FIXTURE PASS: a fictional pilot:W6 Profile contribution kept for the round trip';
 end $$;
 commit;
