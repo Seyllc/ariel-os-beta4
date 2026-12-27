@@ -1,14 +1,15 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Estado al 26 de diciembre de 2026 (CST) · main 206b49a · alojado hasta 076.** El [relevo anterior](https://github.com/Seyllc/ariel-os-beta4/blob/206b49a/docs/beta4/HANDOFF.md) se redactó antes del despliegue. El cierre quedó en [#144, turno 26](https://github.com/Seyllc/ariel-os-beta4/issues/144#issuecomment-7826317826). No reaplicar 074–076.
+**26 de diciembre de 2026 CST · main 4dc4148 · alojado hasta 077.** No reaplicar 074–077.
 
 ## 1. Qué quedó hecho y verificado
 
-### #150 · A3 + A2 · rama de desarrollo, 26 de diciembre
+### #150 · A3 + A2 · piloto desplegado, 26 de diciembre
 
-- 077 propuesta, sin aplicar en alojado. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
+- 077 aplicada como canonical_077_learning_activation desde main 4dc4148. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
 - PG17 local desechable: cadena 001–077, pruebas de recepción, reintentos, conflicto, cierre, confirmación y caducidad. Datos ficticios. El agente debe evaluar la oportunidad tras procesar el evento. El aviso no ejecuta aprendizaje ni acredita consumo. Sin tarea B.
-- Pendiente: CI, revisión, autorización, B1 y PAR-01 antes de desplegar. Luego verificar una traza por ruta y comprobar el uso en otro turno. Mantener abierto #150.
+- [CI aprobada](https://github.com/Seyllc/ariel-os-beta4/actions/runs/52042267188). B1 sobre 076 restaurado en PG17 aislado con 206b49a, conteos y hashes coincidentes. PAR-01 antes y después contra PG17 limpio: F_code, C, V, T, K, I y CONTRACTS coinciden. Solo difiere F con comentarios.
+- Lectura alojada por conector: foundation.learning_activation v5d044c9d, active=true, vencimiento 2027-01-03T02:31:54.377821Z (2 de enero, 20:31:54 CST). Sin prueba de consumo real todavía. Mantener abierto #150.
 
 ### Despliegue 074–076 y restauración
 
@@ -114,11 +115,19 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 - [VERIFIED — ALOJADO, evidencia 2026-12-09–11] B1 061: respaldo propio, instantánea con conteo/hash por tabla, restauración comprobada; respaldos antes/después de 065–069, 070 y 071. Usar el checkout que corresponda a `backup.migrations`: 064 → `81a8b77`; 069 → `5ff1d29`; 070 → revisión compatible con 070; 071 → revisión compatible con la cadena 001–071 (incluida #134). No modificar el JSON para ocultar una discrepancia ni restaurar sobre producción. [BACKUP](BACKUP.md) y [evidencia inicial](evidence/2026-12-09-b1-backup-hosted.md).
 - Foundation/Identity, Work funcional, Office v1, Finance, Therapy T1, Health H1/H2 y Personal P1 están implementados en las etapas previas; X1/X2 y pruebas de separación contextual. Evidencia histórica y pendientes detallados en el [HANDOFF anterior](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#1-qué-quedó-hecho-y-verificado). No se declara estable o completo un dominio solo por estar desplegado.
 
+### Auditoría del 26 de diciembre
+
+- #124 y #127 cerrados mediante la evidencia de #126 y #128. El alcance real de #129 sigue separado. Se cerraron sin fusión #116 (evidencia de 062–064 ya integrada), #143 y #146 (integración por #149). Conservar #144 para evaluación funcional.
+- Se recuperó [la evidencia B1 de #148](evidence/2026-12-17-b1-hosted-restore.md) y se conciliaron compras y Android de #123 en [ROADMAP](ROADMAP.md). Verificar esos documentos en main antes de retirar los PR originales. No fusionar sus versiones antiguas del relevo.
+- #107, #141, #145 y #151 contienen propuestas o pruebas todavía útiles. #139 y #140 corresponden al piloto de coordinación. No fusionar el canal experimental.
+
 ## 2. Qué quedó a medias
+
+- **#138.** La restauración 076 pasó. La CI de B1 altera hash y prueba piloto ausente o nulo. Verificar por separado rechazo de referencia y fecha alteradas, carril incorrecto, vínculos y ascendencia inválidos. Usar datos ficticios, aislar cada cambio y comprobar el motivo del rechazo.
 
 - **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
 - **Office 074–075:** falta evidencia de aceptación con casos reales. Verificar MIME guardado y correspondencia con el documento antes de declarar completo un borrador.
-- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. Falta demostrar activación, recuperación y uso posterior. A (en turno) y B (observación diferida) sin ejecución automática acreditada. EDL1 sigue limitado al agrupamiento de confirmaciones de tiempo de Work.
+- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. A instalado. Pendientes la traza de una captura real, la recuperación y el uso posterior. B se verifica por separado. EDL1 limitado a agrupación de confirmaciones de tiempo de Work.
 
 - **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
 
@@ -137,7 +146,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 ## 3. Siguiente paso exacto
 
 1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
-2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
+2. En #129 contrastar los recibos existentes de admisión y aportación con las condiciones del piloto. Comprobar recuperación, autorización y uso posterior sin repetir enrolamiento ni publicar contenido privado.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
 4. Cuando el dueño decida prioridad, abordar el bloque de recuperación transversal, lista de compras, portabilidad/Development, backup, T2/P2 o migración histórica conforme a sus gates. No convertir el orden de esta lista en una decisión de prioridad.
 
