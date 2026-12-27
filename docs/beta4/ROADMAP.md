@@ -1,6 +1,20 @@
 # ROADMAP — Ariel OS Beta 4
 
-**Actualizado 2026-11-28. Un bloque cada vez, un criterio de aceptación.**
+**Corte del 26 de diciembre de 2026, CST.** Git y Supabase hasta 077. Ver [HANDOFF](HANDOFF.md) para despliegue, vigencia y pruebas. Las secciones posteriores al corte histórico conservan sus fechas originales.
+
+## Seguimiento vigente
+
+- Profile. #124 y #127 cerrados por #126 y #128 en su alcance de implementación y laboratorio. En #129 verificar admisión, autorización y recuperación en fuentes reales. En #150 trazar una oportunidad desde el recibo hasta su uso o descarte en otro turno, sin confundir aviso con aprendizaje. A vence el 2 de enero a las 20:31 CST. B requiere verificación independiente.
+- Work. #144 sigue abierto tras G0. Evaluar fidelidad con el banco de #145 y separar medición de cambios operativos. La integración de 075 y 076 por #149 permitió cerrar #143 y #146.
+- Respaldo. [Restauración 073](evidence/2026-12-17-b1-hosted-restore.md) y restauración 076 correctas. En #138 falta acreditar las pruebas negativas específicas que se detallan en HANDOFF.
+- Coordinación. #139 contiene la respuesta del piloto. #140 es el canal experimental que debe permanecer fuera de main. #141 propone un flujo de revisión distinto, pendiente de decisión.
+- Android. El trabajo previo de #123 continúa en [SupaBridge #151](https://github.com/Seyllc/ariel-os-beta4/pull/151). Antes de implementar, revisar identidad del dispositivo, firma, permisos y prueba de ingesta. PORT-01 sigue en #107 como propuesta de instancias independientes. Conciliar su diseño de Profile con 065–070.
+
+## Compras de materiales
+
+Prioridad alta registrada en #123 el 10 de diciembre. Falta aprobar el diseño. Conservar una lista general y permitir asociar material a un trabajo. Capturar faltantes mencionados al conversar, recuperar la lista al anunciar una visita a la tienda, agrupar por pasillo o tipo y dar una versión breve para escuchar. Respetar los límites entre dominios.
+
+## Corte histórico del 28 de noviembre
 
 **Estado (2026-11-28):** 43 migraciones en `main` y en alojado, esquema vivo idéntico ([auditoría](evidence/2026-11-28-sync-audit.md)). Datos reales bajo el piloto W6 en work, identity, office, finance y therapy. Work funcional, Office v1 cerrado, Finance en uso, Therapy T1 cerrado. W9 (calendario sigue a las visitas DONE), FN2 (cheques sin número) y W10 (visitas tentativas como eventos de todo el día) el 2026-11-28. Siguiente: T2.
 
