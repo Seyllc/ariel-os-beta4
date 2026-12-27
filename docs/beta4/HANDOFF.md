@@ -1,12 +1,19 @@
 # HANDOFF — Ariel OS Beta 4
 
-**Checkpoint documental 2026-12-14 (CST), ChatGPT:** incidente de borradores Office corregido y verificado en Gmail; causa raíz no confirmada. Sin modificaciones de esquema, renderers ni datos de facturas; ver [evidencia](evidence/2026-12-14-office-draft-details-incident.md). El checkpoint anterior se conserva a continuación.
-
-**Actualizado 2026-12-13 01:45 CST por Claude en la rama `claude/rv1-rule-validity` (PR #137).** La última migración canónica en Git es **073**, aplicada en alojado como `canonical_073_owner_rule_validity_fixes` con autorización del propietario, B1 previo y PAR-01 coincidente antes/después ([evidencia](evidence/2026-12-13-rv1-1-073-hosted.md)). **B1:** `load_rows.sql` rechaza la evidencia real de Profile del carril W6; corregir antes del próximo respaldo. Base anterior: conciliación de ChatGPT sobre `main` `cb3dda6` (#135) con 071. Profile tiene carril real W6, dueño enrolado y políticas iniciales registradas; su primera admisión y aportación real con recibo verificable sigue siendo el último gate funcional sin evidencia de cierre en Git. EDL1.5 está en piloto natural.
-
-Este documento distingue el estado vigente de los checkpoints históricos. **No se borró su trazabilidad**: [HANDOFF íntegro inmediatamente anterior a esta conciliación](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md), [HISTORY](HISTORY.md), [DECISIONS](DECISIONS.md), [ROADMAP](ROADMAP.md) y evidencias enlazadas. Los recuentos operativos históricos no describen necesariamente la situación de hoy. Git es autoridad de diseño/código; el conector de Beta 4 es autoridad de contexto vivo.
+**Estado al 26 de diciembre de 2026 (CST) · main 206b49a · alojado hasta 076.** El [relevo anterior](https://github.com/Seyllc/ariel-os-beta4/blob/206b49a/docs/beta4/HANDOFF.md) se redactó antes del despliegue. El cierre quedó en [#144, turno 26](https://github.com/Seyllc/ariel-os-beta4/issues/144#issuecomment-7826317826). No reaplicar 074–076.
 
 ## 1. Qué quedó hecho y verificado
+
+### Despliegue 074–076 y restauración
+
+- [#149](https://github.com/Seyllc/ariel-os-beta4/pull/149) integrado. Supabase registró 074 (20261218005648, integridad del correo), 075 (20261218005652, excepción de facturación) y 076 (20261218005654, contratos Work G0 y firmas del conector).
+- Según el turno 26, PAR-01 coincidió con [PG16 limpio](https://github.com/Seyllc/ariel-os-beta4/actions/runs/50194898246) en F_code, C, V, T, K, I y CONTRACTS de 073 a 076. F difirió por comentarios. Se contrastó el rollback sin ejecutarlo. Lectura posterior correcta de work.facts, work.jobs, work.hours, foundation.events y office.invoices.
+- B1-R integrado. Para el despliegue se usó el respaldo restaurado sobre 073 del turno 24. No se repitió esa restauración con el control de pilot actualizado.
+- El 26 de diciembre se cotejaron los contratos visibles por conector con el cierre publicado. Sin nueva auditoría PAR-01, restauración ni cambios en producción.
+
+### Antecedentes históricos hasta el despliegue
+
+Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints corresponden a cada corte. Para retomar, usar las secciones 2 y 3.
 
 ### B1-R — restauración de Profile real, rama `claude/b1-profile-real-restore`, 2026-12-17 18:00 CST, Claude
 
@@ -103,21 +110,17 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 2. Qué quedó a medias
 
-- **WF0-G0:** CI verde. Para aplicar en alojado hace falta una autorización aparte, B1 alojado con RESTORE PASS (la herramienta de restauración de Profile ya pasa en local con datos sintéticos; con datos reales sigue pendiente según este HANDOFF), PAR-01 antes y después, y regenerar la reversión con las filas alojadas si difieren. La renumeración depende del orden de #142 y #143.
-
-- 075: CI y revisión pendientes; este PR se apila sobre el de 074 para mantener continuidad de migraciones e impedir conflictos en HANDOFF/CI. No fusionar o desplegar por separado fuera de orden. No se modificó una factura real.
-
-- 074: esperar evidencia de CI (SQL, paridad, regresiones); ningún cambio en alojado. El agente Gmail debe consumir el contrato 074 y ejecutar lectura posterior; no existe bloqueo del envío manual.
+- **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
+- **Office 074–075:** falta evidencia de aceptación con casos reales. Verificar MIME guardado y correspondencia con el documento antes de declarar completo un borrador.
+- **Profile y EDL1:** [#150](https://github.com/Seyllc/ariel-os-beta4/issues/150) abierto. Falta demostrar activación, recuperación y uso posterior. A (en turno) y B (observación diferida) sin ejecución automática acreditada. EDL1 sigue limitado al agrupamiento de confirmaciones de tiempo de Work.
 
 - **Office / completitud de correo:** reparación operativa de dos borradores PASS; falta verificar la ruta original y diseñar/pruebas de regresión para igualdad semántica de payload, PDF, HTML y texto, más verificación del borrador guardado. La alternativa de texto del renderer requiere revisión, por separado de la omisión HTML. No se autorizó una nueva migración ni un cambio de contrato en esta tarea documental.
 
-- **B1 / Profile real:** `tools/backup/load_rows.sql` exige que toda evidencia de Profile venga de un evento `profile_fixture` sintético; desde la primera aportación real W6 (2026-12-11 23:28 CST) la restauración falla con «invalid Profile provenance or ancestry» aunque los datos estén bien. Con la condición limitada a eventos sin `pilot`, RESTORE PASS (114 tablas, 8345 filas). Corregir la herramienta y su prueba en una tarea aparte antes de declarar bueno otro respaldo. Fase 2 del contrato RV1 (estado en dominios/capacidades) no aprobada.
 - **RV1.1 / presupuesto de R1 — DECIDIDO (RV1-02):** el propietario eligió mantener 3 reglas / 600 caracteres de temporales en R1 (2026-12-13 01:41 CST). Peor caso medido: header 704, temporales 705, total 4076; la prueba RV1.1 fija el total en 4100.
 
-- **Profile:** falta evidencia publicada del gate de admisión de una fuente real W6 y primera aportación real aprobada por el propietario, así como validación de recuperación C0/C1/C2, consumo con procedencia y recibos en sesiones reales. Verificar si ya ocurrió por contratos, no repetir ni volver a registrar políticas por rutina. PRF-05/importación histórica sigue sin autorización ni diseño concluido. No confundir datos de prueba con piloto real.
 - **EDL1.5:** seguimiento natural, sin cierre longitudinal verificado. Revisión multiagente, utilidad posterior literal, casos independientes y ventana autorizada de 30 días; no forzar descubrimientos, atribuir utilidad al silencio ni asumir que una aplicación operativa demuestra aprendizaje. El PR #116 sigue abierto al momento de esta revisión; su evidencia quedó recuperada, no se fusionó esa rama antigua.
 - **Recuperación general y precisión contextual:** prioridad alta después de Profile conforme al [ROADMAP](ROADMAP.md#recuperación-general-y-precisión-contextual--prioridad-alta-después-de-profile-2026-12-10-cst). Investigar identidad/relaciones, Progressive Retrieval, procedencia temporal y recuperación de correcciones EDL1 por separado. Causas técnicas y reproducción no verificadas; no duplicar hechos en Profile.
-- **B1:** decidir frecuencia y automatización con el propietario. Último respaldo comprobado documentalmente: posterior a 071 del 2026-12-11; no se afirma que sea el último respaldo existente. Mantener política de revisión compatible.
+- **B1:** decidir frecuencia y automatización. Exigir respaldo fresco y restauración comprobada antes de otra migración.
 - **Work:** validación real W12 con Claude/ChatGPT pendiente de evidencia independiente; W11 (duplicación de pendientes y retención por identidad) y captura de materiales necesitan reproducirse en versión actual. Lista de compras: [PR #123](https://github.com/Seyllc/ariel-os-beta4/pull/123) pendiente de integración; no fusionado ni implementado. Reconsultar bandejas, visitas, horas y facturas pertinentes por contratos; los conteos del 2026-12-09 y previos son históricos, no una lista actual de trabajos.
 - **Therapy T2, Personal P2 y Health:** T2 (intervenciones y aplicaciones con momento de conciencia) requiere elección del propietario de definiciones históricas y revisión de diseño antes de SQL; P2 (rutinas, proyectos propios, ayudas) pendiente; defectos reportados de resumen de sueño (fragmentos/tiempo en cama frente a tiempo dormido) requieren diseño/pruebas. La captura terapéutica no se resuelve sin el propietario cuando corresponde; conservar privacidad.
 - **Continuidad de F4 / ingesta:** medir errores, capturas que no terminan usadas y eventos que esperan interpretación/identidad; no tratar recuentos de otro día como actuales. Reutilizar entradas pendientes, no duplicar ni cerrar sin evidencia.
@@ -127,16 +130,9 @@ Este documento distingue el estado vigente de los checkpoints históricos. **No 
 
 ## 3. Siguiente paso exacto
 
-- Una vez revisado e integrado 074, retarget del PR 075 a main, revisar checks y pedir autorización de integración/despliegue. B1 y PAR-01 antes/después; prueba de aceptación real solo con autorización y canal F4.
-
-- Revisar PR de 074, confirmar CI verde y autorización antes de merge/despliegue; respetar B1 y PAR-01. El segundo tramo (cantidad facturable como excepción expresa) es independiente.
-
-0. **B1:** reparación básica fusionada (#147), restauración real reportada en #148; nueva prueba fail-closed en integración. Exigir respaldo nuevo y restauración comprobada antes de migrar.
-1. **Esperar la nueva instrucción del propietario para el diseño/tramo que desea iniciar.** No abrir ningún gate, rama de implementación, despliegue ni operación en producción por esta conciliación. Trabajar desde main actualizado, leer CORE, DECISIONS, FUNCTIONAL_REQUIREMENTS y el documento específico afectado; una tarea por rama.
+1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
 2. Al retomar **Profile**, comprobar con contrato y recibo si hubo ya admisión real W6 y aportación aprobada; si no, elegir con el propietario una fuente pertinente, realizar el gate y verificar recuperación/procedencia/consumo conforme a los permisos, sin falsificar fuentes ni repetir enrolamiento. Registrar solo evidencia técnica publicable y respaldo compatible si corresponde. Si se comprueba el uso real, documentar el resultado antes de declarar el cierre.
 3. En paralelo al uso cotidiano, **EDL1.5** observar fricción genuina y recuperar evidencia a favor/en contra; seguir los contratos de descubrimiento, autorización, entrega y revisión. No abrir adaptadores nuevos ni graduar sin criterios cumplidos. Revisar señales bajo demanda, sin rellenar métricas con casos sintéticos.
 4. Cuando el dueño decida prioridad, abordar el bloque de recuperación transversal, lista de compras, portabilidad/Development, backup, T2/P2 o migración histórica conforme a sus gates. No convertir el orden de esta lista en una decisión de prioridad.
 
 5. Cuando el propietario autorice la prevención de Office, reproducir con fixtures sintéticos la omisión de detalle, verificar la ruta de generación y comparar el HTML/texto canónico con el payload; proponer cambio de renderer y comprobación post-guardado con pruebas. No reemitir ni enviar los borradores corregidos sin instrucción.
-
-**Alcance de la conciliación:** solo documentación y preservación de evidencia histórica. Se verificaron Git (PR, commits, SQL listado y checks de #134) y acceso por bootstrap/índice en el conector; no se ejecutaron pruebas SQL nuevas, auditorías PAR-01, restauraciones ni mutaciones alojadas. Conservamos las fuentes históricas y no atribuimos a la sesión actual comprobaciones realizadas por otros agentes.
