@@ -149,6 +149,11 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 - **Migración de Beta 3:** [#135](https://github.com/Seyllc/ariel-os-beta4/pull/135) integrado; pendiente explícito de ROADMAP, prioridad reservada al propietario. Pipeline completo → casos needs_interpretation uno y luego varios → migración real solo cuando corresponda; inventario, mapping, procedencia y ensayo sobre copia restaurada. Therapy y Profile conservan sus condiciones de autorización. Beta 3 inalterada, solo lectura.
 - **Otros pendientes/risgos históricos:** criterios de estabilidad de Work no adoptados, semántica de estados de factura vs pago, riesgos de gateway y tipos regprocedure, cobertura indirecta y otros puntos registrados en el [checkpoint histórico](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#2-qué-quedó-a-medias). Revalidarlos cuando sean pertinentes, no abrir otro tramo automáticamente.
 
+### #144 · Laboratorio híbrido, 27 de diciembre
+
+- Rama de pruebas basada en #157. [Instrucciones](../../tests/wf0/hybrid/LEEME.md). PG17 desechable 001–077, dos perfiles, 25 variantes por perfil, 110 avances sin modelos. Verificados reinicio, panel Chromium local, captura manual y negociación/listado/llamada MCP local. El aislamiento se hace por transacciones revertidas.
+- Sin ejecutar en Docker Desktop de Windows ni a través de un túnel real. Pendiente medir sesiones ciegas independientes y cotejar resultados semánticos con el banco congelado. No hay puntuación de ChatGPT o Claude. No habilitar acceso a producción.
+
 ## 3. Siguiente paso exacto
 
 1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
