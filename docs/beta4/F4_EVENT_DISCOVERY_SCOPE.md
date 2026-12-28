@@ -1,0 +1,38 @@
+# #150 — F4: alcance de fuente y descubrimiento en el índice de eventos
+
+**Estado:** propuesta de diseño, 28 dic. 2026 CST. No implementación ni despliegue. El propietario autorizó preparar la corrección F4; la ampliación del índice como parte del mismo PR queda sujeta a su aprobación.
+
+## Evidencia y problema
+
+En el séptimo despertar de B, el recorrido R3 terminó con 75 eventos en cola. Se clasificaron cuatro fuera del alcance; la quinta inspección quedó bloqueada por riesgo de recuperar material excluido. Resultado acumulado: 19 descartes de alcance, 71 pendientes, ninguna propuesta de aprendizaje materializada. Son métricas de B, no un inventario global de datos ni prueba de ausencia de aprendizaje. B conserva la exploración de metadatos; no consulta fuentes con alcance desconocido.
+
+La implementación de `foundation.event_brief` (021/022) y la configuración `foundation.browse_source` para `foundation.events` exponen referencias, fecha, estado técnico y revisión, pero no una clasificación de dominio. La función `foundation.event_source` (020) devuelve texto y payload originales; pedirla para averiguar el dominio invierte R3/R4. El conector F4 autentica al agente y limita invocables por contrato, pero eso por sí solo no expresa el alcance específico de B. 077 añade un aviso de revisión al recibo de captura A, no un resultado de aprendizaje ni un índice de elegibilidad.
+
+## 1. Corrección F4: decisión en el servidor, antes del acceso a R4
+
+- Usar la identidad verificada del conector y una autorización de alcance resuelta en servidor, no una etiqueta, un filtro voluntario ni un identificador de agente enviado por el cliente. Conservar revocación y la separación de pilotos. Representar la política con el mecanismo de autoridad existente si lo permite; si no, justificar el mínimo registro de alcance por credencial/actor y su control exclusivo por el propietario. No convertir una credencial en permiso administrativo.
+- Separar la decisión de lectura de metadatos de la de leer una fuente original. Antes de devolver R4 resolver política vigente, piloto, clasificación de dominios completa, sensibilidad y propósito. Si un evento mezcla un ámbito admitido con otro excluido, no entregar el original íntegro. Si es desconocido, incompleto o conflictivo, conservar referencia/estado sin texto. No inferir sensibilidad normal únicamente de una etiqueta del agente; si la clasificación necesaria no existe, denegar/abstenerse.
+- Aplicar la misma frontera a rutas equivalentes de F4 (call/read/browse y detalles, extractos, historial o recibos que puedan revelar la fuente; sin acceso indirecto a tablas privadas). Denegar rutas no cubiertas para un actor de alcance limitado. No duplicar la política ni abrir una RPC general.
+- Conservar el contrato de los agentes ordinarios en el alcance previamente autorizado; no ampliar privilegios. El permiso de descubrimiento no admite escrituras, promoción de reglas, ni recuperaciones que generen recibos de uso de Profile.
+
+## 2. Propuesta complementaria: descubrimiento en el R3 de eventos
+
+Ampliar `foundation.event_brief`, `foundation.browse_source` y su contrato, no crear otro repositorio de eventos.
+
+- Mantener una fila por evento e identidad, cursor y estados técnicos existentes. Exponer metadatos compactos de dominio declarado, dominio acreditado por interpretación/uso canónico y procedencia de la clasificación, separados entre sí. Reusar `raw_payload.domains` validado, revisiones y las referencias canónicas ya utilizadas por `event_uses` (036/060); no analizar texto libre para fabricar dominios. No tratar una referencia a Work como prueba de que no hay otros dominios. Ausencia, etiqueta inválida, discrepancia o clasificación parcial quedan explícitas como UNKNOWN/INCOMPLETE/CONFLICT; multi-dominio no se reduce a uno por comodidad.
+- Separar clasificación del permiso efectivo. F4 entrega metadatos autorizados y una decisión de cribado (p. ej. REVIEWABLE, EXCLUDED, UNCLASSIFIED), con códigos mínimos, sin revelar nombres, conteos particulares o correlaciones de dominios fuera del alcance cuando sean sensibles. La decisión actual depende del actor, piloto y política, no se guarda como verdad global del evento. Añadir filtros de clasificación y dominio dentro de la autorización; para multi-dominio, usar pertenencia real si se ofrece, no comparar una cadena concatenada ni duplicar filas. Respetar agrupación, límites R1/R2/R3 y cursor ordenado por fecha/ID; si cambian filtros/política, no reutilizar cursor de otro alcance.
+- Señal determinista y orientativa de revisión: Profile solo si la fuente es potencialmente admisible y hay un ámbito pertinente; EDL1 actualmente solo agrupación de confirmaciones temporales en Work. No calcular un "aprendizaje" a partir de palabras, no presumir acceso ni uso por un aviso y no transformar los estados DONE/WAITING_INTERPRETATION en estados de aprendizaje. El observador evalúa relevancia, evidencia, novedad y contradicción; el servidor valida cualquier acción posterior por sus propios contratos.
+- Mantener separados "candidato de inspección", "revisión de oportunidad realizada", "aportación/regla propuesta" y "uso verificado". La clasificación por sí sola no demuestra que A o B revisaron el evento. Una futura constancia explícita de evaluación vinculada a evento/ruta/actor sería otro criterio de aceptación, no un efecto automático de este índice ni una exigencia para fomentar escrituras artificiales.
+
+Preferir una vista derivada y filtros de bajo costo sobre duplicación persistente. Evaluar planes en datos sintéticos representativos: evitar resolver todo el catálogo de usos por cada fila y no añadir una carga indiscriminada al bootstrap. Solo considerar materialización si se demuestra necesidad.
+
+## Aceptación de una eventual implementación conjunta
+
+1. Cadena canónica 001–077 más siguiente migración libre, CI PG16/17, F4 real por HTTP local, B1 restauración y PAR-01; sin datos reales. Conservación de 077 y sus fechas, estados y contratos.
+2. Fixture de eventos de un ámbito admitido, mixto permitido, mixto excluido, desconocido histórico, declaración inválida/manipulada, contradicción entre etiqueta y uso, sensibilidad desconocida, sintético, piloto cerrado. Etiquetas no elevan autoridad. Un cliente no cambia su alcance inventando filtros/identidad.
+3. R3 devuelve metadatos permitidos, nunca raw_text/raw_payload, con filtrado servidor y resultados vacíos diferenciados de no consultado; mismo evento una vez, orden estable y paginación sin salto o duplicación al cambiar página. Verificar límites de caracteres y compatibilidad del antiguo browse.
+4. R4/llamadas equivalentes deniegan fuente excluida o no clasificable antes de entregar texto; comprobación de revocación/cambio de política entre R3 y R4. Ninguna ruta directa o alternativa evade el alcance; sin nuevos grants. Control positivo autorizado y pruebas negativas de fuga de campos, conteos y errores.
+5. No se modifican eventos, interpretaciones, Profile, EDL1 ni resultados operativos; no hay clasificación retroactiva inventada, ni promoción de aprendizaje. A sigue siendo aviso, B observación. B solo reanuda inspección cuando se verifique esta frontera en vivo con autorización de despliegue separada; conservar cola, ventana y retrospectiva.
+6. Medir casos potencialmente revisables, desconocidos, descartes de alcance, revisión efectiva y uso verificado por separado. Al agotar el piloto, si no hay casos elegibles, resultado inconcluso, no "vacío" ni "aprendido".
+
+Vinculado a #150; #155 conserva evidencia histórica separada. No cerrar ni modificar ese PR desde esta tarea.
