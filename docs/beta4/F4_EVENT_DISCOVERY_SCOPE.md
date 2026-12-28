@@ -26,6 +26,12 @@ Ampliar `foundation.event_brief`, `foundation.browse_source` y su contrato, no c
 
 Preferir una vista derivada y filtros de bajo costo sobre duplicación persistente. Evaluar planes en datos sintéticos representativos: evitar resolver todo el catálogo de usos por cada fila y no añadir una carga indiscriminada al bootstrap. Solo considerar materialización si se demuestra necesidad.
 
+## Presupuesto canónico obligatorio (recordatorio del propietario, 28 dic.)
+
+No aumentar ningún techo existente. R1 general permanece como enrutador, **≤ 3,000 caracteres** en el caso normal (X2; `tests/x2/entry_index_budget_smoke.sql`); el peor caso excepcional con reglas temporales ya previsto por RV1-02 es **≤ 4,100** (3 reglas / 600 caracteres de texto; `tests/p4/owner_rule_validity_fixes_smoke.sql`), no un presupuesto disponible para nuevas funciones. R2 por contrato **≤ 2,500**; `about` **≤ 800** (`tests/pr/retrieval_smoke.sql`). R3 máximo **2,400 caracteres de filas**, con página/respuesta normalizada **≤ 3,000** (`sql/022_scope_provenance_domains.sql`, `tests/pr2/browse_smoke.sql`, `tests/pr3/scope_smoke.sql`). Conservar también límites por sección, número de columnas, grupos, drills, filtros y páginas de las pruebas actuales. No mover listados o clasificación de eventos a bootstrap/R1.
+
+La ampliación se concentra en el browse R3 filtrado de `foundation.events`: códigos breves, arrays ordenados de dominios permitidos, campos compartidos en `same` y paginación por presupuesto de caracteres, no tamaño fijo en filas. Si el contrato R2 existente queda justo, compactar sin perder obligaciones o usar el contrato especializado leído bajo demanda; nunca ampliar presupuestos. Agregar prueba sintética de peor caso (múltiples dominios, etiquetas largas, varias páginas, scope/provenance y cursor) incluyendo el tamaño total del JSON y comprobación de ausencia de filas truncadas u omitidas. Verificar los demás dominios sin regresiones.
+
 ## Aceptación de una eventual implementación conjunta
 
 1. Cadena canónica 001–077 más siguiente migración libre, CI PG16/17, F4 real por HTTP local, B1 restauración y PAR-01; sin datos reales. Conservación de 077 y sus fechas, estados y contratos.
