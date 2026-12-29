@@ -14,7 +14,7 @@
 ### #159 · F4 y descubrimiento R3 (alojado, 28 dic. 23:18 CST)
 
 - #159 fusionado por propietario; 078 aplicada con autorización expresa. CI 3/3, PAR-01 antes/después coincidente (F_code, C, V, T, K, I, CONTRACTS); B1 real previo y posterior restaurados en PG17.5/PGlite aislado, 114 tablas, cero diferencias. [Evidencia alojada](evidence/2026-12-28-f4-r3-078-hosted.md).
-- F4 ordinario y contratos de eventos y learning_activation comprobados. R3 limitado permite priorizar metadatos, no leer original ni acreditar evaluación semántica. Ninguna credencial recibió alcance de observación todavía; B sigue solo metadatos hasta autorización y verificación separadas. #150 permanece abierto; no modificar #155 desde este cambio.
+- F4 ordinario y contratos de eventos y learning_activation comprobados. R3 limitado permite priorizar metadatos, no leer original ni acreditar evaluación semántica. A las 23:25 CST el propietario autorizó asignar el alcance a la credencial de B; F4 limitado verificado 23:27 CST, W6 Work/Identity/Office/Profile, sin R4. Se mantiene cadencia y cola; el próximo despertar vuelve a clasificar la ventana prospectiva sin reutilizar cursor anterior. #150 permanece abierto; no modificar #155 desde este cambio.
 
 ### Despliegue 074–076 y restauración
 
