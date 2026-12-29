@@ -1,6 +1,6 @@
 # #150 — F4: alcance de fuente y descubrimiento en el índice de eventos
 
-**Estado:** 28 dic. 2026 CST, propietario autorizó implementación conjunta F4 + R3 (15:25 CST) con límites canónicos. Migración 078 en rama de desarrollo. Sin fusión, despliegue ni asignación de alcance a credenciales reales; CI y revisión final pendientes.
+**Estado:** 28 dic. 2026 CST, propietario autorizó implementación conjunta F4 + R3 (15:25 CST) con límites canónicos. Migración 078 fusionada y alojada con autorización del propietario el 28 dic. 23:18 CST; CI 3/3, PAR-01 y restauraciones B1 comprobadas. Ver [evidencia alojada](evidence/2026-12-28-f4-r3-078-hosted.md). El propietario autorizó la asignación separada a B a las 23:25 CST: W6 Work/Identity/Office/Profile, F4 limitado comprobado. R4 sigue cerrado.
 
 ## Evidencia y problema
 
