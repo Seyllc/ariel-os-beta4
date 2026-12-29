@@ -11,6 +11,11 @@
 - [CI aprobada](https://github.com/Seyllc/ariel-os-beta4/actions/runs/52042267188). B1 sobre 076 restaurado en PG17 aislado con 206b49a, conteos y hashes coincidentes. PAR-01 antes y después contra PG17 limpio: F_code, C, V, T, K, I y CONTRACTS coinciden. Solo difiere F con comentarios.
 - Lectura alojada por conector: foundation.learning_activation v5d044c9d, active=true, vencimiento 2027-01-03T02:31:54.377821Z (2 de enero, 20:31:54 CST). Sin prueba de consumo real todavía. Mantener abierto #150.
 
+### #159 · F4 y descubrimiento R3 (rama de desarrollo, 28 dic. 20:18 CST)
+
+- Autorización del propietario para implementación conjunta de 078 con presupuestos inalterados. Checkpoint Codex recuperado y verificado por Dot; evidencia y alcance en [F4_EVENT_DISCOVERY_SCOPE](F4_EVENT_DISCOVERY_SCOPE.md). PGlite/PG17.5 cadena 001–078, regresiones F4/077/PR/B1 smoke/RLS y handler HTTP loopback PASS. CI nativa PG17/PG16 y restauración B1 completa pendientes. No se ha aplicado 078 ni cambiado credenciales, fuente real o automatización.
+- R3 de credencial limitada clasifica metadatos sin original; uso canónico y declaración no garantizan cobertura integral. R4 denegado por defecto. Conserva A/077. Siguiente paso: revisión de la rama y CI exacta, autorización separada antes de despliegue y verificación previa a reanudar inspección B. No cerrar #150.
+
 ### Despliegue 074–076 y restauración
 
 - [#149](https://github.com/Seyllc/ariel-os-beta4/pull/149) integrado. Supabase registró 074 (20261218005648, integridad del correo), 075 (20261218005652, excepción de facturación) y 076 (20261218005654, contratos Work G0 y firmas del conector).

@@ -23,8 +23,11 @@ co as (select n.nspname||'.'||cl.relname||'.'||x.conname k, md5(pg_get_constrain
          from pg_constraint x join pg_class cl on cl.oid=x.conrelid join pg_namespace n on n.oid=cl.relnamespace
          join s on s.n=n.nspname),
 i as (select schemaname||'.'||indexname k, md5(indexdef) h from pg_indexes join s on s.n=schemaname),
-cap as (select area k, md5(contract::text||coalesce(list_fns::text,'')||coalesce(detail_fns::text,'')) h
-          from foundation.capability)
+-- Optional observation contract is included only when registered. to_jsonb
+-- keeps the fingerprint script compatible with pre-078 schema stages.
+cap as (select a.area k, md5(a.contract::text||coalesce(a.list_fns::text,'')||coalesce(a.detail_fns::text,'')
+                 ||coalesce(nullif(to_jsonb(b)->'observation_contract','null'::jsonb)::text,'') ) h
+          from foundation.capability a left join foundation.browse_source b on b.area=a.area)
 select 'F' g, count(*) n, md5(string_agg(k||h,'|' order by k)) h from f
 union all select 'F_code', count(*), md5(string_agg(k||h,'|' order by k)) from fc
 union all select 'C', count(*), md5(string_agg(k||h,'|' order by k)) from c
