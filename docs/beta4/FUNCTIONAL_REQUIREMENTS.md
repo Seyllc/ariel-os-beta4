@@ -181,6 +181,18 @@ Reservar explícitamente en `ROADMAP.md`: GPS, jornadas, horas efectivas, espera
 - [PROPOSED] Codex propondrá plazos de detección, estrategia de revisión e invariantes de ingesta.
 - [UNKNOWN] No se ha validado ninguna implementación real de estos comportamientos en Beta 4.
 
+## VAL-01
+
+Criterio transversal de aceptación. Aplicar también a automatizaciones, aprendizaje y recuperación.
+
+1. Definir el fruto esperado, el caso elegible, la señal observable y el punto de comparación. Si la capacidad es nueva, identificar la necesidad real y dejar pendiente la comprobación hasta su primer uso autorizado.
+2. En lectura, seguir fuente, admisión, procesamiento, resultado del productor, recuperación y efecto comprobable según corresponda. Registrar el primer desvío y las etapas sin visibilidad. Distinguir hecho, causa propuesta y evidencia que podría refutarla.
+3. Aislar el fallo con el menor caso sintético suficiente. Verificar antes y después, reintento, aislamiento y regresiones exigidas. No copiar datos reales a pruebas ni simular actividad en producción.
+4. Tras el despliegue autorizado, revisar la siguiente oportunidad real comparable. Registrar oportunidades elegibles, frutos observados, fallos y casos sin evidencia. Sin oportunidades no calcular tasa. Un caso acredita ese uso. Para afirmar continuidad exigir observaciones independientes en el periodo definido para el cambio.
+5. Informar por separado estado técnico y funcional, evidencia faltante y siguiente comprobación. En Git solo criterios y evidencia técnica sin datos personales. Conservar trazas sensibles en el dominio autorizado.
+
+Ejemplo de aprendizaje. Distinguir aviso, propuesta, admisión, recuperación y uso con efecto verificable. Un recibo de registro por sí solo no acredita que el agente aprovechó lo aprendido.
+
 ## Continuidad de Therapy · aceptación propuesta para T0-02
 
 Casos sintéticos del [plan](THERAPY_CONTINUIDAD.md). Registrar evidencia por caso y repetir con una sesión limpia.

@@ -17,14 +17,15 @@ Retomar una pregunta abierta desde la última corrección válida, explicar qué
 
 ## Primer tramo ejecutable · mantenimiento de T1
 
+0. Aplicar [VAL-01](FUNCTIONAL_REQUIREMENTS.md#val-01). Seguir en lectura un incidente real desde el original hasta el fruto. Contrastar estado técnico, procedencia, destinos pendientes y lectura vigente. Verificar si la brecha está en captura, contrato, ejecución o conciliación. Una recaptura terminada no demuestra que se pueda cerrar el original.
 1. Revisar 042, 043, contratos instalados, pruebas T1 y descubrimiento de eventos de 078. Inventariar qué permiten localizar por fuente, clave de episodio y procedencia. Registrar brechas antes de proponer SQL.
-2. En PG17 aislado, reproducir una captura sin marca W6, un reintento idéntico, una recaptura admisible y una corrección. Usar únicamente fixtures sintéticos. Comprobar qué validación falla y qué queda pendiente tras cada paso.
+2. Solo para las brechas identificadas, seleccionar casos de regresión relevantes. En PG17 aislado, reproducir una captura sin marca W6, un reintento idéntico, una recaptura admisible y una corrección. Usar únicamente fixtures sintéticos. Comprobar qué validación falla y qué queda pendiente tras cada paso.
 3. Probar primero la ruta existente. Validar admisión antes de producir. Conservar intacta la fuente rechazada. Solo con autorización vigente para esa fuente, vincular la recaptura por referencia estable y comprobar que pertenece al mismo episodio. Nunca añadir W6 retroactivamente para eludir admisión.
 4. Si falta localización, proponer una consulta R3 mínima por referencia estable y comprobación R4 del candidato. Ante dos candidatos, detener la asociación y conservar el pendiente. La semejanza del texto o del tema no basta para fusionar.
 5. Conciliar por destino. Verificar la línea temporal y el recibo del productor antes de cerrar una obligación. Si queda otro destino pendiente, conservarlo. Un fallo parcial se reanuda desde el último paso verificado. No hacer cierres masivos.
 6. Publicar la reproducción y el cambio mínimo en un PR separado. Si hace falta migración, seguir PAR-01, CI limpia y autorización para alojado. Ante regresión, detener la conciliación, conservar fuentes y recibos y volver a la ruta anterior de lectura.
 
-**Salida exigida.** Registrar por caso el resultado esperado, el observado, la cantidad de episodios y declaraciones vigentes, los pendientes y el efecto de repetir la operación. Cerrar con los casos de [requisitos funcionales](FUNCTIONAL_REQUIREMENTS.md). Un fallo de admisión no debe eliminar el relato ni promoverlo a evidencia.
+**Salida exigida.** Registrar por caso el resultado esperado, el observado, la cantidad de episodios y declaraciones vigentes, los pendientes y el efecto de repetir la operación. Verificar técnicamente con los casos de [requisitos funcionales](FUNCTIONAL_REQUIREMENTS.md). Tras la entrega, comprobar en la siguiente oportunidad real que se recupera la corrección, se cuenta una sola ocurrencia y cada pendiente restante tiene un destino justificado. Sin evidencia dejar abierta la aceptación funcional. Un fallo de admisión no debe eliminar el relato ni promoverlo a evidencia.
 
 ## Tramos siguientes y frutos
 

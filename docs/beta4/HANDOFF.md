@@ -6,7 +6,7 @@
 
 ### 30 de diciembre · T0-02 · base Git 18ca01f
 
-[Plan de continuidad](THERAPY_CONTINUIDAD.md) y casos TC01–TC06 documentados. #159 integrado en la base Git. Este tramo es documental. Los cortes de despliegue previos se conservan como historia.
+[Plan de continuidad](THERAPY_CONTINUIDAD.md) y casos TC01–TC06 documentados. VAL-01 establece aceptación funcional transversal. #159 integrado en la base Git. Este tramo es documental. Los cortes de despliegue previos se conservan como historia.
 
 ### #150 · A3 + A2 · piloto desplegado, 26 de diciembre
 
@@ -138,7 +138,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 ## 2. Qué quedó a medias
 
-**T0-02.** NO VERIFICADO en ejecución. Pendientes reproducción T1, evaluación de brechas y selección de definiciones reales para T2. Sin cambio de contratos ni despliegue.
+**T0-02.** NO VERIFICADO en ejecución. Pendientes validación funcional tras la entrega, regresiones dirigidas y selección de definiciones reales para T2. Sin cambio de contratos ni despliegue.
 
 - **#138.** La restauración 076 pasó. La CI de B1 altera hash y prueba piloto ausente o nulo. Verificar por separado rechazo de referencia y fecha alteradas, carril incorrecto, vínculos y ascendencia inválidos. Usar datos ficticios, aislar cada cambio y comprobar el motivo del rechazo.
 
@@ -162,7 +162,7 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 ## 3. Siguiente paso exacto
 
-**Therapy.** Abrir rama de mantenimiento desde main actualizado tras integrar el plan. Contrastar 042, 043 y 078 con contratos y pruebas T1. Reproducir TC01–TC05 con fixtures sintéticos en PG17 y publicar resultados antes de decidir si hace falta migración.
+**Therapy.** Abrir rama de mantenimiento desde main actualizado tras integrar el plan. Retomar el diagnóstico privado en lectura. Comprobar obligaciones por destino y contrastar 042, 043 y 078 con contratos T1. Elegir las regresiones pertinentes en PG17 según el primer desvío. Registrar por separado la entrega técnica y el fruto real según VAL-01.
 
 1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
 2. En #129 contrastar los recibos existentes de admisión y aportación con las condiciones del piloto. Comprobar recuperación, autorización y uso posterior sin repetir enrolamiento ni publicar contenido privado.

@@ -1,6 +1,6 @@
 # ROADMAP — Ariel OS Beta 4
 
-**30 de diciembre de 2026 · Therapy.** [Plan de continuidad](THERAPY_CONTINUIDAD.md) aprobado como dirección. T1 sigue cerrado. Primero reproducir y verificar admisión W6, localización y conciliación idempotente con TC01–TC05. Luego T2, T3, T4, T5, diseño de la extensión EDL1 y salidas por destinatario. Sin cambios de despliegue.
+**30 de diciembre de 2026 · Therapy.** [Plan de continuidad](THERAPY_CONTINUIDAD.md) aprobado como dirección. T1 sigue cerrado. Aplicar [VAL-01](FUNCTIONAL_REQUIREMENTS.md#val-01) en todos los dominios. Para T1 rastrear primero casos reales en lectura, elegir regresiones de TC01–TC05 según hallazgos y verificar el fruto en uso tras la entrega. Luego T2, T3, T4, T5, diseño de la extensión EDL1 y salidas por destinatario. Sin cambios de despliegue.
 
 **Corte del 26 de diciembre de 2026, CST.** Git y Supabase hasta 077. Ver [HANDOFF](HANDOFF.md) para despliegue, vigencia y pruebas. Las secciones posteriores al corte histórico conservan sus fechas originales.
 

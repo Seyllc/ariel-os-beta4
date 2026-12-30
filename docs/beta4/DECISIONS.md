@@ -911,3 +911,8 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - [DECIDED — OWNER] Adoptar la dirección y secuencia del [plan de continuidad](THERAPY_CONTINUIDAD.md). Primero documentar y preparar mantenimiento de T1. Conservar T2–T5, después diseñar la ampliación de EDL1 y las salidas por destinatario. El criterio de éxito es recuperar conocimiento útil sin reconstrucción innecesaria.
 - [DECIDED — OWNER] Diferenciar conocimiento reutilizable del propietario en Profile y aprendizaje de interacción en EDL1. Preservar fuentes, incertidumbre y correcciones.
 - [PROPOSED] Mecanismo de conciliación, consulta adicional si hace falta, métricas y pruebas. Esta decisión no activa escrituras autónomas, migraciones, importaciones, nuevos permisos ni entregas a terceros.
+
+
+### VAL-01 — Validación funcional transversal · 2026-12-30
+
+[DECIDED — OWNER] En todos los dominios, partir de incidentes o usos reales autorizados, reconstruir su trayectoria en lectura y acotar la regresión sintética al riesgo identificado. Conservar CI, pruebas de aislamiento y requisitos de cada gate. Separar entrega técnica de aceptación funcional. Cerrar esta última con evidencia del fruto en uso cotidiano. Sin oportunidad observable, dejar la validación pendiente. Ver [criterios](FUNCTIONAL_REQUIREMENTS.md#val-01).
