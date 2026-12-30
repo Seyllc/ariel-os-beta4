@@ -904,3 +904,10 @@ Las siguientes decisiones fueron aceptadas por el propietario durante la revisi�
 - 075: `minutes` siempre reparte los minutos reales confirmados de Work; `quantity` conserva el cálculo de bloques por defecto. En `draft_invoice` y `edit_invoice(set_labor)`, `billed_hours` opcional precisa la cantidad de una línea sin otro redondeo. La tarifa canónica no cambia. Positivo y máximo dos decimales; cero cargos conserva el camino O10.
 - Confirmación: evento admitido `owner_confirmation`, texto original, `raw_payload.owner_confirmation.billing_override` con `job_id`, `invoice_id` si edición, `labor` (mismo orden y valores de work_type/minutes/billed_hours) y motivo. El servidor rechaza confirmaciones de otro trabajo/factura/cantidad, y no acepta el evento como autorización de una edición multipropósito. No necesita volver a confirmar una decisión ya expresada y capturada con este alcance.
 - La línea conserva el FK `billing_override_event_id`; el log de edición conserva antes/después; una reemisión copia el FK. Las líneas ordinarias no llevan override. No se abre una vía genérica de bypass; ni Work ni Finance se modifican. No se edita lo enviado o pagado. Pruebas y despliegue pendientes de revisión/CI/PAR-01.
+
+
+### T0-02 — Continuidad de Therapy y Personal · 2026-12-30
+
+- [DECIDED — OWNER] Adoptar la dirección y secuencia del [plan de continuidad](THERAPY_CONTINUIDAD.md). Primero documentar y preparar mantenimiento de T1. Conservar T2–T5, después diseñar la ampliación de EDL1 y las salidas por destinatario. El criterio de éxito es recuperar conocimiento útil sin reconstrucción innecesaria.
+- [DECIDED — OWNER] Diferenciar conocimiento reutilizable del propietario en Profile y aprendizaje de interacción en EDL1. Preservar fuentes, incertidumbre y correcciones.
+- [PROPOSED] Mecanismo de conciliación, consulta adicional si hace falta, métricas y pruebas. Esta decisión no activa escrituras autónomas, migraciones, importaciones, nuevos permisos ni entregas a terceros.

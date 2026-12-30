@@ -180,3 +180,14 @@ Reservar explícitamente en `ROADMAP.md`: GPS, jornadas, horas efectivas, espera
 - [PROPOSED] Codex diseñará estructuras, API, enums, políticas de autonomía y contratos formales.
 - [PROPOSED] Codex propondrá plazos de detección, estrategia de revisión e invariantes de ingesta.
 - [UNKNOWN] No se ha validado ninguna implementación real de estos comportamientos en Beta 4.
+
+## Continuidad de Therapy · aceptación propuesta para T0-02
+
+Casos sintéticos del [plan](THERAPY_CONTINUIDAD.md). Registrar evidencia por caso y repetir con una sesión limpia.
+
+- TC01. Fuente inadmisible sin W6. Se conserva la captura y queda pendiente sin producir en Therapy.
+- TC02. Original y recaptura autorizada, con dos reintentos. Una ocurrencia, una declaración vigente por contenido corregido, referencias trazables y ningún aumento de respaldo.
+- TC03. Dos sucesos similares con referencias distintas. Se conservan separados. Una referencia ambigua no produce enlace automático.
+- TC04. Fallo después del enlace y antes de la declaración. El reintento completa la declaración una vez. Un destino pendiente de otro dominio sigue pendiente.
+- TC05. Corrección posterior. La lectura vigente refleja la corrección y permite reconstruir el antecedente. Ni Work ni Office reciben contenido restringido.
+- TC06. Al llegar a T5, ejecutar la prueba integral del plan. Exigir cero preguntas sobre hechos inequívocos ya recuperados, cero correcciones omitidas y cero conclusiones sin fuente en ese fixture.

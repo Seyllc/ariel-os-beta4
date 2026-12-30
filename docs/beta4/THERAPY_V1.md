@@ -70,6 +70,10 @@ El texto exacto de cada regla lo aprueba el propietario antes de guardarse.
 - **Observador longitudinal autónomo:** no. Si llega, empieza proponiendo cambios en una cola que el propietario aprueba; nunca escribe directamente.
 - Metas: se deciden después de ver T1–T3 con datos.
 
+## Continuidad y consumo
+
+[Plan de continuidad](THERAPY_CONTINUIDAD.md) · T0-02. Mantenimiento de T1 antes de T2, responsabilidades por dominio, frutos y prueba integral. El plan distingue la dirección aprobada de los mecanismos pendientes de validar.
+
 ## Gates de implementación (en orden)
 
 | Gate | Qué | Criterio de cierre |

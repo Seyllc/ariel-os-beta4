@@ -98,3 +98,8 @@ Cada gate: migración nueva con prueba sintética, cadena limpia en CI, aplicaci
 - **P-3 Qué más de salud te importa contar desde el inicio:** sueño, medicamento, dolor (la ciática aparece como disparador), comida, otra cosa.
 - **P-4 Vehículos y aficiones:** ¿Personal o un dominio Projects aparte?
 - **P-5 Orden:** propuesta H1 → H2 → H3 → P1 → P2, y T2–T5 de Therapy intercalados donde convenga. ¿O Personal antes?
+
+
+## Continuidad con Therapy · T0-02
+
+[Plan de continuidad](THERAPY_CONTINUIDAD.md). Mantener preferencias y objetivos explícitos en P1. Las rutinas y proyectos siguen en P2. Usar referencias autorizadas para consultar contexto de Health y Personal. Conservar cada dato en el dominio productor y verificar pendientes por destino en casos mixtos.
