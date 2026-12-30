@@ -4,6 +4,10 @@
 
 ## 1. Qué quedó hecho y verificado
 
+### 30 de diciembre · T0-02 · base Git 18ca01f
+
+[Plan de continuidad](THERAPY_CONTINUIDAD.md) y casos TC01–TC06 documentados. VAL-01 establece aceptación funcional transversal. #159 integrado en la base Git. Este tramo es documental. Los cortes de despliegue previos se conservan como historia.
+
 ### #150 · A3 + A2 · piloto desplegado, 26 de diciembre
 
 - 077 aplicada como canonical_077_learning_activation desde main 4dc4148. F4.2 añade learning_review a capturas pendientes admisibles W6 y sintéticas durante 168 horas desde instalación. El contrato foundation.learning_activation se consulta por recibo y requiere active=true. Al vencer cesa el aviso y permanece el contrato inactivo. No se modifican reglas de arranque.
@@ -134,6 +138,8 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 
 ## 2. Qué quedó a medias
 
+**T0-02.** NO VERIFICADO en ejecución. Pendientes validación funcional tras la entrega, regresiones dirigidas y selección de definiciones reales para T2. Sin cambio de contratos ni despliegue.
+
 - **#138.** La restauración 076 pasó. La CI de B1 altera hash y prueba piloto ausente o nulo. Verificar por separado rechazo de referencia y fecha alteradas, carril incorrecto, vínculos y ascendencia inválidos. Usar datos ficticios, aislar cada cambio y comprobar el motivo del rechazo.
 
 - **Work G0:** falta medir fidelidad de captura real y ejecutar el banco con modelos.
@@ -155,6 +161,8 @@ Las fechas, autorizaciones y tareas pendientes de los siguientes checkpoints cor
 - **Otros pendientes/risgos históricos:** criterios de estabilidad de Work no adoptados, semántica de estados de factura vs pago, riesgos de gateway y tipos regprocedure, cobertura indirecta y otros puntos registrados en el [checkpoint histórico](https://github.com/Seyllc/ariel-os-beta4/blob/cb3dda6cda7d7424a1b4fc2eb865b48461442f10/docs/beta4/HANDOFF.md#2-qué-quedó-a-medias). Revalidarlos cuando sean pertinentes, no abrir otro tramo automáticamente.
 
 ## 3. Siguiente paso exacto
+
+**Therapy.** Abrir rama de mantenimiento desde main actualizado tras integrar el plan. Retomar el diagnóstico privado en lectura. Comprobar obligaciones por destino y contrastar 042, 043 y 078 con contratos T1. Elegir las regresiones pertinentes en PG17 según el primer desvío. Registrar por separado la entrega técnica y el fruto real según VAL-01.
 
 1. Retomar #150. Verificar el disparador de A y el acceso autónomo de B, su cursor, deduplicación y recuperación ante fallos. Comprobar una oportunidad trazable por ruta antes de declarar activación. Mantener separados los recibos de captura y de uso. Esta conciliación no autoriza despliegues.
 2. En #129 contrastar los recibos existentes de admisión y aportación con las condiciones del piloto. Comprobar recuperación, autorización y uso posterior sin repetir enrolamiento ni publicar contenido privado.

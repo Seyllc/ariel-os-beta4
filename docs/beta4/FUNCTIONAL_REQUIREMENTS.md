@@ -180,3 +180,26 @@ Reservar explícitamente en `ROADMAP.md`: GPS, jornadas, horas efectivas, espera
 - [PROPOSED] Codex diseñará estructuras, API, enums, políticas de autonomía y contratos formales.
 - [PROPOSED] Codex propondrá plazos de detección, estrategia de revisión e invariantes de ingesta.
 - [UNKNOWN] No se ha validado ninguna implementación real de estos comportamientos en Beta 4.
+
+## VAL-01
+
+Criterio transversal de aceptación. Aplicar también a automatizaciones, aprendizaje y recuperación.
+
+1. Definir el fruto esperado, el caso elegible, la señal observable y el punto de comparación. Si la capacidad es nueva, identificar la necesidad real y dejar pendiente la comprobación hasta su primer uso autorizado.
+2. En lectura, seguir fuente, admisión, procesamiento, resultado del productor, recuperación y efecto comprobable según corresponda. Registrar el primer desvío y las etapas sin visibilidad. Distinguir hecho, causa propuesta y evidencia que podría refutarla.
+3. Aislar el fallo con el menor caso sintético suficiente. Verificar antes y después, reintento, aislamiento y regresiones exigidas. No copiar datos reales a pruebas ni simular actividad en producción.
+4. Tras el despliegue autorizado, revisar la siguiente oportunidad real comparable. Registrar oportunidades elegibles, frutos observados, fallos y casos sin evidencia. Sin oportunidades no calcular tasa. Un caso acredita ese uso. Para afirmar continuidad exigir observaciones independientes en el periodo definido para el cambio.
+5. Informar por separado estado técnico y funcional, evidencia faltante y siguiente comprobación. En Git solo criterios y evidencia técnica sin datos personales. Conservar trazas sensibles en el dominio autorizado.
+
+Ejemplo de aprendizaje. Distinguir aviso, propuesta, admisión, recuperación y uso con efecto verificable. Un recibo de registro por sí solo no acredita que el agente aprovechó lo aprendido.
+
+## Continuidad de Therapy · aceptación propuesta para T0-02
+
+Casos sintéticos del [plan](THERAPY_CONTINUIDAD.md). Registrar evidencia por caso y repetir con una sesión limpia.
+
+- TC01. Fuente inadmisible sin W6. Se conserva la captura y queda pendiente sin producir en Therapy.
+- TC02. Original y recaptura autorizada, con dos reintentos. Una ocurrencia, una declaración vigente por contenido corregido, referencias trazables y ningún aumento de respaldo.
+- TC03. Dos sucesos similares con referencias distintas. Se conservan separados. Una referencia ambigua no produce enlace automático.
+- TC04. Fallo después del enlace y antes de la declaración. El reintento completa la declaración una vez. Un destino pendiente de otro dominio sigue pendiente.
+- TC05. Corrección posterior. La lectura vigente refleja la corrección y permite reconstruir el antecedente. Ni Work ni Office reciben contenido restringido.
+- TC06. Al llegar a T5, ejecutar la prueba integral del plan. Exigir cero preguntas sobre hechos inequívocos ya recuperados, cero correcciones omitidas y cero conclusiones sin fuente en ese fixture.
